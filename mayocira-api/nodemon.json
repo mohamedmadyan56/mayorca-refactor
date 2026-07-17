@@ -1,5 +1,5 @@
 {
-  "watch": ["server.js", "config/", "middleware/", "models/", "utils/", "routes/", "controllers/", "validators/"],
+  "watch": ["index.js", "config/", "middleware/", "models/", "utils/", "routes/", "controllers/", "validators/"],
   "ext": "js,json",
   "ignore": ["tests/", "uploads/", "logs/", "node_modules/"],
   "delay": "1000"
