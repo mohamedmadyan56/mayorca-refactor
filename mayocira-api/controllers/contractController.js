@@ -8,7 +8,7 @@ const asyncHandler = require('../utils/asyncHandler');
 const ApiError = require('../utils/ApiError');
 const { sendSuccess } = require('../utils/response');
 
-const saveBase64File = (base64String, subDir) => {
+const saveBase64File = async (base64String, subDir) => {
   const matches = base64String.match(/^data:(.+);base64,(.+)$/);
   if (!matches) return null;
 
@@ -20,8 +20,8 @@ const saveBase64File = (base64String, subDir) => {
   const filename = `${uuidv4()}${ext}`;
   const filePath = path.join(process.env.UPLOAD_DIR || './uploads', subDir, filename);
 
-  fs.mkdirSync(path.dirname(filePath), { recursive: true });
-  fs.writeFileSync(filePath, Buffer.from(matches[2], 'base64'));
+  await fs.promises.mkdir(path.dirname(filePath), { recursive: true });
+  await fs.promises.writeFile(filePath, Buffer.from(matches[2], 'base64'));
 
   return filename;
 };
@@ -83,7 +83,7 @@ const create = asyncHandler(async (req, res) => {
     body.contractFile = req.file.filename;
     body.contractFileName = req.file.originalname;
   } else if (body.contractFile && typeof body.contractFile === 'string' && body.contractFile.startsWith('data:')) {
-    const filename = saveBase64File(body.contractFile, 'contracts');
+    const filename = await saveBase64File(body.contractFile, 'contracts');
     if (filename) {
       body.contractFile = filename;
       body.contractFileName = body.contractFileName || filename;
@@ -114,16 +114,16 @@ const update = asyncHandler(async (req, res, next) => {
   if (req.file) {
     if (contract.contractFile) {
       const oldPath = path.join(process.env.UPLOAD_DIR || './uploads', 'contracts', contract.contractFile);
-      try { fs.unlinkSync(oldPath); } catch (e) { /* file may not exist */ }
+      try { fs.unlinkSync(oldPath); } catch {} /* file may not exist */
     }
     body.contractFile = req.file.filename;
     body.contractFileName = req.file.originalname;
   } else if (body.contractFile && typeof body.contractFile === 'string' && body.contractFile.startsWith('data:')) {
     if (contract.contractFile) {
       const oldPath = path.join(process.env.UPLOAD_DIR || './uploads', 'contracts', contract.contractFile);
-      try { fs.unlinkSync(oldPath); } catch (e) { /* file may not exist */ }
+      try { fs.unlinkSync(oldPath); } catch {} /* file may not exist */
     }
-    const filename = saveBase64File(body.contractFile, 'contracts');
+    const filename = await saveBase64File(body.contractFile, 'contracts');
     if (filename) {
       body.contractFile = filename;
       body.contractFileName = body.contractFileName || filename;
@@ -162,7 +162,7 @@ const deleteContract = asyncHandler(async (req, res, next) => {
 
   if (contract.contractFile) {
     const filePath = path.join(process.env.UPLOAD_DIR || './uploads', 'contracts', contract.contractFile);
-    try { fs.unlinkSync(filePath); } catch (e) { /* file may not exist */ }
+    try { fs.unlinkSync(filePath); } catch {} /* file may not exist */
   }
 
   await Contract.findByIdAndDelete(req.params.id);
