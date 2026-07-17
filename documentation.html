@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>توثيق مشروع MAYORCA</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', Tahoma, sans-serif;
+      background: #0A192F;
+      color: #e0e0e0;
+      line-height: 1.8;
+      padding: 20px;
+    }
+    .container { max-width: 1200px; margin: 0 auto; }
+
+    header {
+      background: linear-gradient(135deg, #0A192F 0%, #152238 100%);
+      padding: 40px; border-radius: 20px; margin-bottom: 30px;
+      border: 1px solid rgba(255,255,255,0.05);
+      box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+      text-align: center;
+    }
+    header h1 { font-size: 2.2em; color: #D90429; margin-bottom: 10px; }
+    header .subtitle { color: #C5A880; font-size: 1.1em; }
+    header .badge {
+      display: inline-block; background: #D90429; color: white; padding: 4px 16px;
+      border-radius: 20px; font-size: 0.85em; margin-top: 10px;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex; gap: 4px; margin-bottom: 30px; flex-wrap: wrap;
+      background: #152238; padding: 8px; border-radius: 16px;
+    }
+    .tab-btn {
+      padding: 12px 24px; border: none; border-radius: 12px;
+      cursor: pointer; font-size: 0.95em; font-weight: bold;
+      background: transparent; color: #8892b0;
+      transition: all 0.3s; flex: 1; min-width: 120px; text-align: center;
+    }
+    .tab-btn:hover { background: rgba(217,4,41,0.1); color: #fff; }
+    .tab-btn.active { background: #D90429; color: white; box-shadow: 0 4px 15px rgba(217,4,41,0.3); }
+
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+
+    section { margin-bottom: 30px; }
+    h2 {
+      font-size: 1.5em; color: #C5A880; padding-bottom: 10px;
+      border-bottom: 2px solid rgba(197,168,128,0.3); margin-bottom: 20px;
+    }
+    h3 { color: #D90429; margin: 20px 0 10px; font-size: 1.15em; }
+    h4 { color: #C5A880; margin: 15px 0 8px; }
+
+    .card {
+      background: linear-gradient(135deg, #152238 0%, #1a2b47 100%);
+      padding: 25px; border-radius: 16px; margin-bottom: 20px;
+      border: 1px solid rgba(255,255,255,0.05);
+      box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+    }
+    .card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+
+    .tech-tag {
+      display: inline-block; background: rgba(217,4,41,0.15); color: #D90429;
+      padding: 3px 12px; border-radius: 12px; font-size: 0.85em; margin: 3px;
+      border: 1px solid rgba(217,4,41,0.2);
+    }
+
+    table { width: 100%; border-collapse: collapse; margin: 15px 0; font-size: 0.9em; }
+    th { background: #0A192F; color: #C5A880; padding: 12px; text-align: right; font-weight: bold; }
+    td { padding: 10px 12px; border-bottom: 1px solid rgba(255,255,255,0.05); }
+    tr:hover td { background: rgba(217,4,41,0.03); }
+
+    code {
+      background: rgba(217,4,41,0.1); color: #ff6b6b;
+      padding: 2px 6px; border-radius: 4px; font-size: 0.9em;
+    }
+    pre {
+      background: #0A192F; padding: 16px; border-radius: 12px;
+      overflow-x: auto; direction: ltr; text-align: left;
+      font-size: 0.85em; color: #e0e0e0; margin: 10px 0;
+      border: 1px solid rgba(255,255,255,0.05);
+    }
+    pre .comment { color: #6a9955; }
+    pre .keyword { color: #569cd6; }
+    pre .string { color: #ce9178; }
+    pre .function { color: #dcdcaa; }
+
+    ul, ol { padding-right: 20px; margin: 10px 0; }
+    li { margin-bottom: 6px; }
+
+    .architecture-box {
+      background: #0A192F; padding: 20px; border-radius: 12px;
+      font-family: monospace; direction: ltr; text-align: left;
+      margin: 15px 0; border: 1px solid rgba(255,255,255,0.05);
+      font-size: 0.85em; line-height: 1.6;
+    }
+    .architecture-box .dir { color: #569cd6; }
+    .architecture-box .file { color: #ce9178; }
+    .architecture-box .comment { color: #6a9955; }
+
+    .fix-detail {
+      padding: 20px; background: rgba(217,4,41,0.03);
+      border-radius: 16px; border: 1px solid rgba(217,4,41,0.1);
+      margin-bottom: 20px;
+    }
+
+    .warning {
+      background: rgba(255,165,0,0.1); border: 1px solid rgba(255,165,0,0.3);
+      padding: 15px; border-radius: 12px; margin: 15px 0;
+    }
+
+    .badge-success {
+      display: inline-block; background: #00aa00; color: white;
+      padding: 2px 10px; border-radius: 8px; font-size: 0.8em;
+    }
+    .badge-warning {
+      display: inline-block; background: #ffa500; color: white;
+      padding: 2px 10px; border-radius: 8px; font-size: 0.8em;
+    }
+    .badge-error {
+      display: inline-block; background: #D90429; color: white;
+      padding: 2px 10px; border-radius: 8px; font-size: 0.8em;
+    }
+
+    .flow-arrow {
+      color: #D90429; font-size: 1.5em; margin: 0 8px;
+    }
+
+    footer {
+      text-align: center; padding: 30px; color: #666; font-size: 0.85em;
+    }
+
+    @media (max-width: 768px) {
+      .tab-btn { min-width: 100%; }
+    }
+
+    .stat-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 15px; text-align: center;
+    }
+    .stat-box {
+      background: rgba(217,4,41,0.05); padding: 20px; border-radius: 12px;
+      border: 1px solid rgba(217,4,41,0.1);
+    }
+    .stat-box .num { font-size: 2em; color: #D90429; font-weight: bold; }
+    .stat-box .label { color: #8892b0; font-size: 0.85em; margin-top: 5px; }
+
+    .status-done { color: #00aa00; }
+    .status-pending { color: #ffa500; }
+  </style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- HEADER -->
+  <header>
+    <h1>نظام MAYORCA لإدارة رحلات العمرة والحج</h1>
+    <div class="subtitle">Full-Stack ERP System — توثيق كامل للمشروع</div>
+    <div class="badge">آخر تحديث: 18 يوليو 2026</div>
+  </header>
+
+  <!-- TABS -->
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab(event, 'overview')">📋 نظرة عامة</button>
+    <button class="tab-btn" onclick="switchTab(event, 'setup')">🚀 التشغيل</button>
+    <button class="tab-btn" onclick="switchTab(event, 'architecture')">🏗️ Architecture</button>
+    <button class="tab-btn" onclick="switchTab(event, 'flow')">⚙️ Data Flow</button>
+    <button class="tab-btn" onclick="switchTab(event, 'fixes')">🔧 الإصلاحات</button>
+    <button class="tab-btn" onclick="switchTab(event, 'todo')">📝 المهام</button>
+  </div>
+
+  <!-- ========== TAB 1: OVERVIEW ========== -->
+  <div id="overview" class="tab-content active">
+    <section>
+      <h2>نظرة عامة عن المشروع</h2>
+      <div class="card">
+        <p>نظام ERP متكامل لإدارة رحلات العمرة والحج. يغطي المشروع كامل دورة حياة الحاج — من التسجيل والمتابعة، مروراً بالفيزا والباركود وتذاكر الطيران، وصولاً إلى السكن والفنادق والتقارير.</p>
+
+        <h3>التقنيات المستخدمة</h3>
+        <div style="margin: 10px 0;">
+          <span class="tech-tag">React 19</span>
+          <span class="tech-tag">Vite 6</span>
+          <span class="tech-tag">Tailwind CSS v4</span>
+          <span class="tech-tag">React Router v7</span>
+          <span class="tech-tag">Node.js</span>
+          <span class="tech-tag">Express 4</span>
+          <span class="tech-tag">MongoDB + Mongoose 8</span>
+          <span class="tech-tag">JWT (HS256)</span>
+          <span class="tech-tag">bcryptjs</span>
+          <span class="tech-tag">FingerprintJS</span>
+          <span class="tech-tag">Multer</span>
+          <span class="tech-tag">ExcelJS</span>
+          <span class="tech-tag">Sharp</span>
+          <span class="tech-tag">Winston</span>
+          <span class="tech-tag">Helmet</span>
+        </div>
+
+        <h3>إحصائيات سريعة</h3>
+        <div class="stat-grid" style="margin-top: 15px;">
+          <div class="stat-box">
+            <div class="num">~30</div>
+            <div class="label">ملف Frontend</div>
+          </div>
+          <div class="stat-box">
+            <div class="num">~50</div>
+            <div class="label">ملف Backend</div>
+          </div>
+          <div class="stat-box">
+            <div class="num">14</div>
+            <div class="label">موديل قاعدة بيانات</div>
+          </div>
+          <div class="stat-box">
+            <div class="num">15</div>
+            <div class="label">API Endpoint</div>
+          </div>
+          <div class="stat-box">
+            <div class="num">13</div>
+            <div class="label">Commit إصلاحات</div>
+          </div>
+          <div class="stat-box">
+            <div class="num">2</div>
+            <div class="label">Bug حرج</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>هيكل المجلدات</h2>
+      <div class="card">
+        <div class="architecture-box">
+<span class="dir">MAYORCA-2-main/</span>
+├── <span class="file">index.html</span>              <span class="comment">← مدخل HTML (RTL)</span>
+├── <span class="file">package.json</span>            <span class="comment">← Frontend dependencies</span>
+├── <span class="file">vite.config.js</span>          <span class="comment">← Vite + Tailwind + PWA + Proxy</span>
+├── <span class="file">vercel.json</span>              <span class="comment">← Vercel deployment rules</span>
+│
+├── <span class="dir">src/</span>                       <span class="comment">← Frontend (React)</span>
+│   ├── <span class="file">main.jsx</span>               <span class="comment">← نقطة دخول React</span>
+│   ├── <span class="file">App.jsx</span>                <span class="comment">← Routing</span>
+│   ├── <span class="dir">context/</span>                <span class="comment">← AuthContext (تسجيل الدخول)</span>
+│   ├── <span class="dir">hooks/</span>                  <span class="comment">← useApi hook</span>
+│   ├── <span class="dir">lib/</span>                    <span class="comment">← exporter, parser, backup...</span>
+│   ├── <span class="dir">components/</span>             <span class="comment">← مكونات قابلة لإعادة الاستخدام</span>
+│   └── <span class="dir">pages/</span>                  <span class="comment">← 14 صفحة (Login, Dashboard, Umrah...)</span>
+│
+└── <span class="dir">mayocira-api/</span>              <span class="comment">← Backend (Express)</span>
+    ├── <span class="file">index.js</span>               <span class="comment">← تشغيل السيرفر</span>
+    ├── <span class="dir">config/</span>                  <span class="comment">← DB, Env, CORS</span>
+    ├── <span class="dir">models/</span>                  <span class="comment">← 14 Mongoose model</span>
+    ├── <span class="dir">routes/</span>                  <span class="comment">← 15 route file</span>
+    ├── <span class="dir">controllers/</span>             <span class="comment">← منطق كل route</span>
+    ├── <span class="dir">middleware/</span>              <span class="comment">← auth, permissions, upload</span>
+    ├── <span class="dir">validators/</span>              <span class="comment">← express-validator rules</span>
+    ├── <span class="dir">utils/</span>                   <span class="comment">← JWT, Logger, Response...</span>
+    ├── <span class="dir">seeds/</span>                   <span class="comment">← seed.js (إنشاء admin)</span>
+    ├── <span class="dir">uploads/</span>                 <span class="comment">← ملفات مرفوعة</span>
+    └── <span class="dir">logs/</span>                    <span class="comment">← سجلات Winston</span>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ========== TAB 2: SETUP ========== -->
+  <div id="setup" class="tab-content">
+    <section>
+      <h2>تشغيل المشروع محلياً</h2>
+
+      <div class="card">
+        <h3>المتطلبات الأساسية</h3>
+        <ul>
+          <li>Node.js (v18 أو أحدث)</li>
+          <li>حساب MongoDB Atlas (أو MongoDB محلي)</li>
+          <li>npm أو yarn</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h3>1. الباك إند (API)</h3>
+        <p><strong>الخطوة الأولى:</strong> إنشاء ملف <code>.env</code> من <code>.env.example</code></p>
+        <pre>cd mayocira-api
+cp .env.example .env</pre>
+        <p><strong>الخطوة الثانية:</strong> تعديل ملف <code>.env</code> — ضع MongoDB URI بتاعك</p>
+        <pre>NODE_ENV=development
+PORT=5000
+MONGODB_URI=mongodb+srv://&lt;user&gt;:&lt;pass&gt;@&lt;cluster&gt;.mongodb.net/&lt;db&gt;
+JWT_SECRET=your-secret-key-minimum-32-characters
+CORS_ORIGIN=http://localhost:3000,http://localhost:5173</pre>
+        <p><strong>الخطوة الثالثة:</strong> تشغيل الـ seed (لإنشاء admin)</p>
+        <pre>node seeds/seed.js</pre>
+        <p><strong>الخطوة الرابعة:</strong> تشغيل السيرفر</p>
+        <pre>node index.js</pre>
+        <p>السيرفر يشتغل على <code>http://localhost:5000</code></p>
+        <div class="warning">
+          <strong>ملحوظة:</strong> السيرفر يعمل <code>app.listen()</code> المحلي + يصلح لـ Vercel serverless.
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>2. الفرونت إند (Vite + React)</h3>
+        <p>افتح terminal جديد في المجلد الرئيسي:</p>
+        <pre>npm install
+npm run dev</pre>
+        <p>الفرونت إند يشتغل على <code>http://localhost:3000</code></p>
+        <div class="warning">
+          <strong>ملحوظة:</strong> Vite يعمل proxy لـ <code>/api/*</code> على <code>localhost:5000</code> تلقائياً عن طريق <code>vite.config.js</code>.
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>3. تسجيل الدخول</h3>
+        <table>
+          <tr><th>الحقل</th><th>القيمة</th></tr>
+          <tr><td>الاسم (name)</td><td><code>admin</code></td></tr>
+          <tr><td>الرقم السري (PIN)</td><td><code>0000</code></td></tr>
+        </table>
+        <p>تأكد من تغيير الـ PIN بعد أول تسجيل دخول.</p>
+      </div>
+    </section>
+  </div>
+
+  <!-- ========== TAB 3: ARCHITECTURE ========== -->
+  <div id="architecture" class="tab-content">
+    <section>
+      <h2>الهيكل المعماري (System Architecture)</h2>
+
+      <div class="card">
+        <h3>Frontend (React + Vite + Tailwind)</h3>
+        <table>
+          <tr><th>المكون</th><th>الوصف</th></tr>
+          <tr><td><code>main.jsx</code></td><td>نقطة الدخول — يشغل <code>&lt;App /&gt;</code> داخل <code>AuthProvider</code> و <code>ErrorBoundary</code></td></tr>
+          <tr><td><code>App.jsx</code></td><td>الـ Root component — فيه <code>BrowserRouter</code> وكل Routes (لازي لودينج)</td></tr>
+          <tr><td><code>context/AuthContext.jsx</code></td><td>إدارة حالة المستخدم (تسجيل دخول/خروج، صلاحيات، فحص دوري للجهاز)</td></tr>
+          <tr><td><code>hooks/useApi.js</code></td><td>Hook عام للـ CRUD operations — بيضيف الـ Authorization header تلقائياً</td></tr>
+          <tr><td><code>components/Layout.jsx</code></td><td>الـ Shell الرئيسي (header, search, navigation sidebar)</td></tr>
+          <tr><td>14 صفحة (pages/)</td><td>Login, Dashboard, Umrah, Hajj, Pilgrims, Delegates, Contracts, FlightRoutes, Reports, Tools, Settings, Employees, Templates</td></tr>
+          <tr><td><code>lib/exporter.js</code></td><td>محرك تصدير Excel / Word / CSV / PDF</td></tr>
+          <tr><td><code>lib/gdsParser.js</code></td><td>محلل نصوص GDS (Global Distribution System) لمسارات الطيران</td></tr>
+        </table>
+      </div>
+
+      <div class="card">
+        <h3>Backend (Express + Mongoose + JWT)</h3>
+        <table>
+          <tr><th>الطبقة</th><th>الوصف</th></tr>
+          <tr><td><code>index.js</code></td><td>تشغيل السيرفر + ربط Middleware + Routes + Error Handler</td></tr>
+          <tr><td><code>config/db.js</code></td><td>اتصال MongoDB عبر Mongoose (pool size 10, timeout 5s)</td></tr>
+          <tr><td><code>config/env.js</code></td><td>التحقق من صحة متغيرات البيئة (PORT, NODE_ENV, JWT_SECRET...)</td></tr>
+          <tr><td><code>config/cors.js</code></td><td>CORS مخصص من <code>CORS_ORIGIN</code> env var</td></tr>
+          <tr><td>middleware/ (7 ملفات)</td><td>auth, authorize, adminOnly, validate, errorHandler, rateLimiter, upload</td></tr>
+          <tr><td>models/ (14 ملف)</td><td>Admin, Employee, Pilgrim, Trip, Delegate, Contract, FlightRoute, HajjApplicant, Group, Document, Task, Template, Setting, Activity</td></tr>
+          <tr><td>routes/ (15 ملف)</td><td>كل Route مربوط بـ Controller + Middleware + Validator</td></tr>
+          <tr><td>utils/ (5 ملفات)</td><td>ApiError, asyncHandler, jwt, logger (Winston), response</td></tr>
+        </table>
+      </div>
+
+      <div class="card">
+        <h3>Database Models — شرح 14 موديل</h3>
+        <table>
+          <tr><th>الموديل</th><th>الحقول الرئيسية</th><th>الغرض</th></tr>
+          <tr><td><strong>Admin</strong></td><td>name, passwordHash</td><td>مستخدم الأدمن (Singleton — واحد فقط)</td></tr>
+          <tr><td><strong>Employee</strong></td><td>name, passwordHash, allowedDevices[], permissions{}</td><td>موظف بصلاحيات محددة وأجهزة مصرح بها</td></tr>
+          <tr><td><strong>Pilgrim</strong></td><td>name, passportNumber, visaStatus, barcodeStatus, roomNumber, hotelNames[], tripId, delegateId</td><td>بيانات الحاج كاملة</td></tr>
+          <tr><td><strong>Trip</strong></td><td>tripCode, tripName, travelDate, returnDate, status, flightRouteId, meccaContractId, medinaContractId</td><td>رحلة عمرة (virtual pilgrimCount)</td></tr>
+          <tr><td><strong>Delegate</strong></td><td>code, nameAr, phoneEgypt, phoneSaudi, registrationStatus</td><td>مندوب الرحلة</td></tr>
+          <tr><td><strong>Contract</strong></td><td>city (مكة/المدينة), hotelName, checkIn/Out, totalRooms, contractFile</td><td>عقد فندق</td></tr>
+          <tr><td><strong>FlightRoute</strong></td><td>routeCode, gdsRawText, airlineName, departure/return flights</td><td>مسار طيران (يدوي أو GDS)</td></tr>
+          <tr><td><strong>HajjApplicant</strong></td><td>name, nationalId, lotteryStatus (قيد الانتظار/مقبول/مرفوض), visaStatus, delegateId</td><td>متقدم لقرعة الحج</td></tr>
+          <tr><td><strong>Group</strong></td><td>name, notes</td><td>مجموعة حجاج (virtual pilgrimCount)</td></tr>
+          <tr><td><strong>Document</strong></td><td>documentType, storedFilename, originalFilename, pilgrimId</td><td>مستند مرفوع لحاج</td></tr>
+          <tr><td><strong>Task</strong></td><td>title, description, priority, dueDate, completed, createdBy</td><td>مهمة في Dashboard</td></tr>
+          <tr><td><strong>Template</strong></td><td>name, config (Mixed)</td><td>قالب تصدير مخصص (grid/table)</td></tr>
+          <tr><td><strong>Setting</strong></td><td>companyNameAr/En, companyLogo, brandingColor, exportFormat</td><td>إعدادات الشركة (Singleton)</td></tr>
+          <tr><td><strong>Activity</strong></td><td>employeeId, action, details, visitorId, isActive, timestamp</td><td>سجل النشاطات + تتبع الأجهزة (TTL: 90 يوم)</td></tr>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <!-- ========== TAB 4: DATA FLOW ========== -->
+  <div id="flow" class="tab-content">
+    <section>
+      <h2>Data Flow — ازاي الشغل بيمشي</h2>
+
+      <div class="card">
+        <h3>تسلسل تسجيل الدخول</h3>
+        <pre>
+<span class="comment">1.</span> المستخدم يفتح المتصفح ← http://localhost:3000
+<span class="comment">2.</span> AuthContext يكتشف مفيش user ← يظهر صفحة Login
+<span class="comment">3.</span> FingerprintJS ياخد بصمة الجهاز (visitorId) في الخلفية
+<span class="comment">4.</span> المستخدم يدخل name + pin
+<span class="comment">5.</span> POST /api/auth/login { name, pin, fingerprintId }
+<span class="comment">6.</span> Vite proxy ← http://localhost:5000/api/auth/login
+<span class="comment">7.</span> Backend: يدور في Admin collection first, then Employee
+<span class="comment">8.</span> Backend: يقارن الـ PIN بـ bcrypt hash
+<span class="comment">9.</span> لو Employee: يتأكد إن الجهاز (visitorId) في allowedDevices
+<span class="comment">10.</span> Backend: يرجع JWT token + بيانات المستخدم
+<span class="comment">11.</span> Frontend: يحفظ { user, token, visitorId } في sessionStorage
+<span class="comment">12.</span> AuthContext يحدث الـ state ← يظهر Layout + Dashboard</pre>
+      </div>
+
+      <div class="card">
+        <h3>الـ Authorization Flow</h3>
+        <pre>
+<span class="comment">طلب داخل إلى API</span>
+       │
+       ▼
+<span class="comment">[auth middleware]</span> ← يستخرج Bearer token من Header
+       │
+       ▼
+<span class="comment">[jwt.verify]</span> ← يفك التوكن بـ HS256
+       │
+       ▼
+<span class="comment">[adminOnly middleware]</span> ← يتأكد إن role === 'admin'
+  أو
+<span class="comment">[authorize middleware]</span> ← يتأكد من permissions[feature][action]
+       │
+       ▼
+<span class="comment">[validator middleware]</span> ← express-validator على req.body
+       │
+       ▼
+<span class="comment">[controller]</span> ← منطق العملية
+       │
+       ▼
+<span class="comment">[MongoDB]</span> ← قراءة/كتابة
+       │
+       ▼
+<span class="comment">[response helper]</span> ← sendSuccess / ApiError</pre>
+      </div>
+
+      <div class="card">
+        <h3>اتصال Frontend بالـ Backend</h3>
+        <p>في <strong>التطوير (Development):</strong></p>
+        <pre>المتصفح ← http://localhost:3000/api/pilgrims
+                ↓
+         Vite Dev Server (port 3000)
+                ↓  proxy في vite.config.js
+         http://localhost:5000/api/pilgrims  (Express)</pre>
+
+        <p>في <strong>الإنتاج (Production / Vercel):</strong></p>
+        <pre>المتصفح ← https://mayorca.vercel.app/api/pilgrims
+                ↓
+         Vercel Edge
+                ↓  rewrite في vercel.json
+         https://mayorca-api.vercel.app/api/pilgrims  (serverless)</pre>
+
+        <p>في <strong>الـ Frontend code (useApi hook):</strong></p>
+        <pre>// src/hooks/useApi.js
+const BASE_URL = '/api';                    // للتطوير (Vite proxy)
+// const BASE_URL = 'https://mayorca-api.vercel.app/api';  // للإنتاج
+
+fetch(`${BASE_URL}/${endpoint}`, {
+  headers: { Authorization: `Bearer ${token}` }
+});</pre>
+      </div>
+
+      <div class="card">
+        <h3>الـ API Endpoints</h3>
+        <table>
+          <tr><th>الـ Endpoint</th><th>المهام</th></tr>
+          <tr><td style="direction:ltr;text-align:left;">POST /api/auth/login</td><td>تسجيل الدخول (عام)</td></tr>
+          <tr><td style="direction:ltr;text-align:left;">GET /api/auth/verify</td><td>التحقق من صلاحية التوكن</td></tr>
+          <tr><td style="direction:ltr;text-align:left;">GET/POST/PUT/DELETE /api/pilgrims</td><td>CRUD الحجاج</td></tr>
+          <tr><td style="direction:ltr;text-align:left;">GET/POST/PUT/DELETE /api/trips</td><td>CRUD الرحلات</td></tr>
+          <tr><td style="direction:ltr;text-align:left;">GET/POST/PUT/DELETE /api/delegates</td><td>CRUD المناديب</td></tr>
+          <tr><td style="direction:ltr;text-align:left;">GET/POST/PUT/DELETE /api/employees</td><td>CRUD الموظفين</td></tr>
+          <tr><td style="direction:ltr;text-align:left;">GET/POST/PUT/DELETE /api/contracts</td><td>CRUD العقود (مع رفع ملف)</td></tr>
+          <tr><td style="direction:ltr;text-align:left;">GET/POST/PUT/DELETE /api/flight-routes</td><td>CRUD مسارات الطيران</td></tr>
+          <tr><td style="direction:ltr;text-align:left;">GET/POST/PUT/DELETE /api/groups</td><td>CRUD المجموعات</td></tr>
+          <tr><td style="direction:ltr;text-align:left;">GET/POST/PUT/DELETE /api/hajj-applicants</td><td>CRUD المتقدمين للحج</td></tr>
+          <tr><td style="direction:ltr;text-align:left;">GET/POST/DELETE /api/documents</td><td>رفع/حذف المستندات</td></tr>
+          <tr><td style="direction:ltr;text-align:left;">GET/POST/PUT/DELETE /api/tasks</td><td>CRUD المهام</td></tr>
+          <tr><td style="direction:ltr;text-align:left;">GET/POST/PUT/DELETE /api/templates</td><td>CRUD قوالب التصدير</td></tr>
+          <tr><td style="direction:ltr;text-align:left;">GET/PUT /api/settings</td><td>قراءة/تحديث إعدادات الشركة</td></tr>
+          <tr><td style="direction:ltr;text-align:left;">GET /api/activities</td><td>سجل النشاطات</td></tr>
+          <tr><td style="direction:ltr;text-align:left;">GET /api/dashboard</td><td>إحصائيات لوحة التحكم</td></tr>
+          <tr><td style="direction:ltr;text-align:left;">GET /api/health</td><td>فحص صحة السيرفر</td></tr>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h2>Routing في الفرونت إند</h2>
+      <div class="card">
+        <pre>
+&lt;BrowserRouter&gt;
+  &lt;Routes&gt;
+    &lt;Route path="/" element={&lt;Layout /&gt;}&gt;
+      ├── &lt;Route index element={&lt;Dashboard /&gt;} /&gt;
+      ├── &lt;Route path="umrah" element={&lt;Umrah /&gt;} /&gt;
+      ├── &lt;Route path="hajj" element={&lt;Hajj /&gt;} /&gt;
+      ├── &lt;Route path="pilgrims" element={&lt;Pilgrims /&gt;} /&gt;
+      ├── &lt;Route path="delegates" element={&lt;Delegates /&gt;} /&gt;
+      ├── &lt;Route path="delegates/:id" element={&lt;DelegateProfile /&gt;} /&gt;
+      ├── &lt;Route path="flight-routes" element={&lt;FlightRoutes /&gt;} /&gt;
+      ├── &lt;Route path="contracts" element={&lt;Contracts /&gt;} /&gt;
+      ├── &lt;Route path="reports" element={&lt;Reports /&gt;} /&gt;
+      ├── &lt;Route path="templates" element={&lt;ExportTemplates /&gt;} /&gt;
+      ├── &lt;Route path="templates/:id" element={&lt;TemplateBuilder /&gt;} /&gt;
+      ├── &lt;Route path="tools" element={&lt;Tools /&gt;} /&gt;
+      ├── &lt;Route path="settings" element={&lt;Settings /&gt;} /&gt;
+      └── &lt;Route path="employees/:id" element={&lt;EmployeeDetail /&gt;} /&gt;
+    &lt;/Route&gt;
+    &lt;Route path="*" element={&lt;Navigate to="/" /&gt;} /&gt;
+  &lt;/Routes&gt;
+&lt;/BrowserRouter&gt;</pre>
+        <p><strong>ملحوظة:</strong> كل الصفحات (عدا Login) معمولة بـ <code>lazy()</code> و <code>Suspense</code> للتحميل عند الطلب.</p>
+      </div>
+    </section>
+  </div>
+
+  <!-- ========== TAB 5: FIXES ========== -->
+  <div id="fixes" class="tab-content">
+    <section>
+      <h2>الإصلاحات التي تم تنفيذها <span class="badge-success">13 Commit</span></h2>
+
+      <div class="card">
+        <!-- Fix 1 -->
+        <div class="fix-detail">
+          <h4>#1 <span class="badge-error">CRITICAL</span> — routes/activities.js</h4>
+          <p><strong>المشكلة:</strong> Middleware <code>validate</code> كان منادى من غير أقواس <code>validate</code> بدل <code>validate([...])</code>. بيسبب <strong>TypeError: req is not iterable</strong> والسيرفر يقع.</p>
+          <p><span class="badge-error">❌ قبل</span></p>
+          <pre>validate,                       // ❌ من غير ()
+validate,                       // ❌ منغير ()</pre>
+          <p><span class="badge-success">✅ بعد</span></p>
+          <pre>validate([                       // ✅ مع الأقواس
+  param('id').isMongoId(),
+  body('isActive').isBoolean(),
+]),</pre>
+        </div>
+
+        <!-- Fix 2 -->
+        <div class="fix-detail">
+          <h4>#2 <span class="badge-error">CRITICAL</span> — middleware/upload.js</h4>
+          <p><strong>المشكلة:</strong> مجلدات upload (logos, contracts, documents) مش بتتنشأ تلقائياً. Multer يرمي <code>ENOENT</code> error لو المجلد مش موجود.</p>
+          <p><span class="badge-success">✅ بعد (إضافة)</span></p>
+          <pre>const fs = require('fs');
+['logos', 'contracts', 'documents'].forEach(dir => {
+  const dirPath = path.join(UPLOAD_DIR, dir);
+  if (!fs.existsSync(dirPath))
+    fs.mkdirSync(dirPath, { recursive: true });
+});</pre>
+        </div>
+
+        <!-- Fix 3 -->
+        <div class="fix-detail">
+          <h4>#3 <span class="badge-warning">HIGH</span> — middleware/rateLimiter.js</h4>
+          <p><strong>المشكلة:</strong> Auth rate limiter windowMs = 1 دقيقة لكن رسالة الخطأ بتقول "15 minutes".</p>
+          <p><span class="badge-error">❌ قبل</span></p>
+          <pre>message: 'Too many login attempts. Please try again in 15 minutes'</pre>
+          <p><span class="badge-success">✅ بعد</span></p>
+          <pre>message: 'Too many login attempts. Please try again in 1 minute'</pre>
+        </div>
+
+        <!-- Fix 4 -->
+        <div class="fix-detail">
+          <h4>#4 <span class="badge-warning">HIGH</span> — config/cors.js</h4>
+          <p><strong>المشكلة:</strong> <code>||</code> بيرجع أول قيمة truthy، فـ localhost:3000 كان dead code ومش بيوصلله.</p>
+          <p><span class="badge-error">❌ قبل</span></p>
+          <pre>const allowedOrigins = (
+  process.env.CORS_ORIGIN
+  || "https://mayocira-travel.vercel.app"
+  || 'http://localhost:3000'       // ❌ dead code
+).split(',').map(s => s.trim());</pre>
+          <p><span class="badge-success">✅ بعد</span></p>
+          <pre>const allowedOrigins = (
+  process.env.CORS_ORIGIN
+  || 'http://localhost:3000'       // ✅ دلوقتي local بيشتغل
+).split(',').map(s => s.trim());</pre>
+        </div>
+
+        <!-- Fix 5 -->
+        <div class="fix-detail">
+          <h4>#5 <span class="badge-warning">MEDIUM</span> — middleware/auth.js</h4>
+          <p><strong>المشكلة:</strong> 3 سطر dead code بتفحص صلاحية التوكن يدويًا — و <code>jwt.verify()</code> أصلاً بيعمل throw لو منتهي.</p>
+          <p><span class="badge-error">❌ قبل (Dead Code)</span></p>
+          <pre>if (decoded.exp && Date.now() >= decoded.exp * 1000) {   // ❌ مش هتتنفذ
+  throw ApiError.unauthorized('Session expired');
+}</pre>
+          <p><span class="badge-success">✅ بعد (شيلنا الـ 3 سطور)</span></p>
+        </div>
+
+        <!-- Fix 6 -->
+        <div class="fix-detail">
+          <h4>#6 <span class="badge-warning">MEDIUM</span> — config/env.js</h4>
+          <p><strong>المشكلة:</strong> <code>parseInt(process.env.PORT)</code> بترجع NaN من غير رسالة واضحة.</p>
+          <p><span class="badge-error">❌ قبل</span></p>
+          <pre>process.env.PORT = parseInt(process.env.PORT, 10);  // PORT="abc" => NaN</pre>
+          <p><span class="badge-success">✅ بعد</span></p>
+          <pre>const port = parseInt(process.env.PORT, 10);
+if (!port || port < 1 || port > 65535) {
+  console.error('PORT must be a valid number between 1 and 65535');
+  hasError = true;
+}
+process.env.PORT = port;</pre>
+        </div>
+
+        <!-- Fix 7 -->
+        <div class="fix-detail">
+          <h4>#7 <span class="badge-warning">MEDIUM</span> — routes/settings.js</h4>
+          <p><strong>المشكلة:</strong> GET /api/settings كان مفتوح بدون مصادقة — أي حد يشوف إعدادات الشركة.</p>
+          <p><span class="badge-error">❌ قبل</span></p>
+          <pre>router.get('/', get);              // ❌ مفيش auth</pre>
+          <p><span class="badge-success">✅ بعد</span></p>
+          <pre>router.get('/', auth, get);         // ✅ auth مضاف</pre>
+        </div>
+
+        <!-- Fix 8 -->
+        <div class="fix-detail">
+          <h4>#8 <span class="badge-warning">MEDIUM</span> — nodemon.json</h4>
+          <p><strong>المشكلة:</strong> Nodemon بيراقب <code>server.js</code> (مش موجود) بدل <code>index.js</code>.</p>
+          <p><span class="badge-error">❌ قبل</span></p>
+          <pre>"watch": ["server.js", "config/", ...]   // ❌ مش موجود</pre>
+          <p><span class="badge-success">✅ بعد</span></p>
+          <pre>"watch": ["index.js", "config/", ...]   // ✅</pre>
+        </div>
+
+        <!-- Fix 9 -->
+        <div class="fix-detail">
+          <h4>#9 <span class="badge-success">LOW</span> — index.js</h4>
+          <p><strong>المشكلة:</strong> كود <code>app.listen()</code> قديم معلّق (Commented out).</p>
+          <p><span class="badge-error">❌ قبل</span></p>
+          <pre>// app.listen(5000,()=>console.log("server running ..."))  // ❌</pre>
+          <p><span class="badge-success">✅ بعد</span></p>
+          <pre>module.exports = app;   // ✅ نظيف</pre>
+        </div>
+
+        <!-- Fix 10 -->
+        <div class="fix-detail">
+          <h4>#10 <span class="badge-success">LOW</span> — controllers/contractController.js</h4>
+          <p><strong>المشكلة:</strong> <code>saveBase64File</code> تستخدم <code>fs.mkdirSync</code> و <code>fs.writeFileSync</code> (blocking) جوه async handler.</p>
+          <p><span class="badge-error">❌ قبل</span></p>
+          <pre>fs.mkdirSync(path.dirname(filePath), { recursive: true }); // ❌
+fs.writeFileSync(filePath, Buffer.from(matches[2], 'base64')); // ❌</pre>
+          <p><span class="badge-success">✅ بعد</span></p>
+          <pre>await fs.promises.mkdir(path.dirname(filePath), { recursive: true }); // ✅
+await fs.promises.writeFile(filePath, Buffer.from(matches[2], 'base64')); // ✅</pre>
+        </div>
+
+        <!-- Fix 11 -->
+        <div class="fix-detail">
+          <h4>#11 <span class="badge-success">LOW</span> — controllers/documentController.js</h4>
+          <p><strong>المشكلة:</strong> نفس مشكلة Fix #10 — <code>saveBase64File</code> تستخدم Sync fs.</p>
+          <p><span class="badge-error">❌ قبل</span> ← <span class="badge-success">✅ بعد</span> (نفس التعديل: fs.promises)</p>
+        </div>
+
+        <!-- Fix 12 -->
+        <div class="fix-detail">
+          <h4>#12 <span class="badge-success">LOW</span> — models/Activity.js</h4>
+          <p><strong>المشكلة:</strong> <code>visitorId</code> مش مفهرس — البحث عن أجهزة fingerprint بطيء مع كبر البيانات.</p>
+          <p><span class="badge-success">✅ بعد (إضافة)</span></p>
+          <pre>activitySchema.index({ visitorId: 1 });   // ✅ index جديد</pre>
+        </div>
+
+        <!-- Fix 13 -->
+        <div class="fix-detail">
+          <h4>#13 <span class="badge-success">LOW</span> — index.js (إضافة app.listen)</h4>
+          <p><strong>المشكلة:</strong> السيرفر كان معمول بس لـ Vercel serverless — مكنش فيه <code>app.listen()</code> خالص.</p>
+          <p><span class="badge-error">❌ قبل</span></p>
+          <pre>app.use(errorHandler);
+module.exports = app;   // لـ Vercel serverless بس</pre>
+          <p><span class="badge-success">✅ بعد</span></p>
+          <pre>app.use(errorHandler);
+
+const PORT = process.env.PORT || 5000;
+app.listen(PORT, () => {
+  console.log(`Server running on port ${PORT}`);
+});
+
+module.exports = app;   // ✅ لسه شغال على Vercel + محلياً</pre>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ========== TAB 6: TODO ========== -->
+  <div id="todo" class="tab-content">
+    <section>
+      <h2>مهام仍需 إنجازها</h2>
+
+      <div class="card">
+        <div class="warning">
+          <strong>⚠️ هذه النقاط مهمة لمناقشة العميل قبل استكمال التطوير:</strong>
+        </div>
+
+        <h3>1. الـ API Base URL في الـ Frontend <span class="badge-warning">محتاج قرار</span></h3>
+        <p>في ملف <code>src/hooks/useApi.js:4</code>، الـ API يشاور على <code>https://mayorca-api.vercel.app/api</code> وهو رابط Vercel.</p>
+        <ul>
+          <li>هل الـ Backend معمول له Deploy على Vercel فعلاً؟</li>
+          <li>في السطر 5 فيه <code>const BASE_URL = '/api'</code> معلّق — نستخدمه في الـ development</li>
+          <li>نحتاج Domain مخصص ولا subdomain؟</li>
+        </ul>
+
+        <h3>2. ملفات الـ Uploads <span class="badge-warning">محتاج حل</span></h3>
+        <ul>
+          <li>الملفات المرفوعة بتتخزين محلياً في <code>./uploads</code></li>
+          <li>في الـ Hosting السحابي (Vercel/Render)، الملفات هتتمسح مع كل Deploy</li>
+          <li>الحل: AWS S3 / Cloudinary / Google Cloud Storage</li>
+        </ul>
+
+        <h3>3. الـ sharp dependency <span class="badge-success">شيله</span></h3>
+        <p>مكتبة <code>sharp</code> موجودة في <code>mayocira-api/package.json</code> لكن مش مستخدمة في أي مكان. ممكن نشيلها عشان نقلل حجم الـ node_modules (~30MB).</p>
+
+        <h3>4. الاختبارات (Tests) <span class="badge-warning">محتاج قرار</span></h3>
+        <ul>
+          <li><code>vitest</code> و <code>supertest</code> موجودين في devDependencies لكن مفيش test files</li>
+          <li>نحتاج نحدد هل هنضيف اختبارات ولا نشيل الـ dependencies</li>
+        </ul>
+
+        <h3>5. الـ PWA والتطبيق كـ Mobile <span class="badge-warning">محتاج قرار</span></h3>
+        <ul>
+          <li>الـ PWA مفعّل حالياً (vite-plugin-pwa مع autoUpdate)</li>
+          <li>هل الكلينت عايز التطبيق يشتغل كـ PWA على الموبايل؟</li>
+          <li>ولا عايز App Store / Google Play app منفصل؟</li>
+        </ul>
+
+        <h3>6. الـ .env للمشروع الرئيسي <span class="badge-warning">محتاج توضيح</span></h3>
+        <p>فيه <code>.env.example</code> في المجلد الرئيسي (محتواه فارغ تقريباً). هل محتاجين env variables عشان الفرونت إند؟</p>
+      </div>
+
+      <div class="card">
+        <h3>المهام المُنجزة ✅</h3>
+        <table>
+          <tr><th>المهمة</th><th>الحالة</th></tr>
+          <tr><td>إضافة <code>app.listen()</code> للسيرفر</td><td><span class="badge-success">تم ✅</span></td></tr>
+          <tr><td>إنشاء ملف <code>.env</code> بمتغيرات البيئة (MongoDB URI, JWT_SECRET, etc.)</td><td><span class="badge-success">تم ✅</span></td></tr>
+          <tr><td>تشغيل seed.js — إنشاء admin (admin / 0000)</td><td><span class="badge-success">تم ✅</span></td></tr>
+          <tr><td>إصلاح 13 bug في الباك إند</td><td><span class="badge-success">تم ✅</span></td></tr>
+          <tr><td>رفع التعديلات على GitHub</td><td><span class="badge-success">تم ✅</span></td></tr>
+          <tr><td>توثيق المشروع في <code>documentation.html</code> و <code>report.html</code></td><td><span class="badge-success">تم ✅</span></td></tr>
+        </table>
+      </div>
+
+      <div class="card">
+        <h3>سجل الـ Commits</h3>
+        <div class="architecture-box" style="font-family: monospace;">
+#1  fix: call validate() with arguments in activities route
+#2  fix: correct rate limiter message from '15 minutes' to '1 minute'
+#3  fix: remove dead code fallback in CORS — localhost:3000 was unreachable
+#4  refactor: remove dead token expiry check — jwt.verify already throws
+#5  fix: add PORT validation for valid integer range 1-65535
+#6  fix: add auth middleware to settings GET endpoint
+#7  fix: auto-create upload subdirectories to prevent multer ENOENT errors
+#8  fix: nodemon watch index.js instead of non-existent server.js
+#9  chore: remove leftover commented app.listen() code
+#10 refactor: convert sync fs operations to async in contractController
+#11 refactor: convert sync fs operations to async in documentController
+#12 perf: add index on visitorId field for faster fingerprint lookups
+<span style="color: #D90429;">#13 fix: add app.listen() to start server locally — was Vercel-only</span>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- FOOTER -->
+  <footer>
+    <p>تم إعداد هذا التوثيق في <strong>18 يوليو 2026</strong></p>
+    <p>Mayorica Travel Management System — جميع الحقوق محفوظة</p>
+    <p style="margin-top: 5px; font-size: 0.9em;">
+      <a href="https://github.com/mohamedmadyan56/mayorca-refactor" target="_blank" style="color: #D90429; text-decoration: none;">GitHub Repository</a>
+    </p>
+  </footer>
+
+</div>
+
+<script>
+function switchTab(event, tabId) {
+  document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+  event.currentTarget.classList.add('active');
+}
+</script>
+
+</body>
+</html>
