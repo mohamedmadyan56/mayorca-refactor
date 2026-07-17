@@ -92,6 +92,10 @@
       display: inline-block; background: #C5A880; color: #0A192F; font-size: 0.8em;
       padding: 2px 10px; border-radius: 10px; font-weight: bold;
     }
+    pre { font-family: 'Cascadia Code', 'Fira Code', monospace; line-height: 1.6; direction: ltr; text-align: left; }
+    .fix-detail h4 { margin-bottom: 8px; }
+    .fix-detail p { line-height: 1.7; }
+    .fix-detail + br { display: none; }
   </style>
 </head>
 <body>
@@ -411,105 +415,239 @@
     <h2>الإصلاحات التي تم تنفيذها <span class="commit-count">12 Commit</span></h2>
     
     <div class="card">
-      <p style="margin-bottom: 20px;">تم تقسيم الإصلاحات إلى <strong>12 commit</strong> منفصل على GitHub لتسهيل التتبع والمراجعة. إليك التفاصيل الكاملة:</p>
+      <p style="margin-bottom: 20px;">تم تقسيم الإصلاحات إلى <strong>12 commit</strong> منفصل على GitHub. كل commit بيحل مشكلة واحدة. إليك التفاصيل مع الكود قبل وبعد:</p>
       
-      <table>
-        <thead>
-          <tr>
-            <th>#</th>
-            <th>الملف</th>
-            <th>الخطورة</th>
-            <th>المشكلة</th>
-            <th>الإصلاح</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td>1</td>
-            <td class="file">routes/activities.js</td>
-            <td><span class="severity-critical">حرج</span></td>
-            <td>الـ <code>validate</code> middleware كان منادى بدون أقواس، فكانت هتستقبل req كـ argument وتعمل loop على request object اللي مش iterable — <strong>هتوقف السيرفر نهائياً</strong></td>
-            <td>دمج الـ validation arrays في استدعاء واحد <code>validate([...])</code></td>
-          </tr>
-          <tr>
-            <td>2</td>
-            <td class="file">middleware/upload.js</td>
-            <td><span class="severity-critical">حرج</span></td>
-            <td>الـ subdirectories (logos, contracts, documents) لم تكن تُنشأ قبل تخزين الملفات. Multer كان سيفشل مع <code>ENOENT</code></td>
-            <td>إضافة كود إنشاء المجلدات تلقائياً عند بدء التشغيل</td>
-          </tr>
-          <tr>
-            <td>3</td>
-            <td class="file">middleware/rateLimiter.js</td>
-            <td><span class="severity-high">عالية</span></td>
-            <td>رسالة الخطأ تقول "15 دقيقة" بينما الـ window الفعلي دقيقة واحدة فقط — تضليل للمستخدم</td>
-            <td>تغيير الرسالة إلى "1 minute" لتطابق الـ windowMs</td>
-          </tr>
-          <tr>
-            <td>4</td>
-            <td class="file">config/cors.js</td>
-            <td><span class="severity-high">عالية</span></td>
-            <td>Fallback <code>http://localhost:3000</code> كان dead code. لو المطور شغّل البروجيكت محلياً من غير متغير CORS_ORIGIN، كان هيتقفل بسبب الـ CORS</td>
-            <td>إزالة fallback الأوسط <code>"https://mayocira-travel.vercel.app"</code></td>
-          </tr>
-          <tr>
-            <td>5</td>
-            <td class="file">middleware/auth.js</td>
-            <td><span class="severity-medium">متوسطة</span></td>
-            <td>فحص صلاحية التوكن يدوياً بعد <code>jwt.verify()</code> — و jwt.verify أصلاً بيعمل throw لو التوكن منتهي. كود ميت (dead code)</td>
-            <td>إزالة الـ 3 سطور (22-24)</td>
-          </tr>
-          <tr>
-            <td>6</td>
-            <td class="file">config/env.js</td>
-            <td><span class="severity-medium">متوسطة</span></td>
-            <td>لو PORT مش رقم صحيح، <code>parseInt</code> يرجع NaN و Express يفشل من غير رسالة واضحة</td>
-            <td>إضافة validation: لازم PORT رقم بين 1 و 65535</td>
-          </tr>
-          <tr>
-            <td>7</td>
-            <td class="file">routes/settings.js</td>
-            <td><span class="severity-medium">متوسطة</span></td>
-            <td>GET /api/settings كان مفتوح بدون مصادقة — أي حد يقدر يشوف إعدادات الشركة</td>
-            <td>إضافة middleware <code>auth</code></td>
-          </tr>
-          <tr>
-            <td>8</td>
-            <td class="file">nodemon.json</td>
-            <td><span class="severity-medium">متوسطة</span></td>
-            <td>كان يراقب ملف <code>server.js</code> (غير موجود) بدلاً من <code>index.js</code></td>
-            <td>تغيير إلى <code>index.js</code></td>
-          </tr>
-          <tr>
-            <td>9</td>
-            <td class="file">index.js</td>
-            <td><span class="severity-low">بسيطة</span></td>
-            <td>كود <code>app.listen()</code> قديم معلّق (commented out) — بقايا من تطوير سابق</td>
-            <td>إزالة السطر المعلق</td>
-          </tr>
-          <tr>
-            <td>10</td>
-            <td class="file">controllers/contractController.js</td>
-            <td><span class="severity-low">بسيطة</span></td>
-            <td>استخدام <code>fs.mkdirSync</code> و <code>fs.writeFileSync</code> داخل async handlers — بيعمل blocking للـ event loop. كمان استخدام <code>catch (e)</code> بدون استخدام e</td>
-            <td>تحويل إلى <code>fs.promises.mkdir</code> و <code>fs.promises.writeFile</code> (async). استخدام <code>catch {}</code></td>
-          </tr>
-          <tr>
-            <td>11</td>
-            <td class="file">controllers/documentController.js</td>
-            <td><span class="severity-low">بسيطة</span></td>
-            <td>نفس مشكلة الـ sync fs operations والـ catch (e)</td>
-            <td>نفس الإصلاح: async fs + catch {}</td>
-          </tr>
-          <tr>
-            <td>12</td>
-            <td class="file">models/Activity.js</td>
-            <td><span class="severity-low">بسيطة</span></td>
-            <td>الـ <code>visitorId</code> غير مفهرس — مع كبر حجم البيانات، البحث عن أجهزة fingerprint هيبقى بطيء</td>
-            <td>إضافة <code>activitySchema.index({ visitorId: 1 })</code></td>
-          </tr>
-        </tbody>
-      </table>
+      <div class="note" style="margin-bottom: 25px;">
+        <strong>الأكواد مكتوبة عشان تفهم العميل بالضبط إيه اللي اتغير. كل ما تشوف</strong>
+        <span style="background:#D90429;color:white;padding:2px 8px;border-radius:4px;">❌ قبل</span> → <span style="background:#00aa00;color:white;padding:2px 8px;border-radius:4px;">✅ بعد</span>
+      </div>
+      
+      <!-- Fix 1 -->
+      <div class="fix-detail" style="padding:20px;background:rgba(217,4,41,0.05);border-radius:16px;border:1px solid rgba(217,4,41,0.15);margin-bottom:25px;">
+        <h4 style="color:#D90429;">#1 🔴 CRITICAL — routes/activities.js</h4>
+        <p style="margin:8px 0;"><strong>المشكلة:</strong> Middleware <code>validate</code> كان منادى من غير أقواس <code>validate</code> بدل <code>validate([...])</code>. فلما Express نادى الـ middleware، استقبل <code>req</code> كـ argument و حاول يعمل loop عليه → <strong>TypeError: req is not iterable</strong> (السيرفر يقع)</p>
+        
+        <p style="margin-top:12px;"><span style="background:#D90429;color:white;padding:2px 8px;border-radius:4px;">❌ قبل (خطأ)</span></p>
+        <pre style="background:#0A192F;padding:12px;border-radius:8px;overflow-x:auto;direction:ltr;text-align:left;font-size:0.85em;color:#e0e0e0;">router.patch(
+  '/fingerprints/:id/status',
+  auth,
+  adminOnly,
+  [param('id').isMongoId()],     // array مش在中
+  validate,                       // ❌ من غير ()
+  [body('isActive').isBoolean()], // array تاني
+  validate,                       // ❌ منغير ()
+  toggleDeviceStatus
+);</pre>
+
+        <p style="margin-top:12px;"><span style="background:#00aa00;color:white;padding:2px 8px;border-radius:4px;">✅ بعد (صحيح)</span></p>
+        <pre style="background:#0A192F;padding:12px;border-radius:8px;overflow-x:auto;direction:ltr;text-align:left;font-size:0.85em;color:#e0e0e0;">router.patch(
+  '/fingerprints/:id/status',
+  auth,
+  adminOnly,
+  validate([                       // ✅ مع الأقواس
+    param('id').isMongoId(),
+    body('isActive').isBoolean(),
+  ]),
+  toggleDeviceStatus
+);</pre>
+      </div>
+
+      <!-- Fix 2 -->
+      <div class="fix-detail" style="padding:20px;background:rgba(217,4,41,0.05);border-radius:16px;border:1px solid rgba(217,4,41,0.15);margin-bottom:25px;">
+        <h4 style="color:#D90429;">#2 🔴 CRITICAL — middleware/upload.js</h4>
+        <p style="margin:8px 0;"><strong>المشكلة:</strong> الـ Multer upload destinations (logos, contracts, documents) مكنش فيه كود ينشئ المجلدات. لو أول عملية upload حصلت قبل أي حاجة، Multer يعمل <code>ENOENT</code> error لأن المجلد مش موجود.</p>
+        
+        <p style="margin-top:12px;"><span style="background:#00aa00;color:white;padding:2px 8px;border-radius:4px;">✅ بعد (إضافة)</span></p>
+        <pre style="background:#0A192F;padding:12px;border-radius:8px;overflow-x:auto;direction:ltr;text-align:left;font-size:0.85em;color:#e0e0e0;">const fs = require('fs');                     // تمت الإضافة
+// ...
+const UPLOAD_DIR = process.env.UPLOAD_DIR || './uploads';
+
+// Ensure upload subdirectories exist          // ✅ جديد
+['logos', 'contracts', 'documents'].forEach(dir => {
+  const dirPath = path.join(UPLOAD_DIR, dir);
+  if (!fs.existsSync(dirPath))
+    fs.mkdirSync(dirPath, { recursive: true });
+});</pre>
+      </div>
+
+      <!-- Fix 3 -->
+      <div class="fix-detail" style="padding:20px;background:rgba(255,165,0,0.05);border-radius:16px;border:1px solid rgba(255,165,0,0.15);margin-bottom:25px;">
+        <h4 style="color:#ffa500;">#3 🟠 HIGH — middleware/rateLimiter.js</h4>
+        <p style="margin:8px 0;"><strong>المشكلة:</strong> Auth rate limiter windowMs = 1 دقيقة (60 * 1000) لكن رسالة الخطأ بتقول "15 minutes". بكدا المستخدم هيستنى 15 دقيقة وهو مفروض بس دقيقة.</p>
+        
+        <p style="margin-top:12px;"><span style="background:#D90429;color:white;padding:2px 8px;border-radius:4px;">❌ قبل</span></p>
+        <pre style="background:#0A192F;padding:12px;border-radius:8px;overflow-x:auto;direction:ltr;text-align:left;font-size:0.85em;color:#e0e0e0;">const authLimiter = rateLimit({
+  windowMs: 60 * 1000,     // ✅ 1 دقيقة (صح)
+  max: 10,
+  message: {
+    message: 'Too many login attempts. Please try again in 15 minutes',
+    //                                                           ^^^^^^^^ ❌
+  },
+});</pre>
+        <p style="margin-top:12px;"><span style="background:#00aa00;color:white;padding:2px 8px;border-radius:4px;">✅ بعد</span></p>
+        <pre style="background:#0A192F;padding:12px;border-radius:8px;overflow-x:auto;direction:ltr;text-align:left;font-size:0.85em;color:#e0e0e0;">    message: 'Too many login attempts. Please try again in 1 minute'
+    //                                                           ^^^^^^^^ ✅</pre>
+      </div>
+
+      <!-- Fix 4 -->
+      <div class="fix-detail" style="padding:20px;background:rgba(255,165,0,0.05);border-radius:16px;border:1px solid rgba(255,165,0,0.15);margin-bottom:25px;">
+        <h4 style="color:#ffa500;">#4 🟠 HIGH — config/cors.js</h4>
+        <p style="margin:8px 0;"><strong>المشكلة:</strong> JavaScript <code>||</code> بيرجع أول قيمة truthy. المطورين اللي شغالين localhost من غير متغير CORS_ORIGIN كانوا هيجيلهم CORS error لأن القيمة التالتة <code>'http://localhost:3000'</code> مش هتتوصل.</p>
+        
+        <p style="margin-top:12px;"><span style="background:#D90429;color:white;padding:2px 8px;border-radius:4px;">❌ قبل</span></p>
+        <pre style="background:#0A192F;padding:12px;border-radius:8px;overflow-x:auto;direction:ltr;text-align:left;font-size:0.85em;color:#e0e0e0;">const allowedOrigins = (
+  process.env.CORS_ORIGIN
+  || "https://mayocira-travel.vercel.app"   // دا دايمًا true
+  || 'http://localhost:3000'                 // ❌ dead code
+).split(',').map(s => s.trim());</pre>
+        <p style="margin-top:12px;"><span style="background:#00aa00;color:white;padding:2px 8px;border-radius:4px;">✅ بعد</span></p>
+        <pre style="background:#0A192F;padding:12px;border-radius:8px;overflow-x:auto;direction:ltr;text-align:left;font-size:0.85em;color:#e0e0e0;">const allowedOrigins = (
+  process.env.CORS_ORIGIN
+  || 'http://localhost:3000'                 // ✅ دلوقتي local بيشتغل
+).split(',').map(s => s.trim());</pre>
+      </div>
+
+      <!-- Fix 5 -->
+      <div class="fix-detail" style="padding:20px;background:rgba(255,255,0,0.05);border-radius:16px;border:1px solid rgba(255,255,0,0.1);margin-bottom:25px;">
+        <h4 style="color:#ffd700;">#5 🟡 MEDIUM — middleware/auth.js</h4>
+        <p style="margin:8px 0;"><strong>المشكلة:</strong> في 3 سطور بتفحص صلاحية التوكن يدويًا (<code>decoded.exp && Date.now() >= decoded.exp * 1000</code>). لكن السطر اللي قبله <code>jwt.verify()</code> أصلاً بيعمل throw لو التوكن منتهي (TokenExpiredError). فالكود دا عمره ما هيتنفذ.</p>
+        
+        <p style="margin-top:12px;"><span style="background:#D90429;color:white;padding:2px 8px;border-radius:4px;">❌ قبل (Dead Code)</span></p>
+        <pre style="background:#0A192F;padding:12px;border-radius:8px;overflow-x:auto;direction:ltr;text-align:left;font-size:0.85em;color:#e0e0e0;">const decoded = jwt.verify(token, process.env.JWT_SECRET, {
+  algorithms: ['HS256'],
+});
+
+if (decoded.exp && Date.now() >= decoded.exp * 1000) {   // ❌ مش هتتنفذ
+  throw ApiError.unauthorized('Session expired');
+}
+
+req.user = { id: decoded.sub, role: decoded.role, ... };</pre>
+        <p style="margin-top:12px;"><span style="background:#00aa00;color:white;padding:2px 8px;border-radius:4px;">✅ بعد</span></p>
+        <pre style="background:#0A192F;padding:12px;border-radius:8px;overflow-x:auto;direction:ltr;text-align:left;font-size:0.85em;color:#e0e0e0;">const decoded = jwt.verify(token, process.env.JWT_SECRET, {
+  algorithms: ['HS256'],
+});
+                                // ✅ اتشالت الأسطر 3 دول
+req.user = { id: decoded.sub, role: decoded.role, ... };</pre>
+      </div>
+
+      <!-- Fix 6 -->
+      <div class="fix-detail" style="padding:20px;background:rgba(255,255,0,0.05);border-radius:16px;border:1px solid rgba(255,255,0,0.1);margin-bottom:25px;">
+        <h4 style="color:#ffd700;">#6 🟡 MEDIUM — config/env.js</h4>
+        <p style="margin:8px 0;"><strong>المشكلة:</strong> <code>parseInt(process.env.PORT)</code> بترجع NaN لو الـ PORT مش رقم صحيح. و Express هيستخدم NaN ويوقع من غير رسالة واضحة.</p>
+        
+        <p style="margin-top:12px;"><span style="background:#D90429;color:white;padding:2px 8px;border-radius:4px;">❌ قبل</span></p>
+        <pre style="background:#0A192F;padding:12px;border-radius:8px;overflow-x:auto;direction:ltr;text-align:left;font-size:0.85em;color:#e0e0e0;">process.env.PORT = parseInt(process.env.PORT, 10);   // لو PORT = "abc" => NaN
+process.env.MAX_FILE_SIZE_MB = parseInt(...);</pre>
+        <p style="margin-top:12px;"><span style="background:#00aa00;color:white;padding:2px 8px;border-radius:4px;">✅ بعد</span></p>
+        <pre style="background:#0A192F;padding:12px;border-radius:8px;overflow-x:auto;direction:ltr;text-align:left;font-size:0.85em;color:#e0e0e0;">const port = parseInt(process.env.PORT, 10);
+if (!port || port &lt; 1 || port &gt; 65535) {           // ✅ validation جديد
+  console.error('PORT must be a valid number between 1 and 65535');
+  hasError = true;
+}
+process.env.PORT = port;
+process.env.MAX_FILE_SIZE_MB = parseInt(...);</pre>
+      </div>
+
+      <!-- Fix 7 -->
+      <div class="fix-detail" style="padding:20px;background:rgba(255,255,0,0.05);border-radius:16px;border:1px solid rgba(255,255,0,0.1);margin-bottom:25px;">
+        <h4 style="color:#ffd700;">#7 🟡 MEDIUM — routes/settings.js</h4>
+        <p style="margin:8px 0;"><strong>المشكلة:</strong> GET /api/settings كان مفتوح بدون مصادقة — أي حد يقدر يشوف كل إعدادات الشركة (الاسم، اللوجو، ألوان العلامة التجارية...).</p>
+        
+        <p style="margin-top:12px;"><span style="background:#D90429;color:white;padding:2px 8px;border-radius:4px;">❌ قبل</span></p>
+        <pre style="background:#0A192F;padding:12px;border-radius:8px;overflow-x:auto;direction:ltr;text-align:left;font-size:0.85em;color:#e0e0e0;">router.get('/', get);              // ❌ مفيش auth
+router.put('/', auth, adminOnly, validate(updateRules), update);</pre>
+        <p style="margin-top:12px;"><span style="background:#00aa00;color:white;padding:2px 8px;border-radius:4px;">✅ بعد</span></p>
+        <pre style="background:#0A192F;padding:12px;border-radius:8px;overflow-x:auto;direction:ltr;text-align:left;font-size:0.85em;color:#e0e0e0;">router.get('/', auth, get);         // ✅ auth مضاف
+router.put('/', auth, adminOnly, validate(updateRules), update);</pre>
+      </div>
+
+      <!-- Fix 8 -->
+      <div class="fix-detail" style="padding:20px;background:rgba(255,255,0,0.05);border-radius:16px;border:1px solid rgba(255,255,0,0.1);margin-bottom:25px;">
+        <h4 style="color:#ffd700;">#8 🟡 MEDIUM — nodemon.json</h4>
+        <p style="margin:8px 0;"><strong>المشكلة:</strong> Nodemon كان بيراقب ملف <code>server.js</code> (مش موجود في المشروع) بدل <code>index.js</code> (الـ entry point الفعلي).</p>
+        
+        <p style="margin-top:12px;"><span style="background:#D90429;color:white;padding:2px 8px;border-radius:4px;">❌ قبل</span></p>
+        <pre style="background:#0A192F;padding:12px;border-radius:8px;overflow-x:auto;direction:ltr;text-align:left;font-size:0.85em;color:#e0e0e0;">"watch": ["server.js", "config/", "middleware/", ...]
+              ^^^^^^^^^ ❌ مش موجود</pre>
+        <p style="margin-top:12px;"><span style="background:#00aa00;color:white;padding:2px 8px;border-radius:4px;">✅ بعد</span></p>
+        <pre style="background:#0A192F;padding:12px;border-radius:8px;overflow-x:auto;direction:ltr;text-align:left;font-size:0.85em;color:#e0e0e0;">"watch": ["index.js", "config/", "middleware/", ...]
+              ^^^^^^^^ ✅</pre>
+      </div>
+
+      <!-- Fix 9 -->
+      <div class="fix-detail" style="padding:20px;background:rgba(0,150,255,0.05);border-radius:16px;border:1px solid rgba(0,150,255,0.1);margin-bottom:15px;">
+        <h4 style="color:#64b5f6;">#9 🔵 LOW — index.js</h4>
+        <p style="margin:8px 0;"><strong>المشكلة:</strong> كود <code>app.listen()</code> قديم معلّق (Commented out) — بقايا من تطوير سابق.</p>
+        
+        <p style="margin-top:12px;"><span style="background:#D90429;color:white;padding:2px 8px;border-radius:4px;">❌ قبل</span></p>
+        <pre style="background:#0A192F;padding:12px;border-radius:8px;overflow-x:auto;direction:ltr;text-align:left;font-size:0.85em;color:#e0e0e0;">app.use(errorHandler);
+// app.listen(5000,()=>console.log("server running ..."))  // ❌ قديم
+module.exports = app;</pre>
+        <p style="margin-top:12px;"><span style="background:#00aa00;color:white;padding:2px 8px;border-radius:4px;">✅ بعد</span></p>
+        <pre style="background:#0A192F;padding:12px;border-radius:8px;overflow-x:auto;direction:ltr;text-align:left;font-size:0.85em;color:#e0e0e0;">app.use(errorHandler);
+module.exports = app;   // ✅ نظيف</pre>
+      </div>
+
+      <!-- Fix 10 -->
+      <div class="fix-detail" style="padding:20px;background:rgba(0,150,255,0.05);border-radius:16px;border:1px solid rgba(0,150,255,0.1);margin-bottom:15px;">
+        <h4 style="color:#64b5f6;">#10 🔵 LOW — controllers/contractController.js</h4>
+        <p style="margin:8px 0;"><strong>المشكلة:</strong> <code>saveBase64File</code> كانت تستخدم <code>fs.mkdirSync</code> و <code>fs.writeFileSync</code> جوه async handler — بيعمل blocking ل event loop. كمان <code>catch (e)</code> بدون استخدام المتغير e.</p>
+        
+        <p style="margin-top:12px;"><span style="background:#D90429;color:white;padding:2px 8px;border-radius:4px;">❌ قبل (Sync + catch e)</span></p>
+        <pre style="background:#0A192F;padding:12px;border-radius:8px;overflow-x:auto;direction:ltr;text-align:left;font-size:0.85em;color:#e0e0e0;">const saveBase64File = (base64String, subDir) => {          // ❌ مش async
+  // ...
+  fs.mkdirSync(path.dirname(filePath), { recursive: true }); // ❌ blocking
+  fs.writeFileSync(filePath, Buffer.from(matches[2], 'base64')); // ❌ blocking
+  return filename;
+};
+
+// وفي اماكن تانية:
+try { fs.unlinkSync(oldPath); } catch (e) { /* e مش مستخدم */ } // ❌</pre>
+        <p style="margin-top:12px;"><span style="background:#00aa00;color:white;padding:2px 8px;border-radius:4px;">✅ بعد (Async + catch)</span></p>
+        <pre style="background:#0A192F;padding:12px;border-radius:8px;overflow-x:auto;direction:ltr;text-align:left;font-size:0.85em;color:#e0e0e0;">const saveBase64File = async (base64String, subDir) => {    // ✅ async
+  // ...
+  await fs.promises.mkdir(path.dirname(filePath), { recursive: true }); // ✅ non-blocking
+  await fs.promises.writeFile(filePath, Buffer.from(matches[2], 'base64')); // ✅
+  return filename;
+};
+
+// وبرضو:
+try { fs.unlinkSync(oldPath); } catch {} /* file may not exist */  // ✅</pre>
+      </div>
+
+      <!-- Fix 11 -->
+      <div class="fix-detail" style="padding:20px;background:rgba(0,150,255,0.05);border-radius:16px;border:1px solid rgba(0,150,255,0.1);margin-bottom:15px;">
+        <h4 style="color:#64b5f6;">#11 🔵 LOW — controllers/documentController.js</h4>
+        <p style="margin:8px 0;"><strong>المشكلة:</strong> نفس مشكلة الـ contractController — <code>saveBase64File</code> تستخدم Sync fs operations.</p>
+        
+        <p style="margin-top:12px;"><span style="background:#D90429;color:white;padding:2px 8px;border-radius:4px;">❌ قبل</span></p>
+        <pre style="background:#0A192F;padding:12px;border-radius:8px;overflow-x:auto;direction:ltr;text-align:left;font-size:0.85em;color:#e0e0e0;">const saveBase64File = (base64String, subDir) => {
+  // ...
+  fs.mkdirSync(...);     // ❌
+  fs.writeFileSync(...); // ❌
+};</pre>
+        <p style="margin-top:12px;"><span style="background:#00aa00;color:white;padding:2px 8px;border-radius:4px;">✅ بعد</span></p>
+        <pre style="background:#0A192F;padding:12px;border-radius:8px;overflow-x:auto;direction:ltr;text-align:left;font-size:0.85em;color:#e0e0e0;">const saveBase64File = async (base64String, subDir) => {
+  // ...
+  await fs.promises.mkdir(...);     // ✅
+  await fs.promises.writeFile(...); // ✅
+};</pre>
+      </div>
+
+      <!-- Fix 12 -->
+      <div class="fix-detail" style="padding:20px;background:rgba(0,150,255,0.05);border-radius:16px;border:1px solid rgba(0,150,255,0.1);margin-bottom:15px;">
+        <h4 style="color:#64b5f6;">#12 🔵 LOW — models/Activity.js</h4>
+        <p style="margin:8px 0;"><strong>المشكلة:</strong> الـ <code>visitorId</code> مش مفهرس. الميزة بتستخدمه للبحث عن أجهزة fingerprint. مع كبر حجم البيانات (الـ activities بتتمسح بعد 90 يوم بس)، البحث من غير index هيبقى بطيء.</p>
+        
+        <p style="margin-top:12px;"><span style="background:#D90429;color:white;padding:2px 8px;border-radius:4px;">❌ قبل</span></p>
+        <pre style="background:#0A192F;padding:12px;border-radius:8px;overflow-x:auto;direction:ltr;text-align:left;font-size:0.85em;color:#e0e0e0;">activitySchema.index({ timestamp: -1 }, { expireAfterSeconds: 90 * 24 * 60 * 60 });
+activitySchema.index({ employeeId: 1, timestamp: -1 });
+// مفيش index للـ visitorId ❌</pre>
+        <p style="margin-top:12px;"><span style="background:#00aa00;color:white;padding:2px 8px;border-radius:4px;">✅ بعد</span></p>
+        <pre style="background:#0A192F;padding:12px;border-radius:8px;overflow-x:auto;direction:ltr;text-align:left;font-size:0.85em;color:#e0e0e0;">activitySchema.index({ timestamp: -1 }, { expireAfterSeconds: 90 * 24 * 60 * 60 });
+activitySchema.index({ employeeId: 1, timestamp: -1 });
+activitySchema.index({ visitorId: 1 });   // ✅ index جديد</pre>
+      </div>
 
       <div class="note">
         <strong>ملاحظة:</strong> كل commit معمول بشكل منفصل عشان تقدر تتابع التغييرات بسهولة. تقدر تشوف الـ commits على GitHub:
