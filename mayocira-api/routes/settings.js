@@ -5,7 +5,7 @@ const validate = require('../middleware/validate');
 const { updateRules } = require('../validators/setting');
 const { get, update } = require('../controllers/settingController');
 
-router.get('/', get);
+router.get('/', auth, get);
 router.put('/', auth, adminOnly, validate(updateRules), update);
 
 module.exports = router;
