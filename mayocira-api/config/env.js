@@ -29,7 +29,12 @@ function validateEnv() {
     }
   }
 
-  process.env.PORT = parseInt(process.env.PORT, 10);
+  const port = parseInt(process.env.PORT, 10);
+  if (!port || port < 1 || port > 65535) {
+    console.error('PORT must be a valid number between 1 and 65535');
+    hasError = true;
+  }
+  process.env.PORT = port;
   process.env.MAX_FILE_SIZE_MB = parseInt(process.env.MAX_FILE_SIZE_MB, 10);
 
   if (process.env.JWT_SECRET && process.env.JWT_SECRET.length < 32) {
