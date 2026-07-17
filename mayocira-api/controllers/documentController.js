@@ -7,7 +7,7 @@ const asyncHandler = require('../utils/asyncHandler');
 const ApiError = require('../utils/ApiError');
 const { sendSuccess } = require('../utils/response');
 
-const saveBase64File = (base64String, subDir) => {
+const saveBase64File = async (base64String, subDir) => {
   const matches = base64String.match(/^data:(.+);base64,(.+)$/);
   if (!matches) throw ApiError.badRequest('INVALID_FILE', 'Invalid base64 file data');
 
@@ -19,8 +19,8 @@ const saveBase64File = (base64String, subDir) => {
   const filename = `${uuidv4()}${ext}`;
   const filePath = path.join(process.env.UPLOAD_DIR || './uploads', subDir, filename);
 
-  fs.mkdirSync(path.dirname(filePath), { recursive: true });
-  fs.writeFileSync(filePath, Buffer.from(matches[2], 'base64'));
+  await fs.promises.mkdir(path.dirname(filePath), { recursive: true });
+  await fs.promises.writeFile(filePath, Buffer.from(matches[2], 'base64'));
 
   return filename;
 };
@@ -93,7 +93,7 @@ const createFromBase64 = asyncHandler(async (req, res) => {
     throw ApiError.badRequest('INVALID_FILE', 'No file data provided');
   }
 
-  const storedFilename = saveBase64File(req.body.storedFilename, 'documents');
+  const storedFilename = await saveBase64File(req.body.storedFilename, 'documents');
 
   const doc = await Document.create({
     documentType: req.body.documentType || 'General',
@@ -123,7 +123,7 @@ const update = asyncHandler(async (req, res, next) => {
 
   if (req.file) {
     const oldPath = path.join(process.env.UPLOAD_DIR || './uploads', 'documents', doc.storedFilename);
-    try { fs.unlinkSync(oldPath); } catch (e) { /* file may not exist */ }
+    try { fs.unlinkSync(oldPath); } catch {} /* file may not exist */
 
     doc.storedFilename = req.file.filename;
     doc.originalFilename = req.file.originalname;
@@ -154,7 +154,7 @@ const deleteDocument = asyncHandler(async (req, res, next) => {
   }
 
   const filePath = path.join(process.env.UPLOAD_DIR || './uploads', 'documents', doc.storedFilename);
-  try { fs.unlinkSync(filePath); } catch (e) { /* file may not exist */ }
+  try { fs.unlinkSync(filePath); } catch {} /* file may not exist */
 
   await Document.findByIdAndDelete(req.params.id);
 
