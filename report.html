@@ -412,7 +412,7 @@
 
   <!-- FIXES -->
   <section>
-    <h2>الإصلاحات التي تم تنفيذها <span class="commit-count">12 Commit</span></h2>
+    <h2>الإصلاحات التي تم تنفيذها <span class="commit-count">13 Commit</span></h2>
     
     <div class="card">
       <p style="margin-bottom: 20px;">تم تقسيم الإصلاحات إلى <strong>12 commit</strong> منفصل على GitHub. كل commit بيحل مشكلة واحدة. إليك التفاصيل مع الكود قبل وبعد:</p>
@@ -649,6 +649,26 @@ activitySchema.index({ employeeId: 1, timestamp: -1 });
 activitySchema.index({ visitorId: 1 });   // ✅ index جديد</pre>
       </div>
 
+      <!-- Fix 13 -->
+      <div class="fix-detail" style="padding:20px;background:rgba(0,150,255,0.05);border-radius:16px;border:1px solid rgba(0,150,255,0.1);margin-bottom:15px;">
+        <h4 style="color:#64b5f6;">#13 🔵 LOW — index.js (إضافة app.listen)</h4>
+        <p style="margin:8px 0;"><strong>المشكلة:</strong> السيرفر كان معمول بس لـ Vercel serverless (بيصدر <code>module.exports = app</code> بس). مكانش فيه <code>app.listen()</code> خالص، فالسيرفر مكنش بيستمع على أي port محلياً. لو شغّلت <code>node index.js</code> السيرفر يشتغل ويتصل بـ MongoDB بس يفضل معلّق من غير ما يفتح port.</p>
+        
+        <p style="margin-top:12px;"><span style="background:#D90429;color:white;padding:2px 8px;border-radius:4px;">❌ قبل (ناقص)</span></p>
+        <pre style="background:#0A192F;padding:12px;border-radius:8px;overflow-x:auto;direction:ltr;text-align:left;font-size:0.85em;color:#e0e0e0;">app.use(errorHandler);
+module.exports = app;   // ✅ لـ Vercel serverless</pre>
+        <p style="margin-top:12px;"><span style="background:#00aa00;color:white;padding:2px 8px;border-radius:4px;">✅ بعد (local + Vercel)</span></p>
+        <pre style="background:#0A192F;padding:12px;border-radius:8px;overflow-x:auto;direction:ltr;text-align:left;font-size:0.85em;color:#e0e0e0;">app.use(errorHandler);
+
+const PORT = process.env.PORT || 5000;          // ✅ جديد
+app.listen(PORT, () => {                          // ✅ جديد
+  console.log(`Server running on port ${PORT}`);
+});
+
+module.exports = app;   // ✅ Vercel لسه شغال</pre>
+        <p style="margin-top:12px;"><strong>النتيجة:</strong> السيرفر دلوقتي يشتغل محلياً على <code>localhost:5000</code> وبرضو يشتغل على Vercel كـ serverless function.</p>
+      </div>
+
       <div class="note">
         <strong>ملاحظة:</strong> كل commit معمول بشكل منفصل عشان تقدر تتابع التغييرات بسهولة. تقدر تشوف الـ commits على GitHub:
         <a href="https://github.com/mohamedmadyan56/mayorca-refactor/commits/main" target="_blank" style="color: #D90429;">github.com/mohamedmadyan56/mayorca-refactor/commits/main</a>
@@ -704,6 +724,10 @@ activitySchema.index({ visitorId: 1 });   // ✅ index جديد</pre>
       <div class="hash">#12</div>
       <div class="msg"><strong>perf:</strong> add index on visitorId field for faster fingerprint lookups</div>
     </div>
+    <div class="commit-card">
+      <div class="hash">#13</div>
+      <div class="msg"><strong>fix:</strong> add app.listen() to start server locally — was Vercel-only</div>
+    </div>
   </section>
 
   <!-- WHAT NEEDS WORK -->
@@ -722,44 +746,57 @@ activitySchema.index({ visitorId: 1 });   // ✅ index جديد</pre>
         <li>في السطر 5 فيه <code>const BASE_URL = '/api'</code> معلّق للـ local development</li>
       </ul>
 
-      <h3>2. قاعدة البيانات (MongoDB)</h3>
+      <h3>2. قاعدة البيانات (MongoDB) ✅</h3>
       <ul>
-        <li>الكلينت محتاج يوفر MongoDB URI (Atlas or self-hosted)</li>
-        <li>الـ .env.example موجود لكن مفيش .env فعلي</li>
-        <li>الـ Seed script موجود في <code>seeds/seed.js</code> لكن محتاج نتأكد إنه شغال</li>
+        <li>✅ تم إعداد MongoDB Atlas بقاعدة بيانات <code>refactoring</code></li>
+        <li>✅ تم إنشاء ملف <code>.env</code> بمتغيرات البيئة كاملة</li>
+        <li>✅ تم تشغيل <code>seed.js</code> وتم إنشاء admin (name: <code>admin</code>, PIN: <code>0000</code>)</li>
       </ul>
 
-      <h3>3. متغيرات البيئة (.env)</h3>
-      <p>الـ Backend محتاج المتغيرات دي:</p>
-      <ul>
-        <li><code>NODE_ENV</code> — development/production/test</li>
-        <li><code>PORT</code> — رقم البورت (الافتراضي 5000)</li>
-        <li><code>MONGODB_URI</code> — رابط قاعدة البيانات</li>
-        <li><code>JWT_SECRET</code> — مفتاح التوقيع (32 حرف على الأقل)</li>
-        <li><code>CORS_ORIGIN</code> — الدومين المسموح (مثلاً <code>http://localhost:3000</code>)</li>
-      </ul>
-
-      <h3>4. الـ sharp dependency</h3>
+      <h3>3. الـ sharp dependency</h3>
       <p>مكتبة <code>sharp</code> موجودة في package.json لكن مش مستخدمة في أي مكان. ممكن نشيلها عشان نقلل حجم الـ node_modules.</p>
 
-      <h3>5. الاختبارات (Tests)</h3>
+      <h3>4. الاختبارات (Tests)</h3>
       <ul>
         <li><code>vitest</code> و <code>supertest</code> موجودين في devDependencies لكن مفيش test files</li>
         <li>نحتاج نحدد هل هنضيف اختبارات ولا نشيل ال dependencies</li>
       </ul>
 
-      <h3>6. ملفات الـ Uploads</h3>
+      <h3>5. ملفات الـ Uploads</h3>
       <ul>
         <li>الملفات المرفوعة بتتخزين محلياً في <code>./uploads</code></li>
         <li>في حالة الـ Hosting السحابي (Vercel/Render)، الملفات هتتمسح مع كل Deploy</li>
         <li>محتاجين حل: AWS S3 / Cloudinary / Google Cloud Storage</li>
       </ul>
 
-      <h3>7. الـ PWA والتطبيق كـ Mobile</h3>
+      <h3>6. الـ PWA والتطبيق كـ Mobile</h3>
       <ul>
         <li>الـ PWA مفعّل حالياً (vite-plugin-pwa)</li>
         <li>هل الكلينت عايز التطبيق يشتغل كـ PWA على الموبايل؟</li>
         <li>ولا عايز App Store / Google Play app منفصل؟</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- HOW TO RUN -->
+  <section>
+    <h2>كيفية تشغيل المشروع محلياً</h2>
+    <div class="card">
+      <h3>1. تشغيل الباك إند (API)</h3>
+      <pre style="background:#0A192F;padding:12px;border-radius:8px;overflow-x:auto;direction:ltr;text-align:left;font-size:0.85em;color:#e0e0e0;">cd mayocira-api
+node index.js</pre>
+      <p>بيشتغل على <code>http://localhost:5000</code></p>
+
+      <h3>2. تشغيل الفرونت إند (React + Vite)</h3>
+      <p>في terminal منفصل:</p>
+      <pre style="background:#0A192F;padding:12px;border-radius:8px;overflow-x:auto;direction:ltr;text-align:left;font-size:0.85em;color:#e0e0e0;">cd ..
+npm run dev</pre>
+      <p>بيشتغل على <code>http://localhost:3000</code></p>
+
+      <h3>3. تسجيل الدخول</h3>
+      <ul>
+        <li><strong>الاسم:</strong> <code>admin</code></li>
+        <li><strong>الرقم السري (PIN):</strong> <code>0000</code></li>
       </ul>
     </div>
   </section>
@@ -786,7 +823,7 @@ activitySchema.index({ visitorId: 1 });   // ✅ index جديد</pre>
           <p>API Endpoint</p>
         </div>
         <div class="structure-item" style="text-align: center;">
-          <h4 style="font-size: 2em; color: #D90429;">12</h4>
+          <h4 style="font-size: 2em; color: #D90429;">13</h4>
           <p>Commit إصلاحات</p>
         </div>
         <div class="structure-item" style="text-align: center;">
@@ -799,7 +836,7 @@ activitySchema.index({ visitorId: 1 });   // ✅ index جديد</pre>
 
   <!-- FOOTER -->
   <footer style="text-align: center; padding: 30px; color: #666; font-size: 0.85em;">
-    <p>تم إعداد هذا التقرير في <strong>17 يوليو 2026</strong></p>
+    <p>تم إعداد هذا التقرير في <strong>18 يوليو 2026</strong></p>
     <p>Mayorica Travel Management System — جميع الحقوق محفوظة</p>
   </footer>
 
