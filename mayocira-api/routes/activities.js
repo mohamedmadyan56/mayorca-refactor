@@ -11,10 +11,10 @@ router.patch(
   '/fingerprints/:id/status',
   auth,
   adminOnly,
-  [param('id').isMongoId().withMessage('Invalid device ID')],
-  validate,
-  [body('isActive').isBoolean().withMessage('isActive must be a boolean')],
-  validate,
+  validate([
+    param('id').isMongoId().withMessage('Invalid device ID'),
+    body('isActive').isBoolean().withMessage('isActive must be a boolean'),
+  ]),
   toggleDeviceStatus
 );
 
