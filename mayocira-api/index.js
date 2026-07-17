@@ -91,5 +91,4 @@ app.use((req, res) => {
 
 // Error Handler
 app.use(errorHandler);
-// app.listen(5000,()=>console.log("server running ..."))
 module.exports = app;
