@@ -26,5 +26,6 @@ const activitySchema = new mongoose.Schema(
 
 activitySchema.index({ timestamp: -1 }, { expireAfterSeconds: 90 * 24 * 60 * 60 });
 activitySchema.index({ employeeId: 1, timestamp: -1 });
+activitySchema.index({ visitorId: 1 });
 
 module.exports = mongoose.model('Activity', activitySchema);
