@@ -1,3 +1,4 @@
+const fs = require('fs');
 const multer = require('multer');
 const path = require('path');
 const { v4: uuidv4 } = require('uuid');
@@ -5,6 +6,12 @@ const ApiError = require('../utils/ApiError');
 
 const UPLOAD_DIR = process.env.UPLOAD_DIR || './uploads';
 const MAX_FILE_SIZE = (process.env.MAX_FILE_SIZE_MB || 20) * 1024 * 1024;
+
+// Ensure upload subdirectories exist
+['logos', 'contracts', 'documents'].forEach(dir => {
+  const dirPath = path.join(UPLOAD_DIR, dir);
+  if (!fs.existsSync(dirPath)) fs.mkdirSync(dirPath, { recursive: true });
+});
 
 const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
 const DOCUMENT_TYPES = [
