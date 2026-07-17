@@ -2,7 +2,7 @@ const cors = require('cors');
 
 const corsOptions = {
   origin: function (origin, callback) {
-    const allowedOrigins = (process.env.CORS_ORIGIN || "https://mayocira-travel.vercel.app" || 'http://localhost:3000').split(',').map(s => s.trim());
+    const allowedOrigins = (process.env.CORS_ORIGIN || 'http://localhost:3000').split(',').map(s => s.trim());
 
     if (!origin || process.env.NODE_ENV === 'development') {
       return callback(null, true);

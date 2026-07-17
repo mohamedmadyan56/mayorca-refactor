@@ -19,10 +19,6 @@ const auth = (req, res, next) => {
       algorithms: ['HS256'],
     });
 
-    if (decoded.exp && Date.now() >= decoded.exp * 1000) {
-      throw ApiError.unauthorized('Session expired. Please log in again');
-    }
-
     req.user = {
       id: decoded.sub,
       role: decoded.role,
