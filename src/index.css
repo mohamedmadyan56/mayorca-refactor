@@ -1,0 +1,74 @@
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --color-primary: #0A192F;
+  --color-secondary: #C5A880;
+  --color-accent: #D90429;
+  --color-background: #0A192F;
+  
+  --font-sans: "Cairo", ui-sans-serif, system-ui, sans-serif;
+}
+
+@utility card-gradient {
+  background: linear-gradient(145deg, #152238 0%, #0d1a2f 100%);
+}
+
+@utility azkar-pulse {
+  animation: pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: .7; }
+}
+
+body {
+  direction: rtl;
+  background-color: var(--color-background);
+  font-family: var(--font-sans);
+  color: white;
+  margin: 0;
+  height: 100%;
+}
+
+::-webkit-scrollbar {
+  width: 0px;
+  height: 0px;
+  background: transparent;
+  display: none;
+}
+
+* {
+  -ms-overflow-style: none; /* IE and Edge */
+  scrollbar-width: none; /* Firefox */
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+/* Print Styles */
+@media print {
+  @page { margin: 1cm; }
+  body {
+    background: white;
+    color: black;
+    overflow: auto;
+  }
+  .print-exact {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}
+
+/* Hide number input spin buttons */
+input[type="number"]::-webkit-inner-spin-button, 
+input[type="number"]::-webkit-outer-spin-button { 
+  -webkit-appearance: none; 
+  margin: 0; 
+}
+input[type="number"] {
+  -moz-appearance: textfield;
+}
+
