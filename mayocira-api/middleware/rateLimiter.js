@@ -23,7 +23,7 @@ const authLimiter = rateLimit({
     success: false,
     error: {
       code: 'RATE_LIMITED',
-      message: 'Too many login attempts. Please try again in 15 minutes',
+      message: 'Too many login attempts. Please try again in 1 minute',
     },
   },
 });
