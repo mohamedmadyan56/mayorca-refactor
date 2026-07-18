@@ -263,6 +263,134 @@ export const Umrah = () => {
     return alerts;
   };
 
+  const uniqueHotelNames = [...new Set(contracts.map(c => c.hotelName).filter(Boolean))];
+  const allHotelNames = [...new Set([...uniqueHotelNames, ...extraHotelNames])];
+
+  const handleHotelExport = async (format, groupId) => {
+    setShowHotelExport(null);
+    setShowGroupHotelExport(null);
+    const hotels = uniqueHotelNames;
+    if (hotels.length === 0) { alert('لا توجد فنادق متاحة في العقود.'); return; }
+
+    const delegateDelegates = delegates || [];
+    const map = {};
+    delegateDelegates.forEach(d => {
+      map[d.id] = { name: d.nameAr, code: d.code || '-', hotels: {}, total: 0 };
+      hotels.forEach(h => { map[d.id].hotels[h] = 0; });
+    });
+    const indKey = '__ind__';
+    map[indKey] = { name: 'مندوب / غير محدد', code: '-', hotels: {}, total: 0 };
+    hotels.forEach(h => { map[indKey].hotels[h] = 0; });
+
+    const sourcePilgrims = groupId ? (pilgrims || []).filter(p => p.groupId === groupId) : (pilgrims || []);
+    sourcePilgrims.forEach(p => {
+      const key = p.delegateId || indKey;
+      if (!map[key]) {
+        map[key] = { name: 'مندوب غير معروف', code: '-', hotels: {}, total: 0 };
+        hotels.forEach(h => { map[key].hotels[h] = 0; });
+      }
+      (p.hotelNames || []).forEach(h => {
+        if (hotels.includes(h)) { map[key].hotels[h]++; map[key].total++; }
+      });
+    });
+
+    const rows = Object.entries(map).filter(([, v]) => v.total > 0).sort((a, b) => b[1].total - a[1].total);
+    const colTotals = {};
+    hotels.forEach(h => { colTotals[h] = 0; });
+    let grand = 0;
+    rows.forEach(([, v]) => { hotels.forEach(h => { colTotals[h] += v.hotels[h]; }); grand += v.total; });
+
+    const colCount = 3 + hotels.length;
+    const cB = '#000'; const cT = '#222'; const bgH = '#d9d9d9'; const bgE = '#f5f5f5'; const bgT = '#c9c9c9';
+
+    const buildTableHTML = () => {
+      let s = '<table style="width:100%;border-collapse:collapse;font-family:Arial,sans-serif;font-size:12px">';
+      s += '<thead><tr style="background:'+bgH+'">';
+      s += '<th style="border:2px solid '+cB+';padding:6px 8px;text-align:center;width:40px">#</th>';
+      s += '<th style="border:2px solid '+cB+';padding:6px 8px;text-align:right">اسم المندوب</th>';
+      hotels.forEach(h => { s += '<th style="border:2px solid '+cB+';padding:6px 8px;text-align:center">'+escapeHtml(h)+'</th>'; });
+      s += '<th style="border:2px solid '+cB+';padding:6px 8px;text-align:center">الإجمالي</th>';
+      s += '</tr></thead><tbody>';
+      rows.forEach(([, v], i) => {
+        s += '<tr'+(v.name==='مندوب / غير محدد'?' style="background:'+bgE+';font-style:italic"':'')+'>';
+        s += '<td style="border:2px solid '+cB+';padding:6px 8px;text-align:center">'+(i+1)+'</td>';
+        s += '<td style="border:2px solid '+cB+';padding:6px 8px;font-weight:bold">'+escapeHtml(v.name)+'</td>';
+        hotels.forEach(h => { s += '<td style="border:2px solid '+cB+';padding:6px 8px;text-align:center">'+v.hotels[h]+'</td>'; });
+        s += '<td style="border:2px solid '+cB+';padding:6px 8px;text-align:center;font-weight:bold">'+v.total+'</td>';
+        s += '</tr>';
+      });
+      s += '<tr style="background:'+bgT+';font-weight:bold"><td style="border:2px solid '+cB+';padding:6px 8px"></td>';
+      s += '<td style="border:2px solid '+cB+';padding:6px 8px">الإجمالي</td>';
+      hotels.forEach(h => { s += '<td style="border:2px solid '+cB+';padding:6px 8px;text-align:center">'+colTotals[h]+'</td>'; });
+      s += '<td style="border:2px solid '+cB+';padding:6px 8px;text-align:center">'+grand+'</td>';
+      s += '</tr></tbody></table>';
+      return s;
+    };
+
+    if (format === 'word') {
+      const h = '<div dir="rtl" style="font-family:Arial,sans-serif;padding:16px">';
+      await exportToWord('Tawzee3-Fanadiq', 'توزيع الحجاج على الفنادق', h+buildExportHeader(settings, 'توزيع الفنادق')+buildTableHTML()+'</div>', settings);
+    } else if (format === 'excel') {
+      (async () => {
+        const mod = await import('exceljs');
+        const wb = new mod.default.Workbook();
+        const ws = wb.addWorksheet('توزيع الفنادق');
+        ws.views = [{ showGridLines: false, rightToLeft: true }];
+        ws.mergeCells(1, 1, 1, colCount);
+        ws.getCell(1, 1).value = settings.companyNameEn || 'MAYORCA';
+        ws.getCell(1, 1).font = { name: 'Arial', size: 14, bold: true };
+        ws.getCell(1, 1).alignment = { horizontal: 'center' };
+        ws.mergeCells(2, 1, 2, colCount);
+        ws.getCell(2, 1).value = settings.companyNameAr || 'مايوركا للسفر';
+        ws.getCell(2, 1).font = { name: 'Arial', size: 14, bold: true };
+        ws.getCell(2, 1).alignment = { horizontal: 'center' };
+        ws.mergeCells(3, 1, 3, colCount);
+        ws.getCell(3, 1).value = 'توزيع الفنادق';
+        ws.getCell(3, 1).font = { name: 'Arial', size: 13, bold: true };
+        ws.getCell(3, 1).alignment = { horizontal: 'center' };
+        ws.mergeCells(4, 1, 4, colCount);
+        ws.getCell(4, 1).value = new Date().toLocaleDateString('ar-EG');
+        ws.getCell(4, 1).font = { name: 'Arial', size: 11 };
+        ws.getCell(4, 1).alignment = { horizontal: 'center' };
+        const hr = ws.getRow(6);
+        hr.getCell(1).value = '#';
+        hr.getCell(2).value = 'اسم المندوب';
+        hotels.forEach((h, idx) => { hr.getCell(3 + idx).value = h; });
+        hr.getCell(colCount).value = 'الإجمالي';
+        for (let c = 1; c <= colCount; c++) {
+          const cell = hr.getCell(c);
+          cell.font = { name: 'Arial', size: 11, bold: true, color: { argb: 'FFFFFFFF' } };
+          cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF152238' } };
+          cell.alignment = { horizontal: 'center', vertical: 'middle' };
+          cell.border = { top: { style: 'thin' }, left: { style: 'thin' }, bottom: { style: 'thin' }, right: { style: 'thin' } };
+        }
+        rows.forEach(([, v], idx) => {
+          const row = ws.getRow(7 + idx);
+          row.getCell(1).value = idx + 1;
+          row.getCell(2).value = v.name;
+          hotels.forEach((h, hi) => { row.getCell(3 + hi).value = v.hotels[h]; });
+          row.getCell(colCount).value = v.total;
+          for (let c = 1; c <= colCount; c++) {
+            row.getCell(c).border = { top: { style: 'thin' }, left: { style: 'thin' }, bottom: { style: 'thin' }, right: { style: 'thin' } };
+            row.getCell(c).alignment = { horizontal: c === 2 ? 'right' : 'center', vertical: 'middle' };
+          }
+        });
+        ws.columns = [{ width: 6 }, { width: 24 }, ...hotels.map(() => ({ width: 16 })), { width: 10 }];
+        const buf = await wb.xlsx.writeBuffer();
+        const blob = new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a'); a.href = url; a.download = 'توزيع_الفنادق.xlsx';
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      })();
+    } else if (format === 'pdf') {
+      const w = window.open('', '_blank');
+      if (w) {
+        w.document.write('<html dir="rtl"><head><meta charset="utf-8"><title>توزيع الفنادق</title><style>@media print{*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}body{font-family:Arial,sans-serif;padding:20px;margin:0}</style></head><body><div dir="rtl" style="font-family:Arial,sans-serif;padding:16px">'+buildExportHeader(settings, 'توزيع الفنادق')+buildTableHTML()+'</div></body></html>');
+        w.document.close(); w.focus(); setTimeout(() => { w.print(); w.close(); }, 500);
+      }
+    }
+  };
+
   if (mode === 'dashboard') {
     const activeTripsCount = trips.filter(t => t.status === 'نشطة').length;
     const futureTripsCount = trips.filter(t => t.status === 'مستقبلية').length;
@@ -404,9 +532,6 @@ export const Umrah = () => {
       };
     }).sort((a, b) => b.count - a.count);
 
-    const uniqueHotelNames = [...new Set(contracts.map(c => c.hotelName).filter(Boolean))];
-    const allHotelNames = [...new Set([...uniqueHotelNames, ...extraHotelNames])];
-
     const handleAddGroup = async (e) => {
       e.preventDefault();
       if (!newGroupForm.name) return;
@@ -531,131 +656,6 @@ export const Umrah = () => {
       } catch (err) {
         console.error('Failed to transfer pilgrim:', err);
         alert('فشل نقل الحاج. تأكد من اتصال الخادم.');
-      }
-    };
-
-    const handleHotelExport = async (format, groupId) => {
-      setShowHotelExport(null);
-      setShowGroupHotelExport(null);
-      const hotels = uniqueHotelNames;
-      if (hotels.length === 0) { alert('لا توجد فنادق متاحة في العقود.'); return; }
-
-      const delegateDelegates = delegates || [];
-      const map = {};
-      delegateDelegates.forEach(d => {
-        map[d.id] = { name: d.nameAr, code: d.code || '-', hotels: {}, total: 0 };
-        hotels.forEach(h => { map[d.id].hotels[h] = 0; });
-      });
-      const indKey = '__ind__';
-      map[indKey] = { name: 'مندوب / غير محدد', code: '-', hotels: {}, total: 0 };
-      hotels.forEach(h => { map[indKey].hotels[h] = 0; });
-
-      const sourcePilgrims = groupId ? (pilgrims || []).filter(p => p.groupId === groupId) : (pilgrims || []);
-      sourcePilgrims.forEach(p => {
-        const key = p.delegateId || indKey;
-        if (!map[key]) {
-          map[key] = { name: 'مندوب غير معروف', code: '-', hotels: {}, total: 0 };
-          hotels.forEach(h => { map[key].hotels[h] = 0; });
-        }
-        (p.hotelNames || []).forEach(h => {
-          if (hotels.includes(h)) { map[key].hotels[h]++; map[key].total++; }
-        });
-      });
-
-      const rows = Object.entries(map).filter(([, v]) => v.total > 0).sort((a, b) => b[1].total - a[1].total);
-      const colTotals = {};
-      hotels.forEach(h => { colTotals[h] = 0; });
-      let grand = 0;
-      rows.forEach(([, v]) => { hotels.forEach(h => { colTotals[h] += v.hotels[h]; }); grand += v.total; });
-
-      const colCount = 3 + hotels.length;
-      const cB = '#000'; const cT = '#222'; const bgH = '#d9d9d9'; const bgE = '#f5f5f5'; const bgT = '#c9c9c9';
-
-      const buildTableHTML = () => {
-        let s = '<table style="width:100%;border-collapse:collapse;font-family:Arial,sans-serif;font-size:12px">';
-        s += '<thead><tr style="background:'+bgH+'">';
-        s += '<th style="border:2px solid '+cB+';padding:6px 8px;text-align:center;width:40px">#</th>';
-        s += '<th style="border:2px solid '+cB+';padding:6px 8px;text-align:right">اسم المندوب</th>';
-        hotels.forEach(h => { s += '<th style="border:2px solid '+cB+';padding:6px 8px;text-align:center">'+escapeHtml(h)+'</th>'; });
-        s += '<th style="border:2px solid '+cB+';padding:6px 8px;text-align:center">الإجمالي</th>';
-        s += '</tr></thead><tbody>';
-        rows.forEach(([, v], i) => {
-          s += '<tr'+(v.name==='مندوب / غير محدد'?' style="background:'+bgE+';font-style:italic"':'')+'>';
-          s += '<td style="border:2px solid '+cB+';padding:6px 8px;text-align:center">'+(i+1)+'</td>';
-          s += '<td style="border:2px solid '+cB+';padding:6px 8px;font-weight:bold">'+escapeHtml(v.name)+'</td>';
-          hotels.forEach(h => { s += '<td style="border:2px solid '+cB+';padding:6px 8px;text-align:center">'+v.hotels[h]+'</td>'; });
-          s += '<td style="border:2px solid '+cB+';padding:6px 8px;text-align:center;font-weight:bold">'+v.total+'</td>';
-          s += '</tr>';
-        });
-        s += '<tr style="background:'+bgT+';font-weight:bold"><td style="border:2px solid '+cB+';padding:6px 8px"></td>';
-        s += '<td style="border:2px solid '+cB+';padding:6px 8px">الإجمالي</td>';
-        hotels.forEach(h => { s += '<td style="border:2px solid '+cB+';padding:6px 8px;text-align:center">'+colTotals[h]+'</td>'; });
-        s += '<td style="border:2px solid '+cB+';padding:6px 8px;text-align:center">'+grand+'</td>';
-        s += '</tr></tbody></table>';
-        return s;
-      };
-
-      if (format === 'word') {
-        const h = '<div dir="rtl" style="font-family:Arial,sans-serif;padding:16px">';
-        await exportToWord('Tawzee3-Fanadiq', 'توزيع الحجاج على الفنادق', h+buildExportHeader(settings, 'توزيع الفنادق')+buildTableHTML()+'</div>', settings);
-      } else if (format === 'excel') {
-        (async () => {
-          const mod = await import('exceljs');
-          const wb = new mod.default.Workbook();
-          const ws = wb.addWorksheet('توزيع الفنادق');
-          ws.views = [{ showGridLines: false, rightToLeft: true }];
-          ws.mergeCells(1, 1, 1, colCount);
-          ws.getCell(1, 1).value = settings.companyNameEn || 'MAYORCA';
-          ws.getCell(1, 1).font = { name: 'Arial', size: 14, bold: true };
-          ws.getCell(1, 1).alignment = { horizontal: 'center' };
-          ws.mergeCells(2, 1, 2, colCount);
-          ws.getCell(2, 1).value = settings.companyNameAr || 'مايوركا للسفر';
-          ws.getCell(2, 1).font = { name: 'Arial', size: 14, bold: true };
-          ws.getCell(2, 1).alignment = { horizontal: 'center' };
-          ws.mergeCells(3, 1, 3, colCount);
-          ws.getCell(3, 1).value = 'توزيع الفنادق';
-          ws.getCell(3, 1).font = { name: 'Arial', size: 13, bold: true };
-          ws.getCell(3, 1).alignment = { horizontal: 'center' };
-          ws.mergeCells(4, 1, 4, colCount);
-          ws.getCell(4, 1).value = new Date().toLocaleDateString('ar-EG');
-          ws.getCell(4, 1).font = { name: 'Arial', size: 11 };
-          ws.getCell(4, 1).alignment = { horizontal: 'center' };
-          const hr = ws.getRow(6);
-          hr.getCell(1).value = '#';
-          hr.getCell(2).value = 'اسم المندوب';
-          hotels.forEach((h, idx) => { hr.getCell(3 + idx).value = h; });
-          hr.getCell(colCount).value = 'الإجمالي';
-          for (let c = 1; c <= colCount; c++) {
-            const cell = hr.getCell(c);
-            cell.font = { name: 'Arial', size: 11, bold: true, color: { argb: 'FFFFFFFF' } };
-            cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF152238' } };
-            cell.alignment = { horizontal: 'center', vertical: 'middle' };
-            cell.border = { top: { style: 'thin' }, left: { style: 'thin' }, bottom: { style: 'thin' }, right: { style: 'thin' } };
-          }
-          rows.forEach(([, v], idx) => {
-            const row = ws.getRow(7 + idx);
-            row.getCell(1).value = idx + 1;
-            row.getCell(2).value = v.name;
-            hotels.forEach((h, hi) => { row.getCell(3 + hi).value = v.hotels[h]; });
-            row.getCell(colCount).value = v.total;
-            for (let c = 1; c <= colCount; c++) {
-              row.getCell(c).border = { top: { style: 'thin' }, left: { style: 'thin' }, bottom: { style: 'thin' }, right: { style: 'thin' } };
-              row.getCell(c).alignment = { horizontal: c === 2 ? 'right' : 'center', vertical: 'middle' };
-            }
-          });
-          ws.columns = [{ width: 6 }, { width: 24 }, ...hotels.map(() => ({ width: 16 })), { width: 10 }];
-          const buf = await wb.xlsx.writeBuffer();
-          const blob = new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
-          const url = URL.createObjectURL(blob);
-          const a = document.createElement('a'); a.href = url; a.download = 'توزيع_الفنادق.xlsx';
-          document.body.appendChild(a); a.click(); document.body.removeChild(a);
-        })();
-      } else if (format === 'pdf') {
-        const w = window.open('', '_blank');
-        if (w) {
-          w.document.write('<html dir="rtl"><head><meta charset="utf-8"><title>توزيع الفنادق</title><style>@media print{*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}body{font-family:Arial,sans-serif;padding:20px;margin:0}</style></head><body><div dir="rtl" style="font-family:Arial,sans-serif;padding:16px">'+buildExportHeader(settings, 'توزيع الفنادق')+buildTableHTML()+'</div></body></html>');
-          w.document.close(); w.focus(); setTimeout(() => { w.print(); w.close(); }, 500);
-        }
       }
     };
 

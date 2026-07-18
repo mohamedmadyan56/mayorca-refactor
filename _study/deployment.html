@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>دليل الـ Deployment الكامل</title>
+<style>
+  :root {
+    --primary: #D90429;
+    --bg: #0f0f0f;
+    --bg-card: #1a1a1a;
+    --bg-code: #252525;
+    --text: #e0e0e0;
+    --text-muted: #999;
+    --border: #333;
+    --accent: #4ec9b0;
+    --accent2: #569cd6;
+    --accent3: #c586c0;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.8;
+    padding: 0;
+  }
+  .container { max-width: 1100px; margin: 0 auto; padding: 20px; }
+  h1 { font-size: 2.5em; color: var(--primary); margin-bottom: 10px; text-align: center; }
+  h2 {
+    font-size: 1.8em; color: var(--primary); margin-top: 60px; margin-bottom: 20px;
+    border-bottom: 2px solid var(--primary); padding-bottom: 10px;
+  }
+  h3 { font-size: 1.4em; color: var(--accent2); margin-top: 40px; margin-bottom: 15px; }
+  h4 { font-size: 1.2em; color: var(--accent3); margin-top: 25px; margin-bottom: 10px; }
+  p, li { margin-bottom: 12px; }
+  ul, ol { padding-right: 25px; margin-bottom: 20px; }
+  .toc { background: var(--bg-card); padding: 25px; border-radius: 12px; margin: 30px 0; }
+  .toc a { color: var(--accent2); text-decoration: none; display: block; padding: 4px 0; }
+  .toc a:hover { color: var(--accent); }
+  .toc .toc-h2 { font-weight: bold; margin-top: 8px; }
+  pre {
+    background: var(--bg-code); padding: 16px; border-radius: 8px; overflow-x: auto;
+    direction: ltr; text-align: left; margin: 15px 0; font-size: 13px;
+    border: 1px solid var(--border); line-height: 1.5;
+  }
+  code { font-family: 'Cascadia Code', 'Fira Code', 'Consolas', monospace; }
+  .inline-code { background: var(--bg-code); padding: 2px 6px; border-radius: 4px; font-size: 0.9em; }
+  .card { background: var(--bg-card); padding: 20px; border-radius: 10px; margin: 15px 0; border: 1px solid var(--border); }
+  table { width: 100%; border-collapse: collapse; margin: 15px 0; }
+  th, td { padding: 10px 14px; text-align: right; border-bottom: 1px solid var(--border); }
+  th { background: var(--bg-code); color: var(--accent2); font-weight: bold; }
+  tr:hover { background: rgba(255,255,255,0.02); }
+  .file-path { font-family: monospace; color: var(--accent); background: rgba(78,201,176,0.1); padding: 2px 6px; border-radius: 4px; }
+  .step { 
+    background: var(--bg-card); padding: 20px; border-radius: 10px; margin: 15px 0; 
+    border: 1px solid var(--border); position: relative; padding-right: 60px;
+  }
+  .step-num {
+    position: absolute; right: -10px; top: -10px;
+    width: 40px; height: 40px; border-radius: 50%;
+    background: var(--primary); color: white;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: bold; font-size: 1.2em;
+  }
+  .diagram {
+    background: var(--bg-code); padding: 20px; border-radius: 8px;
+    direction: ltr; text-align: left; font-family: monospace; white-space: pre;
+    border: 1px solid var(--border); margin: 15px 0; font-size: 13px; line-height: 1.6;
+  }
+  .tag { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 0.8em; font-weight: bold; margin: 2px; }
+  .tag-front { background: #0d47a1; color: #90caf9; }
+  .tag-back { background: #1b5e20; color: #a5d6a7; }
+  .tag-db { background: #e65100; color: #ffcc80; }
+  .tag-host { background: #4a148c; color: #ce93d8; }
+  hr { border: none; border-top: 1px solid var(--border); margin: 40px 0; }
+  .warning { background: #3d2210; border: 1px solid #e65100; padding: 15px; border-radius: 8px; margin: 15px 0; }
+  .warning strong { color: #ffb74d; }
+  @media (max-width: 768px) { .container { padding: 10px; } pre { font-size: 11px; } .step { padding-right: 50px; } }
+</style>
+</head>
+<body>
+<div class="container">
+
+<div style="text-align:center;padding:60px 0 30px">
+  <h1 style="font-size:3em;margin-bottom:5px">🚀 دليل الـ Deployment</h1>
+  <p style="font-size:1.3em;color:var(--accent2)">كيفية رفع المشروع ودمج التعديلات مع النشر الحالي</p>
+  <p style="font-size:0.9em;color:var(--text-muted);margin-top:10px">Frontend (Vercel) + Backend (Vercel/Render) + Documents (Hostinger)</p>
+</div>
+
+<div class="toc">
+  <h3 style="margin-top:0">📋 المحتويات</h3>
+  <div class="toc-h2"><a href="#arch">1. معمارية النشر (Architecture)</a></div>
+  <div class="toc-h2"><a href="#merge">2. دمج التعديلات مع الريبو الأصلي</a></div>
+  <div class="toc-h2"><a href="#front">3. نشر الـ Frontend على Vercel</a></div>
+  <div class="toc-h2"><a href="#back">4. نشر الـ Backend على Vercel أو Render</a></div>
+  <div class="toc-h2"><a href="#hostinger">5. رفع الملفات (Documents) على Hostinger</a></div>
+  <div class="toc-h2"><a href="#db">6. MongoDB Atlas (قاعدة البيانات)</a></div>
+  <div class="toc-h2"><a href="#env">7. متغيرات البيئة (Environment Variables)</a></div>
+  <div class="toc-h2"><a href="#git">8. سير عمل Git الكامل</a></div>
+  <div class="toc-h2"><a href="#checklist">9. قائمة التحقق النهائية</a></div>
+</div>
+
+<!-- ============================================ -->
+<h2 id="arch">1. 🏗 معمارية النشر</h2>
+
+<div class="card">
+<p>المشروع مقسّم إلى 3 أجزاء أساسية، كل جزء ينشر على خدمة مختلفة:</p>
+
+<div class="diagram">
+  ┌─────────────────────────────────────────────────────────────┐
+  │                    MAYORCA PROJECT                          │
+  ├─────────────────┬─────────────────────┬────────────────────┤
+  │                 │                     │                    │
+  │   FRONTEND     │     BACKEND API     │    FILE STORAGE    │
+  │   (React)      │     (Express.js)    │    (Uploads)       │
+  │                 │                     │                    │
+  │  ● Vercel      │  ● Vercel (Server)  │  ● Hostinger       │
+  │  ● Netlify     │  ● Render           │  ● Any VPS         │
+  │  ● أي host     │  ● Railway          │  ● CDN             │
+  │                 │                     │                    │
+  │ mayori.com     │  api.mayori.com     │  files.mayori.com  │
+  └─────────────────┴─────────────────────┴────────────────────┘
+</div>
+
+<table>
+  <tr><th>الجزء</th><th>التقنية</th><th>الخدمة المقترحة</th><th>الرابط</th></tr>
+  <tr>
+    <td><span class="tag tag-front">Frontend</span></td>
+    <td>React + Vite + Tailwind</td>
+    <td>Vercel (الأفضل)</td>
+    <td><code>https://mayorca.vercel.app</code></td>
+  </tr>
+  <tr>
+    <td><span class="tag tag-back">Backend API</span></td>
+    <td>Express.js + Mongoose</td>
+    <td>Render.com (أسهل) أو Vercel Serverless</td>
+    <td><code>https://api.mayorca.com</code></td>
+  </tr>
+  <tr>
+    <td><span class="tag tag-db">قاعدة بيانات</span></td>
+    <td>MongoDB Atlas</td>
+    <td>Atlas (مرفوع أصلاً)</td>
+    <td>—</td>
+  </tr>
+  <tr>
+    <td><span class="tag tag-host">ملفات</span></td>
+    <td>Multer → مجلد uploads</td>
+    <td>Hostinger (طلب العميل)</td>
+    <td><code>https://files.mayorca.com</code></td>
+  </tr>
+</table>
+</div>
+
+<!-- ============================================ -->
+<h2 id="merge">2. 🔀 دمج التعديلات مع الريبو الأصلي</h2>
+
+<div class="card">
+
+<h3>الوضع الحالي:</h3>
+<ul>
+  <li>عندك ريبو خاص فيك (fork) شغال عليه تعديلاتك</li>
+  <li>صاحب المشروع عنده ريبو أصلي (original repo) على GitHub وعامل deploy منّه</li>
+  <li>لازم تعديلاتك توصل عنده عشان الـ deploy يشتغل</li>
+</ul>
+
+<h3>الطريقة 1: Pull Request (الأفضل)</h3>
+<div class="step">
+  <div class="step-num">1</div>
+  <h4>تأكد إن ريبو الخاص بك محدّث</h4>
+  <pre>
+# أضف الريبو الأصلي كـ remote
+git remote add upstream https://github.com/صاحب_المشروع/mayorca-refactor.git
+
+# اجلب أحدث التغييرات من عنده
+git fetch upstream
+
+# دمج التغييرات عنده مع تغييراتك
+git merge upstream/main
+
+# لو في conflicts — حلها يدويًا</pre>
+</div>
+
+<div class="step">
+  <div class="step-num">2</div>
+  <h4>ارفع التعديلات لريبو الخاص</h4>
+  <pre>git push origin main</pre>
+</div>
+
+<div class="step">
+  <div class="step-num">3</div>
+  <h4>اعمل Pull Request على GitHub</h4>
+  <p>روح لريبو الأصلي على GitHub → اضغط "Pull Requests" → "New Pull Request" → اختر فرعك → شرح التعديلات → "Create Pull Request"</p>
+  <p>صاحب المشروع يشوف الـ PR ويقدر:</p>
+  <ul>
+    <li>يشوف التغييرات قبل ما يدمجها</li>
+    <li>يسأل عن أي حاجة مش واضحة</li>
+    <li>يضغط "Merge" عشان يدمج التعديلات</li>
+  </ul>
+</div>
+
+<div class="step">
+  <div class="step-num">4</div>
+  <h4>بعد ما يدمج — الـ Vercel يتحدّث تلقائياً</h4>
+  <p>لو Vercel مربوط بالريبو الأصلي، بمجرد ما التغييرات تندمج في الـ main branch، Vercel يعمل deploy تلقائي.</p>
+</div>
+
+<h3>الطريقة 2: إرسال الـ repo كـ zip</h3>
+<p>لو صاحب المشروع مش عاوز يتعامل مع GitHub Pull Requests:</p>
+<ol>
+  <li>أعمل zip للمشروع من عندك</li>
+  <li>أرفعه له (Google Drive, WeTransfer)</li>
+  <li>هو يرفع الملفات يدويًا على السيرفر</li>
+</ol>
+
+<div class="warning">
+  <strong>⚠️ مهم:</strong> لا ترسل ملف <span class="inline-code">.env</span> أو <span class="inline-code">node_modules</span> — خلي صاحب الملف يضبط متغيرات البيئة بنفسه.
+</div>
+</div>
+
+<!-- ============================================ -->
+<h2 id="front">3. 🌐 نشر الـ Frontend على Vercel</h2>
+
+<div class="card">
+<p>الـ Frontend هو React + Vite. Vercel هو أسهل وأسرع طريقة لنشره.</p>
+
+<h3>خطوة بخطوة:</h3>
+
+<div class="step">
+  <div class="step-num">1</div>
+  <h4>ارفع الكود على GitHub</h4>
+  <pre>git push origin main</pre>
+</div>
+
+<div class="step">
+  <div class="step-num">2</div>
+  <h4>سجل في Vercel</h4>
+  <p>روح <a href="https://vercel.com" style="color:var(--accent2)">https://vercel.com</a> — سجل بحساب GitHub</p>
+</div>
+
+<div class="step">
+  <div class="step-num">3</div>
+  <h4>أضف مشروع جديد</h4>
+  <p>"Add New" → "Project" → اختار الريبو بتاعك</p>
+</div>
+
+<div class="step">
+  <div class="step-num">4</div>
+  <h4>ضبط الإعدادات</h4>
+  <table>
+    <tr><th>الإعداد</th><th>القيمة</th></tr>
+    <tr><td>Framework Preset</td><td>Vite</td></tr>
+    <tr><td>Root Directory</td><td><code>./</code> (مجلد المشروع الرئيسي)</td></tr>
+    <tr><td>Build Command</td><td><code>npm run build</code></td></tr>
+    <tr><td>Output Directory</td><td><code>dist</code></td></tr>
+    <tr><td>Node Version</td><td>20.x أو أعلى</td></tr>
+  </table>
+</div>
+
+<div class="step">
+  <div class="step-num">5</div>
+  <h4>ضبط متغيرات البيئة (Environment Variables)</h4>
+  <p>في إعدادات Vercel → Environment Variables → أضف:</p>
+  <pre>
+VITE_API_URL = https://api.mayorca.com   # رابط الـ backend بعد النشر
+  </pre>
+</div>
+
+<div class="step">
+  <div class="step-num">6</div>
+  <h4>ضبط الـ Rewrites (للـ SPA)</h4>
+  <p>عشان React Router يشتغل صح، أضف ملف <span class="file-path">vercel.json</span> (موجود بالفعل):</p>
+  <pre>
+{
+  "rewrites": [
+    { "source": "/(.*)", "destination": "/index.html" }
+  ]
+}
+  </pre>
+</div>
+
+<div class="step">
+  <div class="step-num">7</div>
+  <h4>اضغط "Deploy"</h4>
+  <p>Vercel يبني وينشر المشروع. كل مرّة تعمل push على main، يتحدّث تلقائياً.</p>
+</div>
+
+<h3>تعديل مهم في الكود:</h3>
+<p>قبل رفع الفرونت، تأكد من <span class="file-path">src/hooks/useApi.js</span>:</p>
+<pre>
+// للـ development (محلي):
+const BASE_URL = '/api'
+
+// للـ production (Vercel):
+const BASE_URL = 'https://api.mayorca.com'  // رابط الـ backend الفعلي
+</pre>
+<p>الأفضل تستخدم متغير بيئة:</p>
+<pre>
+const BASE_URL = import.meta.env.VITE_API_URL || '/api'
+</pre>
+<p>وهكذا Vercel يضبط الرابط تلقائي بناء على متغير البيئة.</p>
+</div>
+
+<!-- ============================================ -->
+<h2 id="back">4. ⚙️ نشر الـ Backend على Vercel أو Render</h2>
+
+<div class="card">
+<p>الـ Backend API يحتاج إلى خادم Express.js + MongoDB.</p>
+
+<h3>الخيار 1: Render.com (أنصح به — أسهل)</h3>
+
+<div class="step">
+  <div class="step-num">1</div>
+  <h4>سجل في Render</h4>
+  <p><a href="https://render.com" style="color:var(--accent2)">https://render.com</a> — سجل بحساب GitHub</p>
+</div>
+
+<div class="step">
+  <div class="step-num">2</div>
+  <h4>أضف Web Service جديد</h4>
+  <p>"New +" → "Web Service" → اختار الريبو بتاعك</p>
+</div>
+
+<div class="step">
+  <div class="step-num">3</div>
+  <h4>ضبط الإعدادات</h4>
+  <table>
+    <tr><th>الإعداد</th><th>القيمة</th></tr>
+    <tr><td>Name</td><td><code>mayorca-api</code></td></tr>
+    <tr><td>Root Directory</td><td><code>mayocira-api</code> <strong>(مهم! الـ API جوة مجلد)</strong></td></tr>
+    <tr><td>Build Command</td><td><code>npm install</code></td></tr>
+    <tr><td>Start Command</td><td><code>node index.js</code></td></tr>
+    <tr><td>Node Version</td><td>20.x</td></tr>
+    <tr><td>Plan</td><td>Free (يكفي للاختبار)</td></tr>
+  </table>
+</div>
+
+<div class="step">
+  <div class="step-num">4</div>
+  <h4>ضبط متغيرات البيئة (Environment Variables)</h4>
+  <pre>
+NODE_ENV = production
+PORT = 5000
+MONGODB_URI = mongodb+srv://...   # من MongoDB Atlas
+JWT_SECRET = ...                  # كلمة سر قوية (32 حرف عالأقل)
+UPLOAD_DIR = ./uploads
+MAX_FILE_SIZE_MB = 20
+LOG_LEVEL = info
+  </pre>
+</div>
+
+<div class="step">
+  <div class="step-num">5</div>
+  <h4>اضغط "Deploy"</h4>
+  <p>Render يبني ويشغّل السيرفر ويعطيك رابط مثل:</p>
+  <pre>https://mayorca-api.onrender.com</pre>
+</div>
+
+<h3>الخيار 2: Vercel Serverless (موجود بالفعل ملف vercel.json)</h3>
+<p>المشروع عنده ملف <span class="file-path">mayocira-api/vercel.json</span> — معناه صاحب المشروع ممكن نشره على Vercel كـ Serverless Function.</p>
+
+<div class="step">
+  <div class="step-num">1</div>
+  <h4>في Vercel → أضف مشروع آخر (الـ API)</h4>
+  <p>أضف نفس الريبو بس مرّة تانية، واختار <code>mayocira-api</code> كـ Root Directory</p>
+</div>
+
+<div class="step">
+  <div class="step-num">2</div>
+  <h4>ضبط الإعدادات</h4>
+  <pre>
+Root Directory: mayocira-api
+Build Command: npm install
+Output Directory: .vercel/output
+  </pre>
+</div>
+
+<div class="step">
+  <div class="step-num">3</div>
+  <h4>ضبط متغيرات البيئة (نفس اللي فوق)</h4>
+</div>
+
+<div class="warning">
+  <strong>⚠️ مشكلة Vercel Serverless:</strong> Vercel ما يدعمش <span class="inline-code">express.static</span> للمجلدات بشكل كامل. لو رفعت الـ API ع Vercel، رفع الملفات (Multer) ممكن يشتغلش صح. أنصح بـ Render للـ API.
+</div>
+
+<h3>🔗 ربط الـ Domain</h3>
+<p>عندك domain (مثلاً mayori.com):</p>
+<ol>
+  <li>في إعدادات Vercel/Render → Domain → أضف domain</li>
+  <li>روح لمسجل الـ domain بتاعك → أضف CNAME record:
+    <ul>
+      <li><code>api</code> → <code>your-app.vercel.app</code> أو <code>your-app.onrender.com</code></li>
+      <li>هكذا <code>https://api.mayori.com</code> يشتغل</li>
+    </ul>
+  </li>
+</ol>
+</div>
+
+<!-- ============================================ -->
+<h2 id="hostinger">5. 📂 رفع الملفات (Documents) على Hostinger</h2>
+
+<div class="card">
+<p>الـ Client عاوز الملفات (صور الجوازات، التأشيرات، العقود) تكون مستضافة على Hostinger مش عالسيرفر نفسه.</p>
+
+<h3>ليه ننقل الملفات على Hostinger؟</h3>
+<ul>
+  <li>السيرفر الرئيسي (Vercel/Render) ما ينفعش يخزّن ملفات — الـ Render Free له disk محدود</li>
+  <li>Vercel Serverless أساساً ما عندهوش disk</li>
+  <li>Hostinger رخيص (≈ 3$ شهرياً) ويدعم File Manager</li>
+</ul>
+
+<h3>الطريقة 1: Hostinger + FTP (يدوي)</h3>
+
+<div class="step">
+  <div class="step-num">1</div>
+  <h4>اشتري Hosting من Hostinger</h4>
+  <p>أقل خطة Business أو Premium — بيدعم PHP و FTP و MySQL (ما نحتاجش MySQL، نحتاج التخزين فقط)</p>
+</div>
+
+<div class="step">
+  <div class="step-num">2</div>
+  <h4>اعمل مجلد للملفات</h4>
+  <p>في الـ cPanel أو File Manager → أنشئ مجلد:</p>
+  <pre>public_html/uploads/</pre>
+</div>
+
+<div class="step">
+  <div class="step-num">3</div>
+  <h4>ارفّع ملفاتك يدوي</h4>
+  <p>استخدم File Manager في Hostinger أو FTP (زي FileZilla) عشان ترفع الملفات.</p>
+</div>
+
+<div class="step">
+  <div class="step-num">4</div>
+  <h4>عدّل الـ API عشان الملفات ترفع على Hostinger</h4>
+  <p>في <span class="file-path">mayocira-api/middleware/upload.js</span>:</p>
+  <pre>
+// بدل التخزين المحلي، أضف رفع FTP
+const UPLOAD_DIR = process.env.UPLOAD_DIR || './uploads';
+
+// أو استخدم API Key عشان ترفع عبر HTTP
+const HOSTINGER_UPLOAD_URL = process.env.HOSTINGER_UPLOAD_URL;
+  </pre>
+</div>
+
+<h3>الطريقة 2: Hostinger + direct link (الأسهل)</h3>
+<p>الأسهل — خلي الـ Backend يرفع الملفات عادي في مجلد <span class="inline-code">uploads/</span>، واعمل cron job أو script ينقلها لـ Hostinger كل فترة.</p>
+<p>أو ببساطة — غير مسار رفع الملفات في Multer ليكون مسار FTP.</p>
+
+<h3>الطريقة 3: Cloud Storage (الأفضل)</h3>
+<p>بدل Hostinger، استخدم خدمة تخزين سحابي متخصصة:</p>
+<table>
+  <tr><th>الخدمة</th><th>المميزات</th><th>السعر</th></tr>
+  <tr><td>Cloudinary</td><td>رفع صور، معالجة، CDN</td><td>مجاني 25GB</td></tr>
+  <tr><td>AWS S3</td><td>أقوى وأشهر خدمة تخزين</td><td>يدفع حسب الاستخدام</td></tr>
+  <tr><td>Uploadthing</td><td>سهل جداً مع React</td><td>مجاني 2GB</td></tr>
+</table>
+
+<div class="warning">
+  <strong>💡 نصيحتي:</strong> استخدم <strong>Cloudinary</strong> أو <strong>AWS S3</strong> بدل Hostinger. أسهل في البرمجة، ويدعم CDN (تحميل أسرع)، وما يحتاش إدارة سيرفر.
+</div>
+</div>
+
+<!-- ============================================ -->
+<h2 id="db">6. 🗄️ MongoDB Atlas (قاعدة البيانات)</h2>
+
+<div class="card">
+<p>قاعدة البيانات مستضافة على MongoDB Atlas (موجودة ومشتغلة).</p>
+
+<h3>الوضع الحالي:</h3>
+<p>ملف <span class="file-path">mayocira-api/.env</span> يحتوي على:</p>
+<pre>
+MONGODB_URI = mongodb+srv://mohamedmadyan31_db_user:spaqKfr0xPFrk98T@cluster0.fc3t69s.mongodb.net/refactoring
+</pre>
+
+<div class="warning">
+  <strong>🔴 مهم جداً:</strong> الكريدنشال دي ظاهرة للكل لأنها موجودة في الملف. صاحب المشروع لازم:
+  <ol>
+    <li>يدخل <a href="https://cloud.mongodb.com" style="color:var(--accent2)">MongoDB Atlas</a></li>
+    <li>يغير كلمة سر المستخدم</li>
+    <li>يضيف IP Whitelist للسيرفر الجديد (Render أو Vercel)</li>
+    <li>يحدث الـ connection string في متغيرات البيئة</li>
+  </ol>
+</div>
+
+<h3>إضافة IP Whitelist في Atlas:</h3>
+<ol>
+  <li>ادخل MongoDB Atlas → Network Access</li>
+  <li>Add IP Address → أضف IP السيرفر اللي ناشر عليه الـ API:
+    <ul>
+      <li>لـ Render: أضف <code>0.0.0.0/0</code> (السماح لكل الـ IPs)</li>
+      <li>أو استخدم <a href="https://render.com/docs/static-ip" style="color:var(--accent2)">Render Static IP</a></li>
+    </ul>
+  </li>
+</ol>
+</div>
+
+<!-- ============================================ -->
+<h2 id="env">7. 🔐 متغيرات البيئة (Environment Variables)</h2>
+
+<div class="card">
+<p>متغيرات البيئة تختلف من مكان لآخر. احتفظ بهذا الجدول كمرجع:</p>
+
+<table>
+  <tr><th>المتغير</th><th>الوصف</th><th>مطلوب لـ</th></tr>
+  <tr><td><code>MONGODB_URI</code></td><td>رابط اتصال MongoDB Atlas</td><td><span class="tag tag-back">Backend</span></td></tr>
+  <tr><td><code>JWT_SECRET</code></td><td>مفتاح توقيع JWT (32 حرف عشوائي)</td><td><span class="tag tag-back">Backend</span></td></tr>
+  <tr><td><code>PORT</code></td><td>بورت السيرفر (5000)</td><td><span class="tag tag-back">Backend</span></td></tr>
+  <tr><td><code>NODE_ENV</code></td><td><code>development</code> أو <code>production</code></td><td><span class="tag tag-back">Backend</span></td></tr>
+  <tr><td><code>UPLOAD_DIR</code></td><td>مجلد رفع الملفات (<code>./uploads</code>)</td><td><span class="tag tag-back">Backend</span></td></tr>
+  <tr><td><code>MAX_FILE_SIZE_MB</code></td><td>الحد الأقصى للملفات (20)</td><td><span class="tag tag-back">Backend</span></td></tr>
+  <tr><td><code>LOG_LEVEL</code></td><td>مستوى التسجيل (<code>info</code>)</td><td><span class="tag tag-back">Backend</span></td></tr>
+  <tr><td><code>VITE_API_URL</code></td><td>رابط الـ API بعد النشر</td><td><span class="tag tag-front">Frontend</span></td></tr>
+  <tr><td><code>HOSTINGER_UPLOAD_URL</code></td><td>رابط رفع الملفات (إذا استخدمت Hostinger)</td><td><span class="tag tag-back">Backend</span></td></tr>
+</table>
+
+<h3>توليد JWT_SECRET آمن:</h3>
+<pre>
+node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+# ينتج حاجة زي: a7f3c9d1e5b8f2a4...
+</pre>
+</div>
+
+<!-- ============================================ -->
+<h2 id="git">8. 🔄 سير عمل Git الكامل</h2>
+
+<div class="card">
+
+<h3>الوضع الحالي:</h3>
+<pre>
+الريبو الأصلي (صاحب المشروع)
+  └── https://github.com/صاحب_المشروع/mayorca-refactor
+        └── main branch ← مربوط بـ Vercel (auto-deploy)
+
+الريبو الخاص فيك (fork)
+  └── https://github.com/أنت/mayorca-refactor
+        └── main branch ← فيه تعديلاتك
+</pre>
+
+<h3>الخطوات من البداية للنهاية:</h3>
+
+<div class="step">
+  <div class="step-num">1</div>
+  <h4>أنت في ريبو الخاص — ارفع كل تعديلاتك</h4>
+  <pre>
+git add .
+git commit -m "شرح التعديلات"
+git push origin main</pre>
+</div>
+
+<div class="step">
+  <div class="step-num">2</div>
+  <h4>قول لصاحب المشروع إن التعديلات خلصت</h4>
+  <p>أرسل له رسالة تحتوي على:</p>
+  <ul>
+    <li>رابط الريبو بتاعك</li>
+    <li>شرح التعديلات اللي عملتها</li>
+    <li>اسأله: "تحب أعمل Pull Request ولا تفضل أرسل لك zip؟"</li>
+  </ul>
+</div>
+
+<div class="step">
+  <div class="step-num">3</div>
+  <h4>صاحب المشروع يدمج التعديلات</h4>
+  <p><strong>لو Pull Request:</strong> يضغط "Merge" على GitHub</p>
+  <p><strong>لو zip:</strong> يفك الضغط ويرفع الملفات يدوي على الـ repo بتاعه</p>
+</div>
+
+<div class="step">
+  <div class="step-num">4</div>
+  <h4>التعديلات تنشر تلقائياً (Auto-deploy)</h4>
+  <p>لو Vercel مربوط بـ main branch، التغييرات تنتشر تلقائياً في خلال دقائق.</p>
+  <p>صاحب المشروع يتأكد إن الموقع شغال صح عن طريق فتح الرابط.</p>
+</div>
+
+<h3>لو في Conflicts (تضارب):</h3>
+<pre>
+# ادخل على ريبو الخاص
+git remote add upstream https://github.com/صاحب_المشروع/mayorca-refactor.git
+git fetch upstream
+git merge upstream/main
+
+# لو في conflicts — افتح الملفات وحلها يدوي
+# بعد ما تحل الـ conflicts:
+git add .
+git commit -m "resolve merge conflicts"
+git push origin main
+</pre>
+</div>
+
+<!-- ============================================ -->
+<h2 id="checklist">9. ✅ قائمة التحقق النهائية</h2>
+
+<div class="card">
+<p>قبل ما تقول لصاحب المشروع إن التعديلات خلصت، تأكد من الـ 12 تعديل:</p>
+
+<table>
+  <tr><th>✅</th><th>التعديل</th><th>ملاحظات</th></tr>
+  <tr><td>☐</td><td>Rate Limiting</td><td>200/دقيقة على POST/PUT/DELETE</td></tr>
+  <tr><td>☐</td><td>Request ID</td><td>UUID لكل طلب مع X-Request-Id header</td></tr>
+  <tr><td>☐</td><td>Graceful Shutdown</td><td>SIGTERM/SIGINT يغلق MongoDB بلطف</td></tr>
+  <tr><td>☐</td><td>Health Check</td><td>يعرض حالة قاعدة البيانات (connected/disconnected)</td></tr>
+  <tr><td>☐</td><td>حماية الملفات</td><td>/uploads اتشال، /api/files مضاف مع JWT</td></tr>
+  <tr><td>☐</td><td>Body Limit</td><td>من 50MB → 10MB</td></tr>
+  <tr><td>☐</td><td>ExportTemplates</td><td>الفورم بتقفل بعد الحفظ، optional chaining</td></tr>
+  <tr><td>☐</td><td>TemplateBuilder</td><td>Grid محفوظ في config، ألوان toolbar مظبوطة</td></tr>
+  <tr><td>☐</td><td>Tools Download</td><td>يستخدم /api/files مع Bearer token</td></tr>
+  <tr><td>☐</td><td>BASE_URL</td><td>غير من Vercel API لـ /api</td></tr>
+  <tr><td>☐</td><td>Vite Proxy</td><td>/uploads اتشال من proxy</td></tr>
+  <tr><td>☐</td><td>Toolbar Colors</td><td>text-gray-900 مضاف لكل العناصر</td></tr>
+</table>
+
+<h3>قبل النشر النهائي:</h3>
+<ol>
+  <li><strong>غير BASE_URL</strong> في <span class="file-path">useApi.js</span> من <code>/api</code> لـ <code>https://api.yourdomain.com</code></li>
+  <li><strong>تأكد من .env.production</strong> — أو استخدم Environment Variables في Vercel/Render</li>
+  <li><strong>ضيف IP Whitelist</strong> في MongoDB Atlas للسيرفر الجديد</li>
+  <li><strong>غير JWT_SECRET</strong> لكلمة سر قوية (32 حرف)</li>
+  <li><strong>اختبر كل الـ endpoints</strong> بعد النشر</li>
+</ol>
+
+<div class="warning">
+  <strong>🔴 تذكير أمني:</strong> ملف <span class="file-path">mayocira-api/.env</span> فيه credentials حقيقية لـ MongoDB. لا ترفع الملف ده على GitHub. تأكد إنه مضيف لـ <span class="file-path">.gitignore</span>.
+</div>
+</div>
+
+<hr>
+<div style="text-align:center;padding:30px 0;color:var(--text-muted);font-size:0.9em;">
+  <p>MAYORCA Travel — دليل الـ Deployment</p>
+  <p style="margin-top:5px">_study/deployment.html</p>
+</div>
+
+</div>
+</body>
+</html>
