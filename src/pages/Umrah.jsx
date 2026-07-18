@@ -662,7 +662,7 @@ export const Umrah = () => {
               <h3 className="font-bold text-2xl mb-2">إدارة الرحلات</h3>
               <p className="text-sm text-gray-400">إدارة كافة الرحلات التشغيلية والحجاج المسجلين</p>
             </div>
-            <button type="button" onClick={() => setMode('operations')} className="mt-4 px-8 py-3 bg-[var(--color-secondary)] text-[#0A192F] font-bold rounded-xl hover:bg-opacity-90 transition w-full">
+            <button type="button" onClick={() => setMode('operations')} className="mt-4 px-8 py-3 bg-[var(--color-secondary)] text-[#0A192F] font-bold rounded-xl hover:brightness-110 active:brightness-90 transition w-full">
               دخول
             </button>
           </div>
@@ -675,7 +675,7 @@ export const Umrah = () => {
               <h3 className="font-bold text-2xl mb-2">سجل المعتمرين بدون رحلة</h3>
               <p className="text-sm text-gray-400">إدارة المعتمرين الذين لم يتم توزيعهم على رحلات</p>
             </div>
-            <button type="button" onClick={() => setMode('unassigned')} className="mt-4 px-8 py-3 bg-[var(--color-secondary)] text-[#0A192F] font-bold rounded-xl hover:bg-opacity-90 transition w-full">
+            <button type="button" onClick={() => setMode('unassigned')} className="mt-4 px-8 py-3 bg-[var(--color-secondary)] text-[#0A192F] font-bold rounded-xl hover:brightness-110 active:brightness-90 transition w-full">
               دخول
             </button>
           </div>
@@ -688,7 +688,7 @@ export const Umrah = () => {
               <h3 className="font-bold text-2xl mb-2">ادارة الطيران</h3>
               <p className="text-sm text-gray-400">إدارة مسارات رحلات الطيران والمواعيد</p>
             </div>
-            <button type="button" onClick={() => navigate('/flight-routes')} className="mt-4 px-8 py-3 bg-[var(--color-secondary)] text-[#0A192F] font-bold rounded-xl hover:bg-opacity-90 transition w-full">
+            <button type="button" onClick={() => navigate('/flight-routes')} className="mt-4 px-8 py-3 bg-[var(--color-secondary)] text-[#0A192F] font-bold rounded-xl hover:brightness-110 active:brightness-90 transition w-full">
               دخول
             </button>
           </div>
@@ -701,7 +701,7 @@ export const Umrah = () => {
               <h3 className="font-bold text-2xl mb-2">عقود الاتفاقيات</h3>
               <p className="text-sm text-gray-400">إدارة عقود الفنادق ووحدات السكن</p>
             </div>
-            <button type="button" onClick={() => navigate('/contracts')} className="mt-4 px-8 py-3 bg-[var(--color-secondary)] text-[#0A192F] font-bold rounded-xl hover:bg-opacity-90 transition w-full">
+            <button type="button" onClick={() => navigate('/contracts')} className="mt-4 px-8 py-3 bg-[var(--color-secondary)] text-[#0A192F] font-bold rounded-xl hover:brightness-110 active:brightness-90 transition w-full">
               دخول
             </button>
           </div>
@@ -943,7 +943,7 @@ export const Umrah = () => {
               {isAdmin && (
                 <button type="button" 
                   onClick={() => setIsAddingGroup(!isAddingGroup)} 
-                  className="flex items-center gap-2 bg-[#D90429] text-white px-4 py-2 rounded-lg font-medium shadow-sm hover:bg-opacity-90 transition">
+                  className="flex items-center gap-2 bg-[#D90429] text-white px-4 py-2 rounded-lg font-medium shadow-sm hover:brightness-110 active:brightness-90 transition">
                   <Plus size={18} />
                   <span>إضافة مجموعة جديدة للحجاج</span>
                 </button>
@@ -977,9 +977,9 @@ export const Umrah = () => {
                   </div>
                 </div>
                 <div className="flex gap-3 justify-end mt-2">
-                  <button type="button" onClick={() => setIsAddingGroup(false)} className="bg-gray-600 text-white font-bold px-6 py-2 rounded-lg hover:bg-opacity-90 transition">إلغاء</button>
+                  <button type="button" onClick={() => setIsAddingGroup(false)} className="bg-gray-600 text-white font-bold px-6 py-2 rounded-lg hover:brightness-110 active:brightness-90 transition">إلغاء</button>
                   {isAdmin && (
-                    <button type="button" onClick={handleAddGroup} className="bg-[var(--color-secondary)] text-[#0A192F] font-bold px-6 py-2 rounded-lg hover:bg-opacity-90 transition">إنشاء المجموعة</button>
+                    <button type="button" onClick={handleAddGroup} className="bg-[var(--color-secondary)] text-[#0A192F] font-bold px-6 py-2 rounded-lg hover:brightness-110 active:brightness-90 transition">إنشاء المجموعة</button>
                   )}
                 </div>
               </div>
@@ -1002,7 +1002,7 @@ export const Umrah = () => {
                       </div>
                     </div>
                     <div className="flex gap-2 mt-6 border-t border-white/5 pt-4">
-                      <button type="button" onClick={() => setSelectedGroupId(group.id)} className="flex-1 bg-[var(--color-secondary)] text-[#0A192F] font-bold py-2 rounded-lg hover:bg-opacity-90 transition text-sm text-center">
+                      <button type="button" onClick={() => setSelectedGroupId(group.id)} className="flex-1 bg-[var(--color-secondary)] text-[#0A192F] font-bold py-2 rounded-lg hover:brightness-110 active:brightness-90 transition text-sm text-center">
                         إدارة تفاصيل المجموعة
                       </button>
                       {isAdmin && (
@@ -1118,7 +1118,7 @@ export const Umrah = () => {
                       </div>
                       <div className="flex gap-1">
                         <input type="text" placeholder="اسم فندق جديد" value={addHotelInput} onChange={e => setAddHotelInput(e.target.value)} className="flex-1 bg-[#152238] border border-white/10 rounded px-2 py-1 text-xs text-white outline-none focus:border-[var(--color-secondary)] placeholder-gray-500" />
-                        <button type="button" onClick={() => { if (addHotelInput.trim()) { setExtraHotelNames(prev => [...prev, addHotelInput.trim()]); setAddHotelInput(''); } }} className="bg-[var(--color-secondary)] text-[#0A192F] font-bold px-3 py-1 rounded text-xs hover:bg-opacity-90 transition">إضافة</button>
+                        <button type="button" onClick={() => { if (addHotelInput.trim()) { setExtraHotelNames(prev => [...prev, addHotelInput.trim()]); setAddHotelInput(''); } }} className="bg-[var(--color-secondary)] text-[#0A192F] font-bold px-3 py-1 rounded text-xs hover:brightness-110 active:brightness-90 transition">إضافة</button>
                       </div>
                     </div>
                   </div>
@@ -1140,7 +1140,7 @@ export const Umrah = () => {
                   
                   <div className="col-span-2 md:col-span-4 lg:col-span-1 xl:col-span-1 flex items-end h-full">
                     {isAdmin && (
-                      <button type="button" onClick={handleSaveUnassignedPilgrim} className="w-full bg-[var(--color-secondary)] text-[#0A192F] font-bold px-2 py-1.5 rounded-lg hover:bg-opacity-90 transition text-xs h-[30px]">
+                      <button type="button" onClick={handleSaveUnassignedPilgrim} className="w-full bg-[var(--color-secondary)] text-[#0A192F] font-bold px-2 py-1.5 rounded-lg hover:brightness-110 active:brightness-90 transition text-xs h-[30px]">
                         {editingUnassignedPilgrimId ? 'تعديل' : 'إضافة'}
                       </button>
                     )}
@@ -1370,7 +1370,7 @@ export const Umrah = () => {
           {isAdmin && (
             <button type="button" 
               onClick={() => setIsAddingTrip(!isAddingTrip)}
-              className="flex items-center gap-2 bg-[#D90429] text-white px-4 py-2 rounded-lg font-medium shadow-sm hover:bg-opacity-90 transition">
+              className="flex items-center gap-2 bg-[#D90429] text-white px-4 py-2 rounded-lg font-medium shadow-sm hover:brightness-110 active:brightness-90 transition">
               <Plus size={18} />
               <span>إضافة رحلة جديدة</span>
             </button>
@@ -1608,9 +1608,9 @@ export const Umrah = () => {
           </div>
           <div className="flex gap-4 w-fit ml-auto mt-4">
                {editingTripId && (
-                <button type="button" onClick={() => { setIsAddingTrip(false); setEditingTripId(null); setTripFormData({ tripName: '', tripCode: '', travelDate: '', returnDate: '', flightRouteId: '', meccaContractId: '', medinaContractId: '', supervisorIds: [], status: 'مستقبلية', notes: '' }); }} className="bg-gray-600 text-white font-bold px-8 py-3 rounded-xl hover:bg-opacity-90 transition w-full sm:w-auto">إلغاء</button>
+                <button type="button" onClick={() => { setIsAddingTrip(false); setEditingTripId(null); setTripFormData({ tripName: '', tripCode: '', travelDate: '', returnDate: '', flightRouteId: '', meccaContractId: '', medinaContractId: '', supervisorIds: [], status: 'مستقبلية', notes: '' }); }} className="bg-gray-600 text-white font-bold px-8 py-3 rounded-xl hover:brightness-110 active:brightness-90 transition w-full sm:w-auto">إلغاء</button>
                )}
-              <button type="button" onClick={handleAddTrip} className="bg-[var(--color-secondary)] text-[#0A192F] font-bold px-8 py-3 rounded-xl hover:bg-opacity-90 w-full sm:w-auto transition">
+              <button type="button" onClick={handleAddTrip} className="bg-[var(--color-secondary)] text-[#0A192F] font-bold px-8 py-3 rounded-xl hover:brightness-110 active:brightness-90 w-full sm:w-auto transition">
                 {editingTripId ? 'حفظ التعديلات' : 'إضافة الرحلة التشغيلية'}
               </button>
             </div>
