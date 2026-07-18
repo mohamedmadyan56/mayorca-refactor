@@ -298,7 +298,7 @@ export const Umrah = () => {
         ${buildExportHeader(settings, 'كشف رحلات العمرة')}
         <table style="width:100%;border-collapse:collapse;font-size:13px;border:2px solid #000">
           <thead>
-            <tr style="background:#1a2b47;color:#fff">
+            <tr style="background:#152238;color:#fff">
               <th style="border:2px solid #000;padding:8px;text-align:center;width:40px">م</th>
               <th style="border:2px solid #000;padding:8px;text-align:right">الاسم</th>
               <th style="border:2px solid #000;padding:8px;text-align:right">الرحلة</th>
@@ -373,7 +373,7 @@ export const Umrah = () => {
       const a = document.createElement('a'); a.href = url; a.download = 'كشف_رحلات_العمرة.xlsx';
       document.body.appendChild(a); a.click(); document.body.removeChild(a);
     } else if (format === 'pdf') {
-      let html = `<!DOCTYPE html><html dir="rtl"><head><meta charset="utf-8"><title>كشف رحلات العمرة</title><style>@media print{*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}body{font-family:Arial,sans-serif;padding:20px;margin:0}table{width:100%;border-collapse:collapse;border:2px solid #000}th{background:#1a2b47;color:#fff;border:2px solid #000;padding:8px}td{border:1px solid #000;padding:6px}.stats{border:2px solid #000;background:#f5f5f5;padding:12px;margin-top:20px;font-size:13px}</style></head><body>
+      let html = `<!DOCTYPE html><html dir="rtl"><head><meta charset="utf-8"><title>كشف رحلات العمرة</title><style>@media print{*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}body{font-family:Arial,sans-serif;padding:20px;margin:0}table{width:100%;border-collapse:collapse;border:2px solid #000}th{background:#152238;color:#fff;border:2px solid #000;padding:8px}td{border:1px solid #000;padding:6px}.stats{border:2px solid #000;background:#f5f5f5;padding:12px;margin-top:20px;font-size:13px}</style></head><body>
         ${buildExportHeader(settings, 'كشف رحلات العمرة')}
         <table><thead><tr>
           <th style="width:40px">م</th><th>الاسم</th><th>الرحلة</th><th>المندوب</th><th>نوع الغرفة</th><th>ملاحظات</th>
@@ -407,7 +407,7 @@ export const Umrah = () => {
       roomEntries.forEach(([roomNum, pilgrims]) => {
         const type = getRoomTypeName(pilgrims.length);
         cardsHtml += `<div style="border:2px solid #000;border-radius:6px;margin:8px;display:inline-block;width:250px;vertical-align:top;overflow:hidden">
-          <div style="background:#1a2b47;color:#fff;padding:8px 12px;display:flex;justify-content:space-between;font-weight:bold;font-size:13px">
+          <div style="background:#152238;color:#fff;padding:8px 12px;display:flex;justify-content:space-between;font-weight:bold;font-size:13px">
             <span>غرفة: ${roomNum}</span><span>${type}</span>
           </div>
           <div style="padding:0">
@@ -469,7 +469,7 @@ export const Umrah = () => {
       roomEntries.forEach(([roomNum, pilgrims]) => {
         const type = getRoomTypeName(pilgrims.length);
         cardsHtml += `<div style="border:2px solid #000;border-radius:6px;margin:6px;display:inline-block;min-width:220px;vertical-align:top;overflow:hidden">
-          <div style="background:#1a2b47;color:#fff;padding:8px 12px;display:flex;justify-content:space-between;font-weight:bold;font-size:13px">
+          <div style="background:#152238;color:#fff;padding:8px 12px;display:flex;justify-content:space-between;font-weight:bold;font-size:13px">
             <span>غرفة: ${roomNum}</span><span style="color:#ff6b6b">${type}</span>
           </div>
           <div style="padding:0">
@@ -688,7 +688,7 @@ export const Umrah = () => {
               <h3 className="font-bold text-2xl mb-2">ادارة الطيران</h3>
               <p className="text-sm text-gray-400">إدارة مسارات رحلات الطيران والمواعيد</p>
             </div>
-            <button type="button" onClick={() => navigate('/flight-routes')} className="mt-4 px-8 py-3 bg-white/5 text-[var(--color-secondary)] border border-[var(--color-secondary)]/50 font-bold rounded-xl hover:bg-[var(--color-secondary)] hover:text-[#0A192F] transition w-full">
+            <button type="button" onClick={() => navigate('/flight-routes')} className="mt-4 px-8 py-3 bg-[var(--color-secondary)] text-[#0A192F] font-bold rounded-xl hover:bg-opacity-90 transition w-full">
               دخول
             </button>
           </div>
@@ -701,7 +701,7 @@ export const Umrah = () => {
               <h3 className="font-bold text-2xl mb-2">عقود الاتفاقيات</h3>
               <p className="text-sm text-gray-400">إدارة عقود الفنادق ووحدات السكن</p>
             </div>
-            <button type="button" onClick={() => navigate('/contracts')} className="mt-4 px-8 py-3 bg-white/5 text-[var(--color-secondary)] border border-[var(--color-secondary)]/50 font-bold rounded-xl hover:bg-[var(--color-secondary)] hover:text-[#0A192F] transition w-full">
+            <button type="button" onClick={() => navigate('/contracts')} className="mt-4 px-8 py-3 bg-[var(--color-secondary)] text-[#0A192F] font-bold rounded-xl hover:bg-opacity-90 transition w-full">
               دخول
             </button>
           </div>

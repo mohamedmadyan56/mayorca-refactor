@@ -133,11 +133,11 @@ export const exportToWord = async (filename, title, htmlContent, settings, inclu
       <meta charset="utf-8">
       <title>${title}</title>
       <style>
-        * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+        * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
         body { font-family: 'Arial', sans-serif; direction: rtl; padding: 16px; margin: 0; }
         table { border-collapse: collapse; width: 100%; margin-top: 20px; }
         th, td { border: 1px solid #000; padding: 8px; text-align: right; }
-        th { background-color: #1a2b47 !important; color: #fff !important; font-weight: bold; }
+        th { background-color: #152238; color: #fff; font-weight: bold; }
         .footer { margin-top: 50px; text-align: center; font-size: 12px; color: #777; }
       </style>
     </head>
