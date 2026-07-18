@@ -7,7 +7,6 @@ import { exportToWord, buildExportHeader } from '../lib/exporter';
 import { escapeHtml } from '../lib/helpers';
 import { TripDashboard } from '../components/TripDashboard';
 import { TripPilgrimsManager } from '../components/TripPilgrimsManager';
-import { ExportMenu } from '../components/ExportMenu';
 import { SearchableDelegateSelect } from '../components/SearchableDelegateSelect';
 import { Can } from '../components/Can';
 import { useAuth } from '../context/AuthContext';
@@ -265,6 +264,226 @@ export const Umrah = () => {
 
   const uniqueHotelNames = [...new Set(contracts.map(c => c.hotelName).filter(Boolean))];
   const allHotelNames = [...new Set([...uniqueHotelNames, ...extraHotelNames])];
+
+  const handleUmrahTripsExport = async (format) => {
+    setShowExportMenu(null);
+    const allPilgrims = pilgrims || [];
+    const tripMap = {};
+    trips.forEach(t => { tripMap[t.id] = t; });
+
+    const rows = allPilgrims.map((p, idx) => {
+      const del = delegates.find(d => d.id === p.delegateId);
+      const trip = tripMap[p.tripId];
+      return {
+        idx: idx + 1,
+        name: p.name,
+        delegate: del?.nameAr || 'مستقل',
+        roomType: p.roomType || '-',
+        roomNum: p.roomNumber || '',
+        notes: p.notes || '-',
+        gender: p.gender,
+        category: p.category,
+        tripName: trip?.tripName || '',
+      };
+    });
+
+    const total = rows.length;
+    const males = rows.filter(r => r.gender === 'ذكر').length;
+    const females = rows.filter(r => r.gender === 'أنثى').length;
+    const adults = rows.filter(r => r.category === 'بالغ').length;
+    const children = rows.filter(r => r.category === 'طفل' || r.category === 'رضيع').length;
+
+    if (format === 'word') {
+      let html = `<div dir="rtl" style="font-family:Arial,sans-serif;padding:16px">
+        ${buildExportHeader(settings, 'كشف رحلات العمرة')}
+        <table style="width:100%;border-collapse:collapse;font-size:13px;border:2px solid #000">
+          <thead>
+            <tr style="background:#1a2b47;color:#fff">
+              <th style="border:2px solid #000;padding:8px;text-align:center;width:40px">م</th>
+              <th style="border:2px solid #000;padding:8px;text-align:right">الاسم</th>
+              <th style="border:2px solid #000;padding:8px;text-align:right">الرحلة</th>
+              <th style="border:2px solid #000;padding:8px;text-align:right">المندوب</th>
+              <th style="border:2px solid #000;padding:8px;text-align:center">نوع الغرفة</th>
+              <th style="border:2px solid #000;padding:8px;text-align:right">ملاحظات</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rows.map(r => `
+              <tr>
+                <td style="border:1px solid #000;padding:6px;text-align:center">${r.idx}</td>
+                <td style="border:1px solid #000;padding:6px;font-weight:bold">${r.name}</td>
+                <td style="border:1px solid #000;padding:6px">${r.tripName}</td>
+                <td style="border:1px solid #000;padding:6px">${r.delegate}</td>
+                <td style="border:1px solid #000;padding:6px;text-align:center">${r.roomType}${r.roomNum ? ' ('+r.roomNum+')' : ''}</td>
+                <td style="border:1px solid #000;padding:6px">${r.notes}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+        <div style="margin-top:20px;padding:12px;border:2px solid #000;background:#f5f5f5;font-size:13px">
+          <strong>إحصائيات:</strong><br/>
+          العدد الكلي: ${total} | الذكور: ${males} | الإناث: ${females} | البالغين: ${adults} | الأطفال: ${children}
+        </div>
+      </div>`;
+      await exportToWord('كشف_رحلات_العمرة', 'كشف رحلات العمرة', html, settings);
+    } else if (format === 'excel') {
+      const ExcelJS = (await import('exceljs')).default;
+      const wb = new ExcelJS.Workbook();
+      const ws = wb.addWorksheet('كشف رحلات العمرة');
+      ws.views = [{ showGridLines: false, rightToLeft: true }];
+      ws.mergeCells(1, 1, 1, 6);
+      ws.getCell(1, 1).value = settings.companyNameAr || 'مايوركا للسياحة';
+      ws.getCell(1, 1).font = { name: 'Arial', size: 16, bold: true };
+      ws.getCell(1, 1).alignment = { horizontal: 'center' };
+      ws.mergeCells(2, 1, 2, 6);
+      ws.getCell(2, 1).value = 'كشف رحلات العمرة';
+      ws.getCell(2, 1).font = { name: 'Arial', size: 14, bold: true, color: { argb: 'FFD90429' } };
+      ws.getCell(2, 1).alignment = { horizontal: 'center' };
+      ws.mergeCells(3, 1, 3, 6);
+      ws.getCell(3, 1).value = new Date().toLocaleDateString('ar-EG');
+      ws.getCell(3, 1).font = { name: 'Arial', size: 10 };
+      ws.getCell(3, 1).alignment = { horizontal: 'center' };
+      const hr = ws.getRow(5);
+      ['م', 'الاسم', 'الرحلة', 'المندوب', 'نوع الغرفة', 'ملاحظات'].forEach((h, i) => {
+        const cell = hr.getCell(i + 1);
+        cell.value = h;
+        cell.font = { name: 'Arial', size: 11, bold: true, color: { argb: 'FFFFFFFF' } };
+        cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF152238' } };
+        cell.alignment = { horizontal: 'center', vertical: 'middle' };
+        cell.border = { top: { style: 'thin' }, left: { style: 'thin' }, bottom: { style: 'thin' }, right: { style: 'thin' } };
+      });
+      rows.forEach((r, idx) => {
+        const row = ws.getRow(6 + idx);
+        [r.idx, r.name, r.tripName, r.delegate, r.roomType + (r.roomNum ? ' ('+r.roomNum+')' : ''), r.notes].forEach((v, ci) => {
+          const cell = row.getCell(ci + 1);
+          cell.value = v;
+          cell.font = { name: 'Arial', size: 10 };
+          cell.alignment = { horizontal: ci === 0 || ci === 4 ? 'center' : 'right', vertical: 'middle' };
+          cell.border = { top: { style: 'thin' }, left: { style: 'thin' }, bottom: { style: 'thin' }, right: { style: 'thin' } };
+        });
+      });
+      const sumRow = ws.getRow(6 + rows.length);
+      ws.mergeCells(sumRow.row, 1, sumRow.row, 3);
+      sumRow.getCell(1).value = `الإجمالي: ${total} | ذكور: ${males} | إناث: ${females} | بالغين: ${adults} | أطفال: ${children}`;
+      sumRow.getCell(1).font = { name: 'Arial', size: 11, bold: true };
+      ws.columns = [{ width: 6 }, { width: 28 }, { width: 20 }, { width: 16 }, { width: 16 }, { width: 20 }];
+      const buf = await wb.xlsx.writeBuffer();
+      const blob = new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = 'كشف_رحلات_العمرة.xlsx';
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    } else if (format === 'pdf') {
+      let html = `<!DOCTYPE html><html dir="rtl"><head><meta charset="utf-8"><title>كشف رحلات العمرة</title><style>@media print{*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}body{font-family:Arial,sans-serif;padding:20px;margin:0}table{width:100%;border-collapse:collapse;border:2px solid #000}th{background:#1a2b47;color:#fff;border:2px solid #000;padding:8px}td{border:1px solid #000;padding:6px}.stats{border:2px solid #000;background:#f5f5f5;padding:12px;margin-top:20px;font-size:13px}</style></head><body>
+        ${buildExportHeader(settings, 'كشف رحلات العمرة')}
+        <table><thead><tr>
+          <th style="width:40px">م</th><th>الاسم</th><th>الرحلة</th><th>المندوب</th><th>نوع الغرفة</th><th>ملاحظات</th>
+        </tr></thead><tbody>
+          ${rows.map(r => `<tr><td style="text-align:center">${r.idx}</td><td style="font-weight:bold">${r.name}</td><td>${r.tripName}</td><td>${r.delegate}</td><td style="text-align:center">${r.roomType}${r.roomNum ? ' ('+r.roomNum+')' : ''}</td><td>${r.notes}</td></tr>`).join('')}
+        </tbody></table>
+        <div class="stats"><strong>إحصائيات:</strong><br/>العدد الكلي: ${total} | الذكور: ${males} | الإناث: ${females} | البالغين: ${adults} | الأطفال: ${children}</div>
+      </body></html>`;
+      const w = window.open('', '_blank');
+      if (w) { w.document.write(html); w.document.close(); w.focus(); setTimeout(() => w.print(), 400); }
+    }
+  };
+
+  const handleUmrahHousingExport = async (format) => {
+    setShowExportMenu(null);
+    const allPilgrims = pilgrims || [];
+    const rooms = {};
+    allPilgrims.forEach(p => {
+      if (p.roomNumber) {
+        if (!rooms[p.roomNumber]) rooms[p.roomNumber] = [];
+        rooms[p.roomNumber].push(p);
+      }
+    });
+
+    const roomEntries = Object.entries(rooms).sort((a, b) => a[0].localeCompare(b[0], undefined, { numeric: true }));
+    const roomTypeNames = { 1: 'فردي', 2: 'ثنائي', 3: 'ثلاثي', 4: 'رباعي', 5: 'خماسي' };
+    const getRoomTypeName = (count) => roomTypeNames[count] || 'سداسي';
+
+    if (format === 'word') {
+      let cardsHtml = '';
+      roomEntries.forEach(([roomNum, pilgrims]) => {
+        const type = getRoomTypeName(pilgrims.length);
+        cardsHtml += `<div style="border:2px solid #000;border-radius:6px;margin:8px;display:inline-block;width:250px;vertical-align:top;overflow:hidden">
+          <div style="background:#1a2b47;color:#fff;padding:8px 12px;display:flex;justify-content:space-between;font-weight:bold;font-size:13px">
+            <span>غرفة: ${roomNum}</span><span>${type}</span>
+          </div>
+          <div style="padding:0">
+            ${pilgrims.map((p, i) => `
+              <div style="display:flex;align-items:center;padding:5px 10px;border-bottom:1px solid #ddd;font-size:12px">
+                <span style="width:25px;text-align:center;color:#999;font-weight:bold">${i+1}-</span>
+                <span style="flex:1">${p.name}</span>
+              </div>
+            `).join('')}
+          </div>
+        </div>`;
+      });
+      const html = `<div dir="rtl" style="font-family:Arial,sans-serif;padding:16px">
+        ${buildExportHeader(settings, 'كشف التسكين للعمرة')}
+        <div style="text-align:center;margin:20px 0"><h2 style="font-size:18px;border-bottom:2px solid #000;display:inline-block;padding-bottom:4px">كشف التسكين للعمرة</h2></div>
+        <div style="display:flex;flex-wrap:wrap;justify-content:flex-start;gap:0">${cardsHtml}</div>
+      </div>`;
+      await exportToWord('كشف_التسكين_للعمرة', 'كشف التسكين للعمرة', html, settings);
+    } else if (format === 'excel') {
+      const ExcelJS = (await import('exceljs')).default;
+      const wb = new ExcelJS.Workbook();
+      const ws = wb.addWorksheet('كشف التسكين');
+      ws.views = [{ showGridLines: false, rightToLeft: true }];
+      ws.mergeCells(1, 1, 1, 4);
+      ws.getCell(1, 1).value = settings.companyNameAr || 'مايوركا للسياحة';
+      ws.getCell(1, 1).font = { name: 'Arial', size: 16, bold: true };
+      ws.getCell(1, 1).alignment = { horizontal: 'center' };
+      ws.mergeCells(2, 1, 2, 4);
+      ws.getCell(2, 1).value = 'كشف التسكين للعمرة';
+      ws.getCell(2, 1).font = { name: 'Arial', size: 14, bold: true, color: { argb: 'FFD90429' } };
+      ws.getCell(2, 1).alignment = { horizontal: 'center' };
+      let rowIdx = 4;
+      roomEntries.forEach(([roomNum, pilgrims]) => {
+        const type = getRoomTypeName(pilgrims.length);
+        ws.mergeCells(rowIdx, 1, rowIdx, 4);
+        ws.getCell(rowIdx, 1).value = `غرفة: ${roomNum} - ${type}`;
+        ws.getCell(rowIdx, 1).font = { name: 'Arial', size: 11, bold: true, color: { argb: 'FFFFFFFF' } };
+        ws.getCell(rowIdx, 1).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF152238' } };
+        ws.getCell(rowIdx, 1).alignment = { horizontal: 'center' };
+        rowIdx++;
+        pilgrims.forEach((p, i) => {
+          ws.getCell(rowIdx, 1).value = i + 1;
+          ws.getCell(rowIdx, 2).value = '';
+          ws.mergeCells(rowIdx, 2, rowIdx, 4);
+          ws.getCell(rowIdx, 2).value = p.name;
+          ws.getCell(rowIdx, 2).font = { name: 'Arial', size: 10 };
+          rowIdx++;
+        });
+        rowIdx++;
+      });
+      ws.columns = [{ width: 6 }, { width: 30 }, { width: 20 }, { width: 20 }];
+      const buf = await wb.xlsx.writeBuffer();
+      const blob = new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = 'كشف_التسكين_للعمرة.xlsx';
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    } else if (format === 'pdf') {
+      let cardsHtml = '';
+      roomEntries.forEach(([roomNum, pilgrims]) => {
+        const type = getRoomTypeName(pilgrims.length);
+        cardsHtml += `<div style="border:2px solid #000;border-radius:6px;margin:6px;display:inline-block;min-width:220px;vertical-align:top;overflow:hidden">
+          <div style="background:#1a2b47;color:#fff;padding:8px 12px;display:flex;justify-content:space-between;font-weight:bold;font-size:13px">
+            <span>غرفة: ${roomNum}</span><span style="color:#ff6b6b">${type}</span>
+          </div>
+          <div style="padding:0">
+            ${pilgrims.map((p, i) => `<div style="display:flex;align-items:center;padding:5px 10px;border-bottom:1px solid #ddd;font-size:12px"><span style="width:25px;text-align:center;color:#999;font-weight:bold">${i+1}-</span><span style="flex:1">${p.name}</span></div>`).join('')}
+          </div>
+        </div>`;
+      });
+      const html = `<!DOCTYPE html><html dir="rtl"><head><meta charset="utf-8"><title>كشف التسكين للعمرة</title><style>@media print{*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}body{font-family:Arial,sans-serif;padding:20px;margin:0}.cards{display:flex;flex-wrap:wrap;justify-content:flex-start}</style></head><body>${buildExportHeader(settings, 'كشف التسكين للعمرة')}<div style="text-align:center;margin:20px 0"><h2 style="font-size:18px;border-bottom:2px solid #000;display:inline-block;padding-bottom:4px">كشف التسكين للعمرة</h2></div><div class="cards">${cardsHtml}</div></body></html>`;
+      const w = window.open('', '_blank');
+      if (w) { w.document.write(html); w.document.close(); w.focus(); setTimeout(() => w.print(), 400); }
+    }
+  };
+
+  const [showExportMenu, setShowExportMenu] = useState(null);
 
   const handleHotelExport = async (format, groupId) => {
     setShowHotelExport(null);
@@ -1132,7 +1351,22 @@ export const Umrah = () => {
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <ExportMenu location="umrah" />
+          <div className="relative">
+            <button type="button" onClick={() => setShowExportMenu(showExportMenu === 'umrah' ? null : 'umrah')} className="flex items-center gap-2 bg-[#152238] border border-[var(--color-secondary)] text-[var(--color-secondary)] px-4 py-2 rounded-lg font-bold text-sm hover:bg-white/5 transition shadow-sm">
+              <FileDown size={16} /> تصدير
+            </button>
+            {showExportMenu === 'umrah' && (
+              <div className="absolute top-full left-0 mt-1 bg-[#152238] border border-white/10 rounded-xl overflow-hidden shadow-2xl z-50 min-w-[160px]">
+                <button type="button" onClick={() => handleUmrahTripsExport('word')} className="w-full text-right px-4 py-2.5 text-xs text-white hover:bg-white/5 flex items-center gap-2 transition"><FileText size={14} /> كشف رحلات العمرة Word</button>
+                <button type="button" onClick={() => handleUmrahTripsExport('excel')} className="w-full text-right px-4 py-2.5 text-xs text-white hover:bg-white/5 flex items-center gap-2 transition"><FileDown size={14} /> كشف رحلات العمرة Excel</button>
+                <button type="button" onClick={() => handleUmrahTripsExport('pdf')} className="w-full text-right px-4 py-2.5 text-xs text-white hover:bg-white/5 flex items-center gap-2 transition"><FileText size={14} /> كشف رحلات العمرة PDF</button>
+                <div className="border-t border-white/10 my-1"></div>
+                <button type="button" onClick={() => handleUmrahHousingExport('word')} className="w-full text-right px-4 py-2.5 text-xs text-white hover:bg-white/5 flex items-center gap-2 transition"><FileText size={14} /> كشف التسكين Word</button>
+                <button type="button" onClick={() => handleUmrahHousingExport('excel')} className="w-full text-right px-4 py-2.5 text-xs text-white hover:bg-white/5 flex items-center gap-2 transition"><FileDown size={14} /> كشف التسكين Excel</button>
+                <button type="button" onClick={() => handleUmrahHousingExport('pdf')} className="w-full text-right px-4 py-2.5 text-xs text-white hover:bg-white/5 flex items-center gap-2 transition"><FileText size={14} /> كشف التسكين PDF</button>
+              </div>
+            )}
+          </div>
           {isAdmin && (
             <button type="button" 
               onClick={() => setIsAddingTrip(!isAddingTrip)}

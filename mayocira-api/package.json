@@ -9,7 +9,8 @@
     "dev": "nodemon index.js",
     "test": "vitest run",
     "test:watch": "vitest",
-    "seed": "node seeds/seed.js"
+    "seed": "node seeds/seed.js",
+    "seed:templates": "node seeds/seedTemplates.js"
   },
   "keywords": ["hajj", "umrah", "travel", "management"],
   "license": "UNLICENSED",

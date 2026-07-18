@@ -6,7 +6,6 @@ import {
   Search,
   X,
   FileText,
-  FileSpreadsheet
 } from 'lucide-react';
 import { cn } from '../lib/utils';
 import { useData, normalizeArabic } from '../lib/store';
@@ -167,17 +166,7 @@ export function Layout() {
               <span className="text-sm font-bold">الرئيسية</span>
             </button>
           )}
-          <button 
-            onClick={() => navigate('/templates')}
-            className={`hidden md:flex items-center gap-2 px-4 py-2 rounded-lg transition-colors ${
-              location.pathname.startsWith('/templates')
-                ? 'bg-[var(--color-secondary)] text-[#0A192F]'
-                : 'text-gray-400 hover:text-white bg-white/5 hover:bg-white/10'
-            }`}
-          >
-            <FileSpreadsheet size={18} />
-            <span className="text-sm font-bold">الكشوفات</span>
-          </button>
+
         </div>
 
         {/* Center: Azkar */}
