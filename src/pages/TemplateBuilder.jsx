@@ -2,7 +2,7 @@ import { useState, useEffect, useMemo } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import {
   Save, ArrowRight, Trash2, Eye, FileSpreadsheet, Combine, Type, Palette, Grid3x3,
-  AlignLeft, AlignCenter, AlignRight, Download, RotateCcw, Copy, Zap, Merge
+  AlignLeft, AlignCenter, AlignRight, Download, RotateCcw, Copy, Zap, Merge, Loader2
 } from 'lucide-react';
 import { useData } from '../lib/store';
 import { getToken } from '../lib/session';
@@ -51,11 +51,11 @@ const Toolbar = ({ toolbarState, onToolbarChange, onMerge, onUnmerge, selectedCe
     <div className="bg-gradient-to-r from-gray-50 to-gray-100 border-b-2 border-gray-300 p-3 flex flex-wrap gap-3 items-center">
       {/* Font Size */}
       <div className="flex items-center gap-2 border-r border-gray-300 pr-3">
-        <Type size={16} className="text-gray-600" />
+        <Type size={16} className="text-gray-800" />
         <select
           value={toolbarState.fontSize || 14}
           onChange={(e) => onToolbarChange({ fontSize: parseInt(e.target.value) })}
-          className="border border-gray-400 rounded px-2 py-1 text-sm bg-white"
+          className="border border-gray-400 rounded px-2 py-1 text-sm bg-white text-gray-900"
         >
           {[10, 12, 14, 16, 18, 20, 24, 28].map(s => <option key={s} value={s}>{s}</option>)}
         </select>
@@ -66,7 +66,7 @@ const Toolbar = ({ toolbarState, onToolbarChange, onMerge, onUnmerge, selectedCe
         <button
           onClick={() => onToolbarChange({ bold: !toolbarState.bold })}
           className={`px-3 py-1 rounded border transition ${
-            toolbarState.bold ? 'bg-gray-800 text-white border-gray-800' : 'border-gray-400 bg-white hover:bg-gray-200'
+            toolbarState.bold ? 'bg-gray-800 text-white border-gray-800' : 'border-gray-400 bg-white text-gray-900 hover:bg-gray-200'
           }`}
           title="عريض"
         >
@@ -75,7 +75,7 @@ const Toolbar = ({ toolbarState, onToolbarChange, onMerge, onUnmerge, selectedCe
         <button
           onClick={() => onToolbarChange({ italic: !toolbarState.italic })}
           className={`px-3 py-1 rounded border transition ${
-            toolbarState.italic ? 'bg-gray-800 text-white border-gray-800' : 'border-gray-400 bg-white hover:bg-gray-200'
+            toolbarState.italic ? 'bg-gray-800 text-white border-gray-800' : 'border-gray-400 bg-white text-gray-900 hover:bg-gray-200'
           }`}
           title="مائل"
         >
@@ -86,7 +86,7 @@ const Toolbar = ({ toolbarState, onToolbarChange, onMerge, onUnmerge, selectedCe
       {/* Colors */}
       <div className="flex items-center gap-3 border-r border-gray-300 pr-3">
         <div className="flex items-center gap-1">
-          <span className="text-xs text-gray-600">لون النص:</span>
+          <span className="text-xs text-gray-800">لون النص:</span>
           <input
             type="color"
             value={toolbarState.color || '#000000'}
@@ -95,7 +95,7 @@ const Toolbar = ({ toolbarState, onToolbarChange, onMerge, onUnmerge, selectedCe
           />
         </div>
         <div className="flex items-center gap-1">
-          <span className="text-xs text-gray-600">خلفية:</span>
+          <span className="text-xs text-gray-800">خلفية:</span>
           <input
             type="color"
             value={toolbarState.bgColor || '#ffffff'}
@@ -109,21 +109,21 @@ const Toolbar = ({ toolbarState, onToolbarChange, onMerge, onUnmerge, selectedCe
       <div className="flex gap-1 border-r border-gray-300 pr-3">
         <button
           onClick={() => onToolbarChange({ align: 'right' })}
-          className={`p-2 rounded border transition ${toolbarState.align === 'right' ? 'bg-blue-500 text-white border-blue-600' : 'border-gray-400 bg-white hover:bg-gray-200'}`}
+          className={`p-2 rounded border transition ${toolbarState.align === 'right' ? 'bg-blue-500 text-white border-blue-600' : 'border-gray-400 bg-white text-gray-900 hover:bg-gray-200'}`}
           title="يمين"
         >
           <AlignRight size={16} />
         </button>
         <button
           onClick={() => onToolbarChange({ align: 'center' })}
-          className={`p-2 rounded border transition ${toolbarState.align === 'center' ? 'bg-blue-500 text-white border-blue-600' : 'border-gray-400 bg-white hover:bg-gray-200'}`}
+          className={`p-2 rounded border transition ${toolbarState.align === 'center' ? 'bg-blue-500 text-white border-blue-600' : 'border-gray-400 bg-white text-gray-900 hover:bg-gray-200'}`}
           title="وسط"
         >
           <AlignCenter size={16} />
         </button>
         <button
           onClick={() => onToolbarChange({ align: 'left' })}
-          className={`p-2 rounded border transition ${toolbarState.align === 'left' ? 'bg-blue-500 text-white border-blue-600' : 'border-gray-400 bg-white hover:bg-gray-200'}`}
+          className={`p-2 rounded border transition ${toolbarState.align === 'left' ? 'bg-blue-500 text-white border-blue-600' : 'border-gray-400 bg-white text-gray-900 hover:bg-gray-200'}`}
           title="يسار"
         >
           <AlignLeft size={16} />
@@ -132,11 +132,11 @@ const Toolbar = ({ toolbarState, onToolbarChange, onMerge, onUnmerge, selectedCe
 
       {/* Borders */}
       <div className="flex items-center gap-2 border-r border-gray-300 pr-3">
-        <span className="text-gray-600">━━━</span>
+        <span className="text-gray-800">━━━</span>
         <select
           value={toolbarState.borders || 'thin'}
           onChange={(e) => onToolbarChange({ borders: e.target.value })}
-          className="border border-gray-400 rounded px-2 py-1 text-sm bg-white"
+          className="border border-gray-400 rounded px-2 py-1 text-sm bg-white text-gray-900"
         >
           <option value="none">بدون</option>
           <option value="thin">رفيعة</option>
@@ -150,7 +150,7 @@ const Toolbar = ({ toolbarState, onToolbarChange, onMerge, onUnmerge, selectedCe
           onClick={onMerge}
           disabled={selectedCellsCount < 2}
           className={`px-3 py-1 rounded flex items-center gap-1 border transition ${
-            selectedCellsCount < 2 ? 'bg-gray-200 text-gray-400 border-gray-300 cursor-not-allowed' : 'bg-green-500 text-white border-green-600 hover:bg-green-600'
+            selectedCellsCount < 2 ? 'bg-gray-200 text-gray-500 border-gray-300 cursor-not-allowed' : 'bg-green-500 text-white border-green-600 hover:bg-green-600'
           }`}
           title="دمج الخلايا"
         >
@@ -229,9 +229,9 @@ export const TemplateBuilder = () => {
 
   // Initialize grid
   useEffect(() => {
-    const template = templates.find(t => t.id === id);
+    const template = templates.find(t => (t.id || t._id) === id);
     if (template) {
-      setGrid(template.grid || createEmptyGrid(rows, cols));
+      setGrid(template.config?.grid || createEmptyGrid(rows, cols));
       setTemplateName(template.name || 'كشف جديد');
     } else {
       setGrid(createEmptyGrid(rows, cols));
@@ -304,25 +304,38 @@ export const TemplateBuilder = () => {
   };
 
   // Save template
+  const [saving, setSaving] = useState(false);
   const handleSave = async () => {
-    const template = {
+    if (saving) return;
+    setSaving(true);
+    const payload = {
       name: templateName,
-      grid,
-      rows,
-      cols,
-      createdAt: new Date().toISOString(),
+      config: { grid, rows, cols },
     };
 
-    if (id) {
-      await tmplApi.update(id, template);
-    } else {
-      const json = await tmplApi.create(template);
-      if (json.success && json.data) {
-        navigate(`/templates/${json.data.id || json.data._id}`, { replace: true });
+    try {
+      const token = getToken();
+      const method = id ? 'PUT' : 'POST';
+      const url = id ? `/api/templates/${id}` : '/api/templates';
+      const res = await fetch(url, {
+        method,
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify(payload),
+      });
+      const json = await res.json();
+      if (!json.success) {
+        alert(json.error?.message || 'فشل الحفظ');
+        return;
       }
+      setSaved(true);
+      setTimeout(() => {
+        navigate('/templates');
+      }, 800);
+    } catch {
+      alert('فشل الاتصال بالخادم');
+    } finally {
+      setSaving(false);
     }
-    setSaved(true);
-    setTimeout(() => setSaved(false), 2000);
   };
 
   // Export to Excel
@@ -372,7 +385,7 @@ export const TemplateBuilder = () => {
         <div className="flex items-center gap-3">
           <button 
             onClick={() => navigate('/templates')} 
-            className="p-2 hover:bg-gray-100 rounded transition"
+            className="p-2 hover:bg-gray-100 rounded transition text-gray-900"
             title="رجوع"
           >
             <ArrowRight size={20} />
@@ -382,7 +395,7 @@ export const TemplateBuilder = () => {
             type="text"
             value={templateName}
             onChange={(e) => setTemplateName(e.target.value)}
-            className="text-xl font-bold outline-none px-2 py-1 border-b-2 border-gray-300 focus:border-blue-500"
+            className="text-xl font-bold outline-none px-2 py-1 border-b-2 border-gray-300 focus:border-blue-500 text-gray-900"
             placeholder="اسم الكشف"
           />
         </div>
@@ -391,9 +404,11 @@ export const TemplateBuilder = () => {
           {saved && <span className="text-green-600 font-semibold animate-pulse">✓ تم الحفظ</span>}
           <button
             onClick={handleSave}
-            className="flex items-center gap-2 bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition font-semibold"
+            disabled={saving}
+            className="flex items-center gap-2 bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition font-semibold disabled:opacity-50"
           >
-            <Save size={18} /> حفظ
+            {saving ? <Loader2 size={18} className="animate-spin" /> : <Save size={18} />}
+            {saving ? 'جاري الحفظ...' : 'حفظ'}
           </button>
           <button
             onClick={handleExportExcel}
@@ -423,7 +438,7 @@ export const TemplateBuilder = () => {
       </div>
 
       {/* Status Bar */}
-      <div className="bg-white border-t-2 border-gray-300 p-3 text-sm text-gray-600 flex gap-6">
+      <div className="bg-white border-t-2 border-gray-300 p-3 text-sm text-gray-900 flex gap-6">
         <span className="font-semibold">📊 {selectedCells.size} خلايا محددة</span>
         <span className="font-semibold">📝 {grid.filter(c => c.content).length} خلايا تحتوي بيانات</span>
         <span className="font-semibold">📦 إجمالي الخلايا: {grid.length}</span>

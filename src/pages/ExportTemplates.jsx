@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Plus, Settings, FileText, Trash2, AlertTriangle } from 'lucide-react';
+import { Plus, Settings, FileText, Trash2, AlertTriangle, Loader2 } from 'lucide-react';
 import { useData } from '../lib/store';
 import { Can } from '../components/Can';
+import { getToken } from '../lib/session';
 
 export const ExportTemplates = () => {
   const [templates, setTemplates, loading, api] = useData('templates', []);
@@ -11,11 +12,15 @@ export const ExportTemplates = () => {
   const [deleteId, setDeleteId] = useState(null);
   const navigate = useNavigate();
 
+  const [addError, setAddError] = useState('');
+  const [saving, setSaving] = useState(false);
+
   const handleAdd = async () => {
-    if (!newName.trim()) return;
+    if (!newName.trim() || saving) return;
+    setSaving(true);
+    setAddError('');
     const newTmpl = {
       name: newName.trim(),
-      createdAt: new Date().toISOString(),
       config: {
         location: 'reports',
         header: {
@@ -49,14 +54,33 @@ export const ExportTemplates = () => {
         entityColors: {},
       },
     };
-    await api.create(newTmpl);
-    setNewName('');
-    setShowAdd(false);
+    try {
+      const token = getToken();
+      const res = await fetch('/api/templates', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify(newTmpl),
+      });
+      const json = await res.json();
+      if (!json.success) {
+        setAddError(json.error?.message || 'فشل الحفظ');
+        return;
+      }
+      setTemplates(prev => Array.isArray(prev) ? [...prev, json.data] : json.data);
+      setNewName('');
+      setAddError('');
+      setShowAdd(false);
+    } catch {
+      setAddError('فشل الاتصال بالخادم');
+    } finally {
+      setSaving(false);
+    }
   };
 
   const handleDelete = async (id) => {
     await api.remove(id);
     setDeleteId(null);
+    setAddError('');
   };
 
   return (
@@ -93,16 +117,18 @@ export const ExportTemplates = () => {
                 placeholder="أدخل اسم الكشف..."
                 className="w-full bg-[#0A192F] border border-white/10 rounded-xl px-4 py-2.5 text-white focus:outline-none focus:border-[var(--color-secondary)]"
               />
+              {addError && <p className="text-red-400 text-sm mt-2">{addError}</p>}
             </div>
             <button
               onClick={handleAdd}
-              disabled={!newName.trim()}
-              className="bg-[var(--color-secondary)] text-[#0A192F] px-6 py-2.5 rounded-xl font-bold hover:bg-opacity-90 transition disabled:opacity-50"
+              disabled={!newName.trim() || saving}
+              className="bg-[var(--color-secondary)] text-[#0A192F] px-6 py-2.5 rounded-xl font-bold hover:bg-opacity-90 transition disabled:opacity-50 flex items-center gap-2"
             >
-              حفظ
+              {saving ? <Loader2 size={16} className="animate-spin" /> : null}
+              {saving ? 'جاري الحفظ...' : 'حفظ'}
             </button>
             <button
-              onClick={() => { setShowAdd(false); setNewName(''); }}
+              onClick={() => { setShowAdd(false); setNewName(''); setAddError(''); }}
               className="text-gray-400 hover:text-white px-3 py-2.5"
             >
               إلغاء
@@ -120,9 +146,11 @@ export const ExportTemplates = () => {
       )}
 
       <div className="grid gap-3">
-        {templates.map((tmpl) => (
+        {templates.map((tmpl) => {
+          const tmplId = tmpl.id || tmpl._id;
+          return (
           <div
-            key={tmpl.id}
+            key={tmplId}
             className="bg-[#152238] border border-white/10 rounded-2xl p-4 flex items-center justify-between hover:border-white/20 transition"
           >
             <div className="flex items-center gap-3">
@@ -132,27 +160,28 @@ export const ExportTemplates = () => {
               <div>
                 <h3 className="font-bold text-white">{tmpl.name}</h3>
                 <p className="text-xs text-gray-400 mt-0.5">
-                  {tmpl.config.columns.length} عمود - {tmpl.config.rowCount} صف - {new Date(tmpl.createdAt).toLocaleDateString('ar-EG')}
+                  {tmpl.config?.columns?.length || 0} عمود - {tmpl.config?.rowCount || 0} صف
                 </p>
               </div>
             </div>
             <div className="flex gap-2">
               <button
-                onClick={() => navigate(`/templates/${tmpl.id}`)}
+                onClick={() => navigate(`/templates/${tmplId}`)}
                 className="flex items-center gap-1.5 bg-[var(--color-secondary)] text-[#0A192F] px-3.5 py-1.5 rounded-lg text-xs font-bold hover:bg-opacity-90 transition"
               >
                 <Settings size={14} />
                 ضبط الكشف
               </button>
               <button
-                onClick={() => setDeleteId(tmpl.id)}
+                onClick={() => setDeleteId(tmplId)}
                 className="flex items-center gap-1.5 bg-red-500/10 text-red-400 px-3.5 py-1.5 rounded-lg text-xs font-semibold hover:bg-red-500/20 transition border border-red-500/20"
               >
                 <Trash2 size={14} />
               </button>
             </div>
           </div>
-        ))}
+          );
+        })}
       </div>
 
       {deleteId && (

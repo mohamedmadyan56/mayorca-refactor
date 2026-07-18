@@ -1,8 +1,8 @@
 import { useState, useEffect, useCallback } from 'react'
 import { getToken } from '../lib/session'
 
-const BASE_URL = 'https://mayorca-api.vercel.app/api'
-// const BASE_URL = '/api'
+const BASE_URL = '/api'
+// const BASE_URL = 'https://mayorca-api.vercel.app/api'
 
 export function useApi(endpoint, initialValue = null) {
   const [data, setData] = useState(initialValue)

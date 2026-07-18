@@ -2,6 +2,7 @@ import { useState, useRef } from 'react';
 import { UploadCloud, Folder, File, Download, Trash2, Archive, FileText, Image as ImageIcon, X, Sheet } from 'lucide-react';
 import { useData } from '../lib/store';
 import { Can } from '../components/Can';
+import { getToken } from '../lib/session';
 
 export const Tools = () => {
   const [documents, setDocuments, loading, api] = useData('documents', []);
@@ -28,13 +29,22 @@ export const Tools = () => {
     }
   };
 
-  const handleDownload = (doc) => {
+  const handleDownload = async (doc) => {
+    const token = getToken();
+    if (!token) return;
+    const res = await fetch(`/api/files/documents/${doc.storedFilename}`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    if (!res.ok) return;
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
-    link.href = `/uploads/documents/${doc.storedFilename}`;
+    link.href = url;
     link.download = doc.originalFilename;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
+    URL.revokeObjectURL(url);
   };
 
   const filtered = selectedCategory === 'الكل' 
