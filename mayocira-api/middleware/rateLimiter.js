@@ -1,15 +1,16 @@
 const rateLimit = require('express-rate-limit');
 
 const generalLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000,
-  max: 100,
+  windowMs: 60 * 1000,
+  max: 200,
   standardHeaders: true,
   legacyHeaders: false,
+  skip: (req) => req.method === 'GET',
   message: {
     success: false,
     error: {
       code: 'RATE_LIMITED',
-      message: 'Too many requests. Please try again in 15 minutes',
+      message: 'Too many requests. Please try again later',
     },
   },
 });

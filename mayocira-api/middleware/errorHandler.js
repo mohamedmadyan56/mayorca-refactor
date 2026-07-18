@@ -4,6 +4,7 @@ const ApiError = require('../utils/ApiError');
 
 const errorHandler = (err, req, res, next) => {
   logger.error({
+    requestId: req.id,
     message: err.message,
     stack: err.stack,
     method: req.method,
