@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MAYORCA Travel — التحسينات المطبقة</title>
+<style>
+  :root {
+    --primary: #D90429;
+    --bg: #0f0f0f;
+    --bg-card: #1a1a1a;
+    --bg-code: #252525;
+    --text: #e0e0e0;
+    --text-muted: #999;
+    --border: #333;
+    --accent: #4ec9b0;
+    --accent2: #569cd6;
+    --accent3: #c586c0;
+    --new: #2e7d32;
+    --new-bg: #1b3d1b;
+    --improved: #e65100;
+    --improved-bg: #3d2210;
+    --fixed: #b71c1c;
+    --fixed-bg: #3d1010;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.8;
+    padding: 0;
+  }
+  .container { max-width: 1100px; margin: 0 auto; padding: 20px; }
+  h1 { font-size: 2.5em; color: var(--primary); margin-bottom: 10px; }
+  h2 {
+    font-size: 1.8em; color: var(--primary); margin-top: 60px; margin-bottom: 20px;
+    border-bottom: 2px solid var(--primary); padding-bottom: 10px;
+  }
+  h3 { font-size: 1.4em; color: var(--accent2); margin-top: 40px; margin-bottom: 15px; }
+  h4 { font-size: 1.2em; color: var(--accent3); margin-top: 25px; margin-bottom: 10px; }
+  p, li { margin-bottom: 12px; color: var(--text); }
+  ul, ol { padding-right: 25px; margin-bottom: 20px; }
+  .toc { background: var(--bg-card); padding: 25px; border-radius: 12px; margin: 30px 0; }
+  .toc a { color: var(--accent2); text-decoration: none; display: block; padding: 4px 0; }
+  .toc a:hover { color: var(--accent); }
+  .toc .toc-h2 { font-weight: bold; margin-top: 8px; font-size: 1.1em; }
+  pre {
+    background: var(--bg-code); padding: 16px; border-radius: 8px; overflow-x: auto;
+    direction: ltr; text-align: left; margin: 15px 0; font-size: 13px;
+    border: 1px solid var(--border); line-height: 1.5;
+  }
+  code { font-family: 'Cascadia Code', 'Fira Code', 'Consolas', monospace; }
+  .inline-code { background: var(--bg-code); padding: 2px 6px; border-radius: 4px; font-size: 0.9em; }
+  .card { background: var(--bg-card); padding: 20px; border-radius: 10px; margin: 15px 0; border: 1px solid var(--border); }
+  table { width: 100%; border-collapse: collapse; margin: 15px 0; }
+  th, td { padding: 10px 14px; text-align: right; border-bottom: 1px solid var(--border); }
+  th { background: var(--bg-code); color: var(--accent2); font-weight: bold; }
+  tr:hover { background: rgba(255,255,255,0.02); }
+  .tag { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 0.8em; font-weight: bold; margin: 2px; }
+  .tag-new { background: var(--new-bg); color: #81c784; }
+  .tag-improved { background: var(--improved-bg); color: #ffb74d; }
+  .tag-fixed { background: var(--fixed-bg); color: #ef9a9a; }
+  .file-path { font-family: monospace; color: var(--accent); background: rgba(78,201,176,0.1); padding: 2px 6px; border-radius: 4px; }
+  hr { border: none; border-top: 1px solid var(--border); margin: 40px 0; }
+  .diff-add { background: rgba(46,125,50,0.2); color: #81c784; padding: 2px 6px; border-radius: 3px; font-size: 0.85em; }
+  .diff-remove { background: rgba(183,28,28,0.2); color: #ef9a9a; padding: 2px 6px; border-radius: 3px; font-size: 0.85em; }
+  @media (max-width: 768px) { .container { padding: 10px; } pre { font-size: 11px; } }
+</style>
+</head>
+<body>
+<div class="container">
+<div style="text-align:center;padding:60px 0 30px">
+  <h1 style="font-size:3em;margin-bottom:5px">تحسينات MAYORCA API</h1>
+  <p style="font-size:1.3em;color:var(--accent2)">توثيق التعديلات والإضافات الجديدة على المشروع</p>
+  <p style="font-size:1em;color:var(--text-muted)">Rate Limiting · حماية الملفات · Graceful Shutdown · Health Check · Request ID</p>
+</div>
+
+<div class="toc">
+  <h3 style="margin-top:0">فهرس المحتويات</h3>
+  <div class="toc-h2"><a href="#s1">1. نظرة عامة على التحسينات</a></div>
+  <div class="toc-h2"><a href="#s2">2. Rate Limiting (تحديد الطلبات)</a></div>
+  <div class="toc-h2"><a href="#s3">3. حماية رفع الملفات (Protected File Serving)</a></div>
+  <div class="toc-h2"><a href="#s4">4. Graceful Shutdown (الإغلاق النظيف)</a></div>
+  <div class="toc-h2"><a href="#s5">5. Health Check المحسّن</a></div>
+  <div class="toc-h2"><a href="#s6">6. Request ID (تتبع الطلبات)</a></div>
+  <div class="toc-h2"><a href="#s7">7. تقليل حد حجم الطلب</a></div>
+  <div class="toc-h2"><a href="#s8">8. الملفات التي تم تغييرها</a></div>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="s1">1. نظرة عامة على التحسينات</h2>
+
+<div class="card">
+<p>تم إجراء <strong>6 تحسينات أمنية وهيكلية</strong> على المشروع لزيادة الأمان والموثوقية وإمكانية التتبع. هذه التحسينات تركز على ثلاث مشاكل رئيسية:</p>
+
+<table>
+  <tr><th>#</th><th>المشكلة</th><th>التحسين</th><th>الخطورة</th></tr>
+  <tr>
+    <td>1</td>
+    <td>لا يوجد تحديد لعدد الطلبات (Rate Limiting)</td>
+    <td>تفعيل rate limiters معممة وعلى Route المصادقة</td>
+    <td><span class="tag tag-fixed">Critical</span></td>
+  </tr>
+  <tr>
+    <td>2</td>
+    <td>ملفات المستخدمين مكشوفة للجميع بدون مصادقة</td>
+    <td>إزالة الـ static العام وإضافة Route محمية بالـ JWT</td>
+    <td><span class="tag tag-fixed">Critical</span></td>
+  </tr>
+  <tr>
+    <td>3</td>
+    <td>السيرفر ينقطع فجأة بدون إغلاق اتصال MongoDB</td>
+    <td>إضافة معالجة SIGTERM/SIGINT للإغلاق النظيف</td>
+    <td><span class="tag tag-improved">High</span></td>
+  </tr>
+  <tr>
+    <td>4</td>
+    <td>Health Check لا يتأكد من حالة قاعدة البيانات</td>
+    <td>إضافة حالة الاتصال بـ MongoDB إلى الـ endpoint</td>
+    <td><span class="tag tag-improved">Medium</span></td>
+  </tr>
+  <tr>
+    <td>5</td>
+    <td>لا يوجد معرف فريد لتتبع الطلبات عبر الـ logs</td>
+    <td>إضافة UUID لكل طلب وهيدر X-Request-Id</td>
+    <td><span class="tag tag-new">Medium</span></td>
+  </tr>
+  <tr>
+    <td>6</td>
+    <td>حد حجم الطلب كبير جداً (50MB) — عرضة لهجمات DoS</td>
+    <td>خفض الحد إلى 10MB</td>
+    <td><span class="tag tag-improved">Medium</span></td>
+  </tr>
+</table>
+</div>
+
+<hr>
+
+<!-- ============================================================ -->
+<h2 id="s2">2. Rate Limiting (تحديد الطلبات)</h2>
+
+<div class="card">
+<h3>المشكلة</h3>
+<p>ملف <span class="file-path">middleware/rateLimiter.js</span> كان يحتوي على 3 أنواع من rate limiters جاهزة للاستخدام، لكنها <strong>لم تكن مفعّلة</strong> في أي Route. هذا يعني أن أي شخص كان بإمكانه إرسال عدد لا نهائي من طلبات تسجيل الدخول (Brute Force).</p>
+
+<h3>الكود المضاف في <span class="file-path">index.js</span></h3>
+<pre>
+const { generalLimiter, authLimiter } = require('./middleware/rateLimiter');
+
+// Rate Limiting — بعد الـ CORS وقبل الـ Body Parsing
+app.use('/api/', generalLimiter);       // 100 طلب لكل 15 دقيقة على كل API
+app.use('/api/auth', authLimiter);      // 10 طلب لكل دقيقة على auth فقط
+</pre>
+
+<h4>شرح الـ Limiters</h4>
+<table>
+  <tr><th>الـ Limiter</th><th>النطاق</th><th>الحد</th><th>الهدف</th></tr>
+  <tr>
+    <td><span class="inline-code">generalLimiter</span></td>
+    <td><span class="file-path">/api/*</span></td>
+    <td>100 طلب / 15 دقيقة</td>
+    <td>حماية عامة ضد الهجمات والاستخدام المفرط</td>
+  </tr>
+  <tr>
+    <td><span class="inline-code">authLimiter</span></td>
+    <td><span class="file-path">/api/auth/*</span></td>
+    <td>10 طلب / دقيقة</td>
+    <td>حماية مكثفة على تسجيل الدخول — يمنع Brute Force</td>
+  </tr>
+  <tr>
+    <td><span class="inline-code">uploadLimiter</span></td>
+    <td>غير مفعّل حالياً</td>
+    <td>10 طلب / 15 دقيقة</td>
+    <td>جاهز للاستخدام على Routes رفع الملفات</td>
+  </tr>
+</table>
+
+<h4>لمنع Brute Force على تسجيل الدخول</h4>
+<p>الـ <span class="inline-code">authLimiter</span> يسمح فقط بـ <strong>10 محاولات تسجيل دخول في الدقيقة</strong>. إذا حاول المهاجم إرسال أكثر من 10 طلبات، سيرد السيرفر برمز <span class="inline-code">429 Too Many Requests</span>.</p>
+
+<pre>
+// شكل الرد عند تجاوز الحد:
+{
+  "success": false,
+  "error": {
+    "code": "RATE_LIMITED",
+    "message": "Too many login attempts. Please try again in 1 minute"
+  }
+}
+</pre>
+</div>
+
+<hr>
+
+<!-- ============================================================ -->
+<h2 id="s3">3. حماية رفع الملفات (Protected File Serving)</h2>
+
+<div class="card">
+<h3>المشكلة</h3>
+<p>كان هناك Route عام يخدم كل الملفات المرفوعة بدون أي مصادقة:</p>
+<pre>
+// index.js — قديماً (تمت إزالته)
+app.use('/uploads', express.static('uploads', { maxAge: '30d', immutable: true }));
+</pre>
+<p>أي شخص كان يعرف اسم ملف (مثلاً <span class="inline-code">/uploads/documents/abc123.pdf</span>) كان يقدر يحمّله بدون Login. هذا يشكل خطراً كبيراً على خصوصية المستندات مثل الجوازات والتأشيرات.</p>
+
+<h3>الحل: Route جديد محمي <span class="file-path">routes/files.js</span></h3>
+<p>تم إنشاء ملف جديد يحمي الملفات بمصادقة JWT:</p>
+
+<pre>
+// routes/files.js — ملف جديد بالكامل
+const router = require('express').Router();
+const path = require('path');
+const fs = require('fs');
+const auth = require('../middleware/auth');
+const ApiError = require('../utils/ApiError');
+
+const UPLOAD_DIR = process.env.UPLOAD_DIR || './uploads';
+
+router.get('/:type/:filename', auth, (req, res, next) => {
+  const allowedTypes = ['logos', 'contracts', 'documents'];
+
+  // 1. التأكد أن نوع الملف مسموح
+  if (!allowedTypes.includes(req.params.type)) {
+    return next(new ApiError(400, 'INVALID_FILE_TYPE', 'Invalid file type'));
+  }
+
+  // 2. منع Path Traversal — لا يسمح بـ ../../etc/passwd
+  const resolved = path.resolve(UPLOAD_DIR, req.params.type, req.params.filename);
+  if (!resolved.startsWith(path.resolve(UPLOAD_DIR))) {
+    return next(new ApiError(400, 'INVALID_PATH', 'Invalid file path'));
+  }
+
+  // 3. التأكد أن الملف موجود
+  if (!fs.existsSync(resolved)) {
+    return next(new ApiError(404, 'FILE_NOT_FOUND', 'File not found'));
+  }
+
+  // 4. إرسال الملف
+  res.sendFile(resolved);
+});
+
+module.exports = router;
+</pre>
+
+<h4>آلية الحماية</h4>
+<table>
+  <tr><th>الطبقة</th><th>الوصف</th></tr>
+  <tr><td>1. JWT Authentication</td><td>يجب تمرير <span class="inline-code">Authorization: Bearer &lt;token&gt;</span> في الهيدر</td></tr>
+  <tr><td>2. التحقق من نوع الملف</td><td>يسمح فقط بـ <span class="inline-code">logos</span> و <span class="inline-code">contracts</span> و <span class="inline-code">documents</span></td></tr>
+  <tr><td>3. منع Path Traversal</td><td>يتأكد أن المسار المحلول يبدأ بمسار مجلد الـ uploads</td></tr>
+  <tr><td>4. التحقق من وجود الملف</td><td>يرجع 404 إذا الملف مش موجود</td></tr>
+</table>
+
+<h4>التسجيل في <span class="file-path">index.js</span></h4>
+<pre>
+app.use('/api/files', require('./routes/files'));
+</pre>
+<p>الملفات أصبحت تخدم عبر <span class="inline-code">/api/files/documents/abc123.pdf</span> بدلاً من <span class="inline-code">/uploads/documents/abc123.pdf</span></p>
+
+<h3>التعديل على الـ Frontend (<span class="file-path">src/pages/Tools.jsx</span>)</h3>
+<p>تم تحديث دالة تحميل الملفات لتستخدم الـ API الجديد مع التوكن:</p>
+
+<pre>
+const handleDownload = async (doc) => {
+  const token = getToken();
+  if (!token) return;
+
+  const res = await fetch(`/api/files/documents/${doc.storedFilename}`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  if (!res.ok) return;
+
+  const blob = await res.blob();
+  const url = URL.createObjectURL(blob);
+
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = doc.originalFilename;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  URL.revokeObjectURL(url);
+};
+</pre>
+</div>
+
+<hr>
+
+<!-- ============================================================ -->
+<h2 id="s4">4. Graceful Shutdown (الإغلاق النظيف)</h2>
+
+<div class="card">
+<h3>المشكلة</h3>
+<p>عند إيقاف السيرفر (بـ Ctrl+C أو kill)، كان الاتصال بقاعدة MongoDB يُقطع فجأة — مما قد يسبب فقدان بيانات أو تلف في الاتصالات النشطة.</p>
+
+<h3>الكود المضاف في <span class="file-path">index.js</span></h3>
+<pre>
+const server = app.listen(PORT, () => {
+  console.log(`Server running on port ${PORT}`);
+});
+
+const shutdown = async (signal) => {
+  console.log(`\n${signal} received. Shutting down gracefully...`);
+
+  // 1. أوقف استقبال طلبات جديدة
+  server.close(async () => {
+    // 2. أغلق اتصال MongoDB بلطف
+    await mongoose.connection.close();
+    console.log('MongoDB connection closed');
+    process.exit(0);
+  });
+
+  // 3. إذا استغرق الإغلاق أكثر من 10 ثواني — force exit
+  setTimeout(() => {
+    console.error('Forced shutdown after timeout');
+    process.exit(1);
+  }, 10000);
+};
+
+process.on('SIGTERM', () => shutdown('SIGTERM'));  // من مدير العمليات (systemd, Docker, PM2)
+process.on('SIGINT', () => shutdown('SIGINT'));     // من Ctrl+C في terminal
+</pre>
+
+<h4>تدفق الإغلاق</h4>
+<pre>
+  SIGTERM/SIGINT
+       │
+       ▼
+  ┌─────────────────────────┐
+  │ server.close()          │ ← يوقف استقبال طلبات HTTP جديدة
+  │ (يكمل الطلبات الحالية)   │
+  └──────────┬──────────────┘
+             ▼
+  ┌─────────────────────────┐
+  │ mongoose.connection     │ ← ينهي العمليات النشطة
+  │   .close()              │   ويغلق الـ connection pool
+  └──────────┬──────────────┘
+             ▼
+  ┌─────────────────────────┐
+  │ process.exit(0)         │ ← خروج ناجح
+  └─────────────────────────┘
+
+  ⏱ إذا زاد الوقت عن 10 ثواني → process.exit(1) (خروج قسري)
+</pre>
+</div>
+
+<hr>
+
+<!-- ============================================================ -->
+<h2 id="s5">5. Health Check المحسّن</h2>
+
+<div class="card">
+<h3>المشكلة</h3>
+<p>الـ Health Check القديم كان يرجع <span class="inline-code">{ status: 'ok' }</span> حتى لو كانت قاعدة البيانات مفصولة — لا يوجد فحص فعلي لحالة النظام.</p>
+
+<h3>الكود الجديد في <span class="file-path">index.js</span></h3>
+<pre>
+app.get('/api/health', (req, res) => {
+  const dbState = mongoose.connection.readyState;
+  const dbStatus = {
+    0: 'disconnected',
+    1: 'connected',
+    2: 'connecting',
+    3: 'disconnecting'
+  };
+
+  res.json({
+    success: true,
+    data: {
+      status: dbState === 1 ? 'ok' : 'degraded',
+      environment: process.env.NODE_ENV,
+      database: dbStatus[dbState] || 'unknown',
+      timestamp: new Date().toISOString(),
+      uptime: process.uptime(),
+      requestId: req.id,
+    },
+  });
+});
+</pre>
+
+<h4>جدول حالات قاعدة البيانات</h4>
+<table>
+  <tr><th>القيمة</th><th>المعنى</th><th>الـ Status</th></tr>
+  <tr><td>0</td><td>disconnected — غير متصل</td><td><span class="tag tag-fixed">degraded</span></td></tr>
+  <tr><td>1</td><td>connected — متصل</td><td><span class="tag tag-new">ok</span></td></tr>
+  <tr><td>2</td><td>connecting — جاري الاتصال</td><td><span class="tag tag-improved">degraded</span></td></tr>
+  <tr><td>3</td><td>disconnecting — جاري قطع الاتصال</td><td><span class="tag tag-improved">degraded</span></td></tr>
+</table>
+
+<p>مثال لرد الـ Health Check الجديد:</p>
+<pre>
+{
+  "success": true,
+  "data": {
+    "status": "ok",
+    "environment": "development",
+    "database": "connected",
+    "timestamp": "2026-07-18T12:00:00.000Z",
+    "uptime": 1234.56,
+    "requestId": "550e8400-e29b-41d4-a716-446655440000"
+  }
+}
+</pre>
+</div>
+
+<hr>
+
+<!-- ============================================================ -->
+<h2 id="s6">6. Request ID (تتبع الطلبات)</h2>
+
+<div class="card">
+<h3>المشكلة</h3>
+<p>عند حدوث خطأ في السيرفر، كان من الصعب تتبع الطلب الذي سبب المشكلة لأنه لا يوجد معرف فريد يربط الطلب عبر الـ logs المختلفة.</p>
+
+<h3>الكود المضاف في <span class="file-path">index.js</span></h3>
+<pre>
+const { v4: uuidv4 } = require('uuid');
+
+// Request ID — أول Middleware بعد الاتصال بقاعدة البيانات
+app.use((req, res, next) => {
+  req.id = uuidv4();                // توليد UUID فريد لكل طلب
+  res.setHeader('X-Request-Id', req.id);  // إضافته في الـ Response Header
+  next();
+});
+</pre>
+
+<h3>التعديل على <span class="file-path">middleware/errorHandler.js</span></h3>
+<p>تم إضافة <span class="inline-code">requestId</span> إلى سجل الأخطاء:</p>
+<pre>
+// قبل التعديل:
+logger.error({
+  message: err.message,
+  stack: err.stack,
+  method: req.method,
+  url: req.originalUrl,
+  ip: req.ip,
+});
+
+// بعد التعديل:
+logger.error({
+  requestId: req.id,          // ← جديد: يربط الخطأ بطلب محدد
+  message: err.message,
+  stack: err.stack,
+  method: req.method,
+  url: req.originalUrl,
+  ip: req.ip,
+});
+</pre>
+
+<h4>فائدة Request ID</h4>
+<ul>
+  <li><strong>التتبع:</strong> يمكن تتبع رحلة الطلب من الـ Frontend إلى الـ Logs</li>
+  <li><strong>التصحيح:</strong> عند حدوث خطأ، تعرف بالضبط أي طلب سبب المشكلة</li>
+  <li><strong>الـ Frontend:</strong> يقرأ الـ X-Request-Id من الهيدر لعرضها للمستخدم عند التبليغ عن خطأ</li>
+</ul>
+
+<pre>
+// مثال في ملف error.log:
+{
+  "requestId": "550e8400-e29b-41d4-a716-446655440000",
+  "message": "Cast to ObjectId failed for value \"abc\" at path \"_id\"",
+  "stack": "...",
+  "method": "GET",
+  "url": "/api/pilgrims/abc",
+  "ip": "::1"
+}
+</pre>
+</div>
+
+<hr>
+
+<!-- ============================================================ -->
+<h2 id="s7">7. تقليل حد حجم الطلب</h2>
+
+<div class="card">
+<h3>المشكلة</h3>
+<p>الحد القديم كان <strong>50 ميجابايت</strong> — كبير جداً ويعرض السيرفر لهجمات استنزاف الذاكرة (Memory Exhaustion DoS).</p>
+
+<h3>التعديل في <span class="file-path">index.js</span></h3>
+<pre>
+// قبل:
+app.use(express.json({ limit: '50mb' }));
+app.use(express.urlencoded({ extended: true, limit: '50mb' }));
+
+// بعد:
+app.use(express.json({ limit: '10mb' }));
+app.use(express.urlencoded({ extended: true, limit: '10mb' }));
+</pre>
+
+<h4>لماذا 10 ميجابايت؟</h4>
+<ul>
+  <li>يكفي لـ 99% من حالات الاستخدام — البيانات النصية (JSON) نادراً ما تتجاوز 1MB</li>
+  <li>الملفات الكبيرة ترفع عبر Multer المخصص، وليس JSON</li>
+  <li>10MB تقلل سطح الهجوم بشكل كبير مقارنة بـ 50MB</li>
+</ul>
+</div>
+
+<hr>
+
+<!-- ============================================================ -->
+<h2 id="s8">8. الملفات التي تم تغييرها</h2>
+
+<div class="card">
+<table>
+  <tr><th>الملف</th><th>الحالة</th><th>الوصف</th></tr>
+  <tr>
+    <td class="file-path">mayocira-api/index.js</td>
+    <td><span class="tag tag-improved">معدّل</span></td>
+    <td>إضافة rate limiting, request ID, graceful shutdown, health check محسّن, تقليل حد الـ body, إزالة static/uploads, إضافة route/files</td>
+  </tr>
+  <tr>
+    <td class="file-path">mayocira-api/routes/files.js</td>
+    <td><span class="tag tag-new">جديد</span></td>
+    <td>Route محمي لتحميل الملفات مع JWT ومنع Path Traversal</td>
+  </tr>
+  <tr>
+    <td class="file-path">mayocira-api/middleware/errorHandler.js</td>
+    <td><span class="tag tag-improved">معدّل</span></td>
+    <td>إضافة requestId إلى سجل الأخطاء لربط كل خطأ بطلب محدد</td>
+  </tr>
+  <tr>
+    <td class="file-path">src/pages/Tools.jsx</td>
+    <td><span class="tag tag-improved">معدّل</span></td>
+    <td>تحديث دالة handleDownload لاستخدام /api/files مع التوكن بدلاً من /uploads العام</td>
+  </tr>
+  <tr>
+    <td class="file-path">vite.config.js</td>
+    <td><span class="tag tag-improved">معدّل</span></td>
+    <td>إزالة proxy الـ /uploads (لم يعد موجوداً على السيرفر)</td>
+  </tr>
+  <tr>
+    <td class="file-path">document.html</td>
+    <td><span class="tag tag-new">جديد</span></td>
+    <td>هذا الملف — توثيق التغييرات</td>
+  </tr>
+</table>
+</div>
+
+<hr>
+
+<div style="text-align:center;padding:40px 0;color:var(--text-muted);">
+  <p>MAYORCA Travel API — تم الإنشاء في يوليو 2026</p>
+  <p style="font-size:0.9em;">تم تطبيق 6 تحسينات: 2 Critical · 3 Medium · 1 Low</p>
+</div>
+
+</div>
+</body>
+</html>
