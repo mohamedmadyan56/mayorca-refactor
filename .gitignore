@@ -7,3 +7,6 @@ coverage/
 .env*
 !.env.example
 _study/
+documentation.html
+document.html
+report.html
