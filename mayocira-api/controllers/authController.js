@@ -8,16 +8,34 @@ const ApiError = require('../utils/ApiError');
 const { sendSuccess } = require('../utils/response');
 const logger = require('../utils/logger');
 
+
+
+
+
+
+
+
+
+
+
+
+
+
 const login = asyncHandler(async (req, res, next) => {
   const { name, pin, fingerprintId } = req.body;
 
-  let user = await Admin.findOne({ name });
-  let role = 'admin';
+ let user = await Admin.findOne({ name });
+let role = null;
 
-  if (!user) {
-    user = await Employee.findOne({ name });
+if (user) {
+  role = 'admin';
+} else {
+  user = await Employee.findOne({ name });
+
+  if (user) {
     role = 'employee';
   }
+}
 
   if (!user || !(await bcrypt.compare(pin, user.passwordHash))) {
     logger.warn(`Failed login attempt for: ${name}`);

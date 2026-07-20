@@ -5,14 +5,19 @@
   "main": "index.js",
   "type": "commonjs",
   "scripts": {
-    "start": "node index.js",
-    "dev": "nodemon index.js",
+    "start": "node init && node index.js",
+    "dev": "node init && nodemon index.js",
     "test": "vitest run",
     "test:watch": "vitest",
     "seed": "node seeds/seed.js",
     "seed:templates": "node seeds/seedTemplates.js"
   },
-  "keywords": ["hajj", "umrah", "travel", "management"],
+  "keywords": [
+    "hajj",
+    "umrah",
+    "travel",
+    "management"
+  ],
   "license": "UNLICENSED",
   "private": true,
   "dependencies": {

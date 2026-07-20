@@ -9,9 +9,10 @@ const permissionFields = {
 
 const employeeSchema = new mongoose.Schema(
   {
-    name: {
+      name: {
       type: String,
-      required: [true, 'Employee name is required'],
+      required: true,
+      unique: true,
       trim: true,
     },
     passwordHash: {

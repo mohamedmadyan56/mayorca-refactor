@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>شرح Auth Controller - MAYORCA</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:'Tajawal',sans-serif; background:#0f0f1a; color:#e0e0e0; line-height:1.8; }
+  .nav { position:fixed; top:0; width:100%; background:rgba(15,15,26,0.95); backdrop-filter:blur(20px); border-bottom:1px solid rgba(255,255,255,0.05); z-index:100; padding:14px 30px; display:flex; align-items:center; justify-content:space-between; }
+  .nav h2 { color:#fff; font-size:18px; } .nav span { color:#f59e0b; }
+  .container { max-width:1100px; margin:0 auto; padding:90px 20px 50px; }
+
+  .hero { text-align:center; padding:40px 0 30px; border-bottom:1px solid rgba(255,255,255,0.06); margin-bottom:30px; }
+  .hero h1 { font-size:38px; font-weight:800; background:linear-gradient(135deg,#f59e0b,#ef4444); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+  .hero p { color:#888; font-size:16px; margin-top:4px; }
+  .hero .file { color:#60a5fa; font-family:'JetBrains Mono',monospace; font-size:13px; direction:ltr; margin-top:6px; }
+
+  .section { background:rgba(255,255,255,0.02); border:1px solid rgba(255,255,255,0.06); border-radius:16px; padding:30px; margin-bottom:25px; }
+  .section h2 { font-size:18px; font-weight:700; color:#fff; margin-bottom:16px; display:flex; align-items:center; gap:8px; }
+  .section h3 { font-size:15px; color:#f59e0b; margin:18px 0 8px; }
+  .section p, .section li { color:#ccc; font-size:14px; }
+  .section ul { list-style:none; padding:0; }
+  .section ul li { padding:5px 0; position:relative; padding-right:18px; }
+  .section ul li::before { content:'•'; position:absolute; right:0; color:#f59e0b; }
+
+  .code-block { background:#1a1a2e; border-radius:12px; overflow:hidden; border:1px solid rgba(255,255,255,0.06); margin:12px 0; }
+  .code-header { background:rgba(255,255,255,0.03); padding:8px 16px; display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid rgba(255,255,255,0.06); }
+  .code-lang { font-size:11px; color:#666; font-family:'JetBrains Mono',monospace; direction:ltr; }
+  .code-copy { background:none; border:1px solid rgba(255,255,255,0.1); color:#888; padding:3px 12px; border-radius:6px; cursor:pointer; font-size:11px; transition:all .3s; }
+  .code-copy:hover { background:rgba(245,158,11,0.1); border-color:#f59e0b; color:#f59e0b; }
+  pre { margin:0; padding:18px; overflow-x:auto; font-family:'JetBrains Mono',monospace; font-size:13px; line-height:1.7; }
+  .key { color:#c084fc; } .str { color:#22c55e; } .cmt { color:#64748b; } .num { color:#f59e0b; } .fn { color:#60a5fa; }
+
+  .flow-box { background:rgba(255,255,255,0.03); border-radius:12px; padding:20px; margin:12px 0; direction:ltr; text-align:center; }
+  .flow-box .step { display:inline-block; background:rgba(245,158,11,0.1); border:1px solid rgba(245,158,11,0.2); padding:6px 14px; border-radius:8px; font-size:12px; color:#f59e0b; margin:4px; font-family:'JetBrains Mono',monospace; }
+  .flow-box .arr { color:#555; font-size:16px; }
+
+  .info-card { background:rgba(245,158,11,0.05); border:1px solid rgba(245,158,11,0.12); border-radius:10px; padding:14px 18px; margin:10px 0; }
+  .info-card h4 { color:#f59e0b; font-size:13px; margin-bottom:4px; }
+  .info-card p { font-size:13px; color:#ccc; }
+  .info-card .path { color:#60a5fa; font-family:'JetBrains Mono',monospace; font-size:12px; direction:ltr; }
+
+  table { width:100%; border-collapse:collapse; margin:10px 0; }
+  th,td { padding:8px 12px; text-align:right; border-bottom:1px solid rgba(255,255,255,0.06); font-size:13px; }
+  th { color:#f59e0b; } td { color:#ccc; }
+
+  .diagram { direction:ltr; text-align:center; background:rgba(255,255,255,0.03); border-radius:12px; padding:25px 15px; margin:15px 0; font-size:13px; font-family:'JetBrains Mono',monospace; }
+  .diagram .node { display:inline-block; padding:8px 16px; border-radius:8px; margin:4px; }
+  .diagram .green { background:rgba(34,197,94,0.15); border:1px solid rgba(34,197,94,0.3); color:#22c55e; }
+  .diagram .red { background:rgba(239,68,68,0.15); border:1px solid rgba(239,68,68,0.3); color:#ef4444; }
+  .diagram .yellow { background:rgba(245,158,11,0.15); border:1px solid rgba(245,158,11,0.3); color:#f59e0b; }
+  .diagram .blue { background:rgba(96,165,250,0.15); border:1px solid rgba(96,165,250,0.3); color:#60a5fa; }
+  .diagram .gray { background:rgba(128,128,128,0.1); border:1px solid rgba(128,128,128,0.2); color:#888; }
+  .diagram .arrow { color:#555; margin:0 4px; }
+
+  @media (max-width:600px) { .container { padding:80px 12px 30px; } .hero h1 { font-size:26px; } .section { padding:18px; } }
+</style>
+</head>
+<body>
+
+<div class="nav">
+  <h2>🔐 MAYORCA <span>Auth Controller</span></h2>
+</div>
+
+<div class="container">
+
+  <div class="hero">
+    <h1>Auth Controller</h1>
+    <p>شرح تفصيلي لوحدة تسجيل الدخول والمصادقة</p>
+    <div class="file">controllers/authController.js</div>
+  </div>
+
+  <!-- Imports -->
+  <div class="section">
+    <h2>📦 الاستيرادات</h2>
+    <div class="code-block">
+      <div class="code-header"><span class="code-lang">JavaScript</span><button class="code-copy" onclick="copy(this)">نسخ</button></div>
+      <pre><span class="key">const</span> bcrypt = <span class="fn">require</span>(<span class="str">'bcryptjs'</span>);           <span class="cmt">// تشفير ومقارنة PIN</span>
+<span class="key">const</span> { signToken } = <span class="fn">require</span>(<span class="str">'../utils/jwt'</span>); <span class="cmt">// إصدار JWT token</span>
+<span class="key">const</span> Admin = <span class="fn">require</span>(<span class="str">'../models/Admin'</span>);      <span class="cmt">// موديل المدير</span>
+<span class="key">const</span> Employee = <span class="fn">require</span>(<span class="str">'../models/Employee'</span>); <span class="cmt">// موديل الموظفين</span>
+<span class="key">const</span> Activity = <span class="fn">require</span>(<span class="str">'../models/Activity'</span>); <span class="cmt">// سجل النشاطات</span>
+<span class="key">const</span> asyncHandler = <span class="fn">require</span>(<span class="str">'../utils/asyncHandler'</span>);
+<span class="key">const</span> ApiError = <span class="fn">require</span>(<span class="str">'../utils/ApiError'</span>);
+<span class="key">const</span> { sendSuccess } = <span class="fn">require</span>(<span class="str">'../utils/response'</span>);
+<span class="key">const</span> logger = <span class="fn">require</span>(<span class="str">'../utils/logger'</span>);</pre>
+    </div>
+    <table>
+      <tr><th>المكتبة</th><th>الوظيفة</th></tr>
+      <tr><td><code>bcryptjs</code></td><td>تشفير PIN بـ 12 round + مقارنة (compare)</td></tr>
+      <tr><td><code>signToken (jwt)</code></td><td>إصدار JWT بـ HS256, 24h expiry</td></tr>
+      <tr><td><code>Admin / Employee</code></td><td>موديلات المستخدمين (Mongoose)</td></tr>
+      <tr><td><code>Activity</code></td><td>تسجيل كل محاولة دخول في audit log</td></tr>
+      <tr><td><code>asyncHandler</code></td><td>يلف الدوال لالتقاط الأخطاء تلقائياً</td></tr>
+      <tr><td><code>ApiError</code></td><td>كلاس خطأ مع statusCode (401, 404...)</td></tr>
+    </table>
+  </div>
+
+  <!-- login -->
+  <div class="section">
+    <h2>🔑 <code>login</code> — تسجيل الدخول</h2>
+
+    <div class="info-card">
+      <h4>الـ Endpoint</h4>
+      <p class="path">POST /api/auth/login</p>
+      <p class="path">Body: { name, pin, fingerprintId }</p>
+    </div>
+
+    <h3>الـ Diagram</h3>
+    <div class="diagram">
+      <span class="node gray">Request</span>
+      <span class="arrow">→</span>
+      <span class="node blue">Admin.findOne(name)</span>
+      <span class="arrow">→</span>
+      <span class="node yellow">!user?</span>
+      <span class="arrow">→</span>
+      <span class="node blue">Employee.findOne(name)</span>
+      <br>
+      <span class="arrow">↓</span>
+      <br>
+      <span class="node yellow">!user أو bcrypt.compare فشل؟</span>
+      <br>
+      <span class="arrow">├─</span><span class="node red">YES → Activity (فشل) + throw 401</span>
+      <br>
+      <span class="arrow">└─</span><span class="node green">NO</span>
+      <br>
+      <span class="arrow">↓</span>
+      <br>
+      <span class="node yellow">role=employee + allowedDevices?</span>
+      <br>
+      <span class="arrow">├─</span><span class="node red">جهاز غير مصرح → Activity + throw</span>
+      <br>
+      <span class="arrow">└─</span><span class="node green">مصرح → signToken</span>
+      <br>
+      <span class="arrow">→</span>
+      <span class="node green">Activity (نجاح) + sendSuccess(token)</span>
+    </div>
+
+    <h3>الكود مع الشرح</h3>
+    <div class="code-block">
+      <div class="code-header"><span class="code-lang">JavaScript</span><button class="code-copy" onclick="copy(this)">نسخ</button></div>
+      <pre><span class="cmt">// ===== 1. استقبال البيانات =====</span>
+<span class="key">const</span> { name, pin, fingerprintId } = req.body;
+
+<span class="cmt">// ===== 2. البحث عن المستخدم =====</span>
+<span class="key">let</span> user = <span class="key">await</span> Admin.<span class="fn">findOne</span>({ name });   <span class="cmt">// ادور في Admin أولاً</span>
+<span class="key">let</span> role = <span class="str">'admin'</span>;
+<span class="key">if</span> (!user) {
+  user = <span class="key">await</span> Employee.<span class="fn">findOne</span>({ name });   <span class="cmt">// لو ملقتش، دور في Employee</span>
+  role = <span class="str">'employee'</span>;
+}
+
+<span class="cmt">// ===== 3. التحقق من PIN =====</span>
+<span class="key">if</span> (!user || !(<span class="key">await</span> bcrypt.<span class="fn">compare</span>(pin, user.passwordHash))) {
+  logger.<span class="fn">warn</span>(<span class="str">`Failed login attempt for: ${name}`</span>);
+  <span class="key">if</span> (role === <span class="str">'employee'</span>) {                     <span class="cmt">// سجل المحاولة الفاشلة</span>
+    <span class="key">await</span> Activity.<span class="fn">create</span>({
+      employeeId: user?._id || <span class="key">null</span>,
+      action: <span class="str">'محاولة دخول فاشلة'</span>,
+      details: <span class="str">`فشل تسجيل دخول للموظف: ${name}`</span>,
+      visitorId: fingerprintId || req.ip,
+      type: <span class="str">'activity'</span>,
+    });
+  }
+  <span class="key">return</span> next(ApiError.<span class="fn">unauthorized</span>(<span class="str">'Invalid name or PIN'</span>));
+}
+
+<span class="cmt">// ===== 4. Device Whitelist (للموظفين فقط) =====</span>
+<span class="key">if</span> (role === <span class="str">'employee'</span> && user.allowedDevices?.length > <span class="num">0</span>) {
+  <span class="key">const</span> deviceAllowed = user.allowedDevices.<span class="fn">some</span>(
+    d => d.visitorId === fingerprintId && d.active
+  );
+  <span class="key">if</span> (!deviceAllowed) {
+    <span class="key">await</span> Activity.<span class="fn">create</span>({ action: <span class="str">'محاولة دخول فاشلة'</span>,
+      details: <span class="str">'محاولة دخول من جهاز غير مصرح به'</span>, ... });
+    <span class="key">return</span> next(ApiError.<span class="fn">unauthorized</span>(<span class="str">'هذا الجهاز غير مصرح به'</span>));
+  }
+}
+
+<span class="cmt">// ===== 5. إصدار JWT Token =====</span>
+<span class="key">const</span> payload = { sub: user._id, role, name: user.name };
+<span class="key">if</span> (role === <span class="str">'employee'</span>) payload.permissions = user.permissions;
+<span class="key">const</span> token = <span class="fn">signToken</span>(payload);                     <span class="cmt">// HS256, 24h</span>
+
+<span class="cmt">// ===== 6. تسجيل نجاح الدخول والرد =====</span>
+<span class="key">await</span> Activity.<span class="fn">create</span>({ action: <span class="str">'تسجيل دخول'</span>,
+  details: <span class="str">`تسجيل دخول ناجح: ${user.name}`</span>, ... });
+sendSuccess(res, {
+  token,
+  user: { id: user._id, name: user.name, role, permissions: user.permissions },
+});</pre>
+    </div>
+  </div>
+
+  <!-- verify -->
+  <div class="section">
+    <h2>✅ <code>verify</code> — التحقق من التوكن</h2>
+    <div class="info-card">
+      <h4>الـ Endpoint</h4>
+      <p class="path">GET /api/auth/verify</p>
+    </div>
+    <p>الدالة الأبسط — فقط ترسل تأكيد أن التوكن صالح:</p>
+    <div class="code-block">
+      <div class="code-header"><span class="code-lang">JavaScript</span><button class="code-copy" onclick="copy(this)">نسخ</button></div>
+      <pre><span class="key">const</span> verify = asyncHandler(<span class="key">async</span> (req, res) => {
+  sendSuccess(res, { valid: <span class="key">true</span>, user: req.user });
+});</pre>
+    </div>
+    <p>التحقق الفعلي يتم في <strong>middleware/auth.js</strong> قبل ما يوصل هنا. لو التوكن غير صالح، middleware يرد 401 وما يوصلش للـ controller.</p>
+  </div>
+
+  <!-- getMe -->
+  <div class="section">
+    <h2>👤 <code>getMe</code> — جلب بيانات المستخدم</h2>
+    <div class="info-card">
+      <h4>الـ Endpoint</h4>
+      <p class="path">GET /api/auth/me</p>
+    </div>
+    <div class="code-block">
+      <div class="code-header"><span class="code-lang">JavaScript</span><button class="code-copy" onclick="copy(this)">نسخ</button></div>
+      <pre><span class="key">const</span> getMe = asyncHandler(<span class="key">async</span> (req, res, next) => {
+  <span class="key">let</span> user;
+  <span class="key">if</span> (req.user.role === <span class="str">'admin'</span>)
+    user = <span class="key">await</span> Admin.<span class="fn">findById</span>(req.user.id);
+  <span class="key">else</span>
+    user = <span class="key">await</span> Employee.<span class="fn">findById</span>(req.user.id);
+
+  <span class="key">if</span> (!user) <span class="key">return</span> next(ApiError.<span class="fn">notFound</span>(<span class="str">'User not found'</span>));
+
+  <span class="key">const</span> data = { id: user._id, name: user.name, role: req.user.role };
+  <span class="key">if</span> (req.user.role === <span class="str">'employee'</span>)
+    data.permissions = user.permissions;
+  sendSuccess(res, data);
+});</pre>
+    </div>
+    <ul>
+      <li>يقرأ التوكن ويجيب id المستخدم (Admin أو Employee)</li>
+      <li>يرجع البيانات الأساسية + صلاحياته لو موظف</li>
+    </ul>
+  </div>
+
+  <!-- changePin -->
+  <div class="section">
+    <h2>🔄 <code>changePin</code> — تغيير الرقم السري</h2>
+    <div class="info-card">
+      <h4>الـ Endpoint</h4>
+      <p class="path">POST /api/auth/change-pin</p>
+      <p class="path">Body: { currentPin, newPin }</p>
+    </div>
+    <div class="code-block">
+      <div class="code-header"><span class="code-lang">JavaScript</span><button class="code-copy" onclick="copy(this)">نسخ</button></div>
+      <pre><span class="key">const</span> changePin = asyncHandler(<span class="key">async</span> (req, res, next) => {
+  <span class="key">const</span> { currentPin, newPin } = req.body;
+
+  <span class="cmt">// اختيار الموديل حسب الـ role</span>
+  <span class="key">const</span> Model = req.user.role === <span class="str">'admin'</span> ? Admin : Employee;
+  <span class="key">const</span> user = <span class="key">await</span> Model.<span class="fn">findById</span>(req.user.id);
+  <span class="key">if</span> (!user) <span class="key">return</span> next(ApiError.<span class="fn">notFound</span>());
+
+  <span class="cmt">// التحقق من PIN القديم</span>
+  <span class="key">if</span> (!(<span class="key">await</span> bcrypt.<span class="fn">compare</span>(currentPin, user.passwordHash)))
+    <span class="key">return</span> next(ApiError.<span class="fn">unauthorized</span>(<span class="str">'Current PIN is incorrect'</span>));
+
+  <span class="cmt">// تشفير الجديد + حفظ</span>
+  user.passwordHash = <span class="key">await</span> bcrypt.<span class="fn">hash</span>(newPin, <span class="num">12</span>);
+  <span class="key">await</span> user.<span class="fn">save</span>();
+
+  sendSuccess(res, { message: <span class="str">'PIN changed successfully'</span> });
+});</pre>
+    </div>
+    <div class="flow-box">
+      <span class="step">currentPin + newPin</span>
+      <span class="arr">→</span>
+      <span class="step" style="border-color:#ef4444;color:#ef4444;">bcrypt.compare(currentPin)</span>
+      <span class="arr">→</span>
+      <span class="step" style="border-color:#22c55e;color:#22c55e;">bcrypt.hash(newPin, 12)</span>
+      <span class="arr">→</span>
+      <span class="step">save</span>
+    </div>
+  </div>
+
+  <!-- Auth Middleware -->
+  <div class="section">
+    <h2>🛡️ <code>auth middleware</code> — الحماية</h2>
+    <div class="info-card">
+      <h4 class="path">middleware/auth.js</h4>
+    </div>
+    <p>هذا الميدل وير يتشغل قبل كل Controller (ما عدا login نفسه):</p>
+    <div class="diagram">
+      <span class="node gray">Request</span>
+      <span class="arrow">→</span>
+      <span class="node blue">auth middleware</span>
+      <br>
+      <span class="arrow">↓</span>
+      <br>
+      <span class="node yellow">headers.Authorization?</span>
+      <br>
+      <span class="arrow">├─</span><span class="node red">مفقود → 401</span>
+      <br>
+      <span class="arrow">└─</span><span class="node green">موجود</span>
+      <br>
+      <span class="arrow">↓</span>
+      <br>
+      <span class="node yellow">jwt.verify(token)</span>
+      <br>
+      <span class="arrow">├─</span><span class="node red">غير صالح → 401</span>
+      <br>
+      <span class="arrow">└─</span><span class="node green">صالح → req.user = payload</span>
+      <br>
+      <span class="arrow">→</span>
+      <span class="node green">Controller</span>
+    </div>
+  </div>
+
+  <!-- JWT -->
+  <div class="section">
+    <h2>🔑 <code>utils/jwt.js</code> — إصدار التوكن</h2>
+    <div class="code-block">
+      <div class="code-header"><span class="code-lang">JavaScript</span><button class="code-copy" onclick="copy(this)">نسخ</button></div>
+      <pre><span class="key">const</span> signToken = (payload) => {
+  <span class="key">return</span> jwt.<span class="fn">sign</span>(payload, process.env.JWT_SECRET, {
+    expiresIn: <span class="str">'24h'</span>,
+    algorithm: <span class="str">'HS256'</span>,
+  });
+};</pre>
+    </div>
+    <table>
+      <tr><th>الخيار</th><th>القيمة</th></tr>
+      <tr><td>algorithm</td><td>HS256 (HMAC with SHA-256)</td></tr>
+      <tr><td>expiresIn</td><td>24 ساعة</td></tr>
+      <tr><td>secret</td><td>JWT_SECRET من .env</td></tr>
+    </table>
+  </div>
+
+  <!-- Full Flow -->
+  <div class="section">
+    <h2>📊 التدفق الكامل</h2>
+    <div class="diagram" style="font-size:12px;">
+      <span class="node gray">المستخدم (name + pin)</span>
+      <br><span class="arrow">↓</span><br>
+      <span class="node blue">Login.jsx (React)</span>
+      <br><span class="arrow">↓ POST /api/auth/login</span><br>
+      <span class="node yellow">authController.login</span>
+      <br>
+      <span class="arrow">├─</span><span class="node blue">Admin.findOne أو Employee.findOne</span>
+      <br>
+      <span class="arrow">├─</span><span class="node blue">bcrypt.compare</span>
+      <br>
+      <span class="arrow">├─</span><span class="node blue">device whitelist</span>
+      <br>
+      <span class="arrow">├─</span><span class="node blue">Activity.create (تسجيل)</span>
+      <br>
+      <span class="arrow">└─</span><span class="node green">signToken → { token, user }</span>
+      <br>
+      <span class="arrow">↓</span><br>
+      <span class="node gray">Login.jsx يستقبل التوكن</span>
+      <br><span class="arrow">↓</span><br>
+      <span class="node blue">AuthContext → sessionStorage</span>
+      <br><span class="arrow">↓</span><br>
+      <span class="node gray">كل Request: Authorization: Bearer &lt;token&gt;</span>
+      <br><span class="arrow">↓</span><br>
+      <span class="node yellow">auth middleware → jwt.verify → req.user</span>
+      <br><span class="arrow">↓</span><br>
+      <span class="node green">Controller: req.user.id, role, permissions</span>
+    </div>
+  </div>
+
+  <!-- Summary -->
+  <div class="section">
+    <h2>📋 الملخص</h2>
+    <table>
+      <tr><th>الدالة</th><th>المسار</th><th>الوظيفة</th></tr>
+      <tr><td><code>login</code></td><td>POST /api/auth/login</td><td>تسجيل الدخول بـ PIN + device check</td></tr>
+      <tr><td><code>verify</code></td><td>GET /api/auth/verify</td><td>التحقق من صحة التوكن</td></tr>
+      <tr><td><code>getMe</code></td><td>GET /api/auth/me</td><td>جلب بيانات المستخدم الحالي</td></tr>
+      <tr><td><code>changePin</code></td><td>POST /api/auth/change-pin</td><td>تغيير الرقم السري</td></tr>
+    </table>
+    <div class="info-card" style="margin-top:16px;">
+      <h4>المكتبات المستخدمة</h4>
+      <p><strong>bcryptjs</strong> — تشفير PIN (12 round salt)</p>
+      <p><strong>jsonwebtoken</strong> — JWT (HS256, 24h)</p>
+      <p><strong>mongoose</strong> — Admin + Employee models</p>
+      <p><strong>winston</strong> — تسجيل (logger.warn, logger.info)</p>
+    </div>
+  </div>
+
+</div>
+
+<script>
+function copy(btn) {
+  const code = btn.closest('.code-block').querySelector('pre').textContent;
+  navigator.clipboard.writeText(code).then(() => {
+    btn.textContent = '✅';
+    setTimeout(() => btn.textContent = 'نسخ', 1500);
+  });
+}
+</script>
+
+</body>
+</html>
