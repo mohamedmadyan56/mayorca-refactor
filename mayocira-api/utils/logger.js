@@ -7,14 +7,14 @@ if (!fs.existsSync(logDir)) {
   fs.mkdirSync(logDir, { recursive: true });
 }
 
-// ===== صيغة الملفات: JSON =====
+// JSON format للملفات
 const fileFormat = winston.format.combine(
   winston.format.timestamp({ format: 'YYYY-MM-DD HH:mm:ss' }),
   winston.format.errors({ stack: true }),
   winston.format.json(),
 );
 
-// ===== صيغة الكونسول: مقروء + ألوان =====
+// تنسيق الكونسول (ملون + مقروء)
 const consoleFormat = winston.format.combine(
   winston.format.colorize(),
   winston.format.timestamp({ format: 'HH:mm:ss' }),
@@ -44,7 +44,7 @@ const logger = winston.createLogger({
       maxsize: 10 * 1024 * 1024,
       maxFiles: 5,
     }),
-    // 📄 debug.log — فقط في development للتفاصيل
+    // 📄 debug.log — فقط في development
     ...(process.env.NODE_ENV === 'development'
       ? [
           new winston.transports.File({

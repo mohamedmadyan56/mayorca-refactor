@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>دليل Winston Logger - نظام MAYORCA</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Tajawal', sans-serif;
+    background: #0f0f1a;
+    color: #e0e0e0;
+    line-height: 1.8;
+  }
+  .navbar {
+    position: fixed; top: 0; width: 100%;
+    background: rgba(15,15,26,0.95); backdrop-filter: blur(20px);
+    border-bottom: 1px solid rgba(255,255,255,0.05); z-index: 100;
+    padding: 14px 30px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .navbar h2 { color: #fff; font-size: 18px; }
+  .navbar span { color: #f59e0b; }
+  .navbar .version { color: #666; font-size: 13px; font-family: 'JetBrains Mono', monospace; direction: ltr; }
+
+  .container { max-width: 1100px; margin: 0 auto; padding: 90px 20px 50px; }
+
+  .hero {
+    text-align: center; padding: 50px 0 40px;
+    border-bottom: 1px solid rgba(255,255,255,0.06); margin-bottom: 40px;
+  }
+  .hero h1 { font-size: 42px; font-weight: 800; background: linear-gradient(135deg, #f59e0b, #ef4444); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  .hero p { color: #888; font-size: 17px; margin-top: 8px; }
+
+  .section {
+    background: rgba(255,255,255,0.02);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 16px;
+    padding: 30px;
+    margin-bottom: 30px;
+  }
+  .section h2 {
+    font-size: 20px; font-weight: 700; color: #fff;
+    margin-bottom: 16px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .section h2 .icon { color: #f59e0b; }
+  .section h3 { font-size: 16px; color: #f59e0b; margin: 20px 0 10px; }
+  .section p, .section li { color: #ccc; font-size: 15px; }
+  .section ul { list-style: none; padding: 0; }
+  .section ul li { padding: 6px 0; position: relative; padding-right: 18px; }
+  .section ul li::before { content: '•'; position: absolute; right: 0; color: #f59e0b; }
+
+  .code-block {
+    background: #1a1a2e; border-radius: 12px; overflow: hidden;
+    border: 1px solid rgba(255,255,255,0.06); margin: 12px 0;
+  }
+  .code-header {
+    background: rgba(255,255,255,0.03); padding: 8px 16px;
+    display: flex; justify-content: space-between; align-items: center;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+  .code-lang { font-size: 11px; color: #666; font-family: 'JetBrains Mono', monospace; direction: ltr; }
+  .code-copy {
+    background: none; border: 1px solid rgba(255,255,255,0.1);
+    color: #888; padding: 3px 12px; border-radius: 6px;
+    cursor: pointer; font-size: 11px; transition: all 0.3s;
+  }
+  .code-copy:hover { background: rgba(245,158,11,0.1); border-color: #f59e0b; color: #f59e0b; }
+  pre {
+    margin: 0; padding: 18px; overflow-x: auto;
+    font-family: 'JetBrains Mono', monospace; font-size: 13px;
+    line-height: 1.7;
+  }
+
+  .keyword { color: #c084fc; }
+  .string { color: #22c55e; }
+  .comment { color: #64748b; }
+  .number { color: #f59e0b; }
+  .func { color: #60a5fa; }
+  .prop { color: #f472b6; }
+
+  .info-box {
+    background: rgba(245,158,11,0.06);
+    border: 1px solid rgba(245,158,11,0.15);
+    border-radius: 10px; padding: 16px 20px; margin: 12px 0;
+  }
+  .info-box h4 { color: #f59e0b; font-size: 14px; margin-bottom: 6px; display: flex; align-items: center; gap: 8px; }
+  .info-box p, .info-box li { font-size: 14px; }
+  .info-box code { color: #60a5fa; font-family: 'JetBrains Mono', monospace; font-size: 13px; direction: ltr; display: inline-block; }
+
+  table { width: 100%; border-collapse: collapse; margin: 12px 0; }
+  th, td { padding: 10px 14px; text-align: right; border-bottom: 1px solid rgba(255,255,255,0.06); font-size: 14px; }
+  th { color: #f59e0b; font-weight: 500; }
+  td { color: #ccc; }
+
+  .badge {
+    display: inline-block; padding: 3px 12px; border-radius: 12px;
+    font-size: 12px; font-family: 'JetBrains Mono', monospace; direction: ltr;
+  }
+  .badge.info { background: rgba(96,165,250,0.15); color: #60a5fa; border: 1px solid rgba(96,165,250,0.3); }
+  .badge.warn { background: rgba(245,158,11,0.15); color: #f59e0b; border: 1px solid rgba(245,158,11,0.3); }
+  .badge.error { background: rgba(239,68,68,0.15); color: #ef4444; border: 1px solid rgba(239,68,68,0.3); }
+  .badge.debug { background: rgba(34,197,94,0.15); color: #22c55e; border: 1px solid rgba(34,197,94,0.3); }
+
+  @media (max-width: 600px) {
+    .container { padding: 80px 12px 30px; }
+    .hero h1 { font-size: 28px; }
+    .section { padding: 20px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="navbar">
+  <h2>📦 MAYORCA <span>Logger Guide</span></h2>
+  <div class="version">winston ^3.17.0</div>
+</div>
+
+<div class="container">
+
+  <!-- Hero -->
+  <div class="hero">
+    <h1>دليل Winston Logger</h1>
+    <p>كيفية التثبيت، الإعداد، والاستخدام في مشروع MAYORCA</p>
+  </div>
+
+  <!-- 1. What is Winston -->
+  <div class="section">
+    <h2><span class="icon">❓</span> ما هو Winston؟</h2>
+    <p>Winston هي مكتبة تسجيل (Logging Library) لمستخدمي Node.js، تتميز بـ:</p>
+    <ul>
+      <li><strong>متعدد الـ Transports</strong> — يقدر يكتب في Console، ملف، HTTP، Database في نفس الوقت</li>
+      <li><strong>مستويات تسجيل</strong> — error, warn, info, http, verbose, debug, silly</li>
+      <li><strong>قابلية تخصيص الصيغة</strong> — JSON, custom format, timestamp, colors</li>
+      <li><strong>إدارة حجم الملفات</strong> — maxsize, maxFiles (تدوير الملفات تلقائياً)</li>
+      <li><strong>الأكثر استخداماً</strong> في نظام Express.js البيئي (npm: ~15M أسبوعياً)</li>
+    </ul>
+  </div>
+
+  <!-- 2. Installation -->
+  <div class="section">
+    <h2><span class="icon">📥</span> التثبيت (Installation)</h2>
+    <div class="info-box">
+      <h4>لاحظ</h4>
+      <p>المشروع فيه Winston بالفعل، لكن لو عاوز تعمل مشروع جديد أو تعيد التثبيت:</p>
+    </div>
+
+    <h3>تثبيت Winston</h3>
+    <div class="code-block">
+      <div class="code-header">
+        <span class="code-lang">terminal</span>
+        <button class="code-copy" onclick="copy(this)">نسخ</button>
+      </div>
+      <pre>npm install winston</pre>
+    </div>
+
+    <h3>في مشروع MAYORCA (موجود فعلاً):</h3>
+    <div class="code-block">
+      <div class="code-header">
+        <span class="code-lang">mayocira-api/package.json</span>
+        <button class="code-copy" onclick="copy(this)">نسخ</button>
+      </div>
+      <pre>{ <span class="string">"winston"</span>: <span class="string">"^3.17.0"</span> }</pre>
+    </div>
+  </div>
+
+  <!-- 3. Full Code Explanation -->
+  <div class="section">
+    <h2><span class="icon">📄</span> الكود الكامل مع الشرح</h2>
+
+    <div class="info-box">
+      <h4>ملف: <code>mayocira-api/utils/logger.js</code></h4>
+      <p>هذا هو ملف الإعداد الوحيد للـ Logger في المشروع كله</p>
+    </div>
+
+    <div class="code-block">
+      <div class="code-header">
+        <span class="code-lang">JavaScript — utils/logger.js</span>
+        <button class="code-copy" onclick="copy(this)">نسخ</button>
+      </div>
+      <pre><span class="comment">// ========== خطوة 1: استيراد المكتبات ==========</span>
+<span class="keyword">const</span> winston = <span class="func">require</span>(<span class="string">'winston'</span>);
+<span class="keyword">const</span> path = <span class="func">require</span>(<span class="string">'path'</span>);
+<span class="keyword">const</span> fs = <span class="func">require</span>(<span class="string">'fs'</span>);
+
+<span class="comment">// ========== خطوة 2: إنشاء مجلد logs تلقائياً ==========</span>
+<span class="keyword">const</span> logDir = path.<span class="func">join</span>(__dirname, <span class="string">'../logs'</span>);
+<span class="keyword">if</span> (!fs.<span class="func">existsSync</span>(logDir)) {
+  fs.<span class="func">mkdirSync</span>(logDir, { recursive: <span class="keyword">true</span> });
+}
+
+<span class="comment">// ========== خطوة 3: تعريف صيغة الملفات (JSON) ==========</span>
+<span class="keyword">const</span> logFormat = winston.format.<span class="func">combine</span>(
+  winston.format.<span class="func">timestamp</span>({ format: <span class="string">'YYYY-MM-DD HH:mm:ss'</span> }),
+  winston.format.<span class="func">errors</span>({ stack: <span class="keyword">true</span> }), <span class="comment">// يخزن stack trace للأخطاء</span>
+  winston.format.<span class="func">json</span>()
+);
+
+<span class="comment">// ========== خطوة 4: صيغة الـ Console (ملونة) ==========</span>
+<span class="keyword">const</span> consoleFormat = winston.format.<span class="func">combine</span>(
+  winston.format.<span class="func">colorize</span>(),                     <span class="comment">// ألوان: error=أحمر, warn=أصفر, info=أخضر</span>
+  winston.format.<span class="func">timestamp</span>({ format: <span class="string">'HH:mm:ss'</span> }),
+  winston.format.<span class="func">printf</span>(({ timestamp, level, message, ...meta }) => {
+    <span class="keyword">const</span> metaStr = Object.<span class="func">keys</span>(meta).length ? JSON.<span class="func">stringify</span>(meta) : <span class="string">''</span>;
+    <span class="keyword">return</span> `${timestamp} ${level}: ${message} ${metaStr}`;
+  })
+);
+
+<span class="comment">// ========== خطوة 5: إنشاء الـ Logger ==========</span>
+<span class="keyword">const</span> logger = winston.<span class="func">createLogger</span>({
+  level: process.env.LOG_LEVEL || <span class="string">'info'</span>,     <span class="comment">// مستوى التسجيل الافتراضي</span>
+  format: logFormat,                         <span class="comment">// الصيغة الافتراضية للملفات</span>
+  defaultMeta: { service: <span class="string">'mayori-api'</span> }, <span class="comment">// بيانات إضافية في كل لوج</span>
+  transports: [
+    <span class="keyword">new</span> winston.transports.File({
+      filename: path.<span class="func">join</span>(logDir, <span class="string">'error.log'</span>),
+      level: <span class="string">'error'</span>,                       <span class="comment">// يكتب أخطاء فقط</span>
+      maxsize: <span class="number">5</span> * <span class="number">1024</span> * <span class="number">1024</span>,            <span class="comment">// أقصى حجم: 5MB</span>
+      maxFiles: <span class="number">5</span>,                          <span class="comment">// يحتفظ بـ 5 ملفات قديمة</span>
+    }),
+    <span class="keyword">new</span> winston.transports.File({
+      filename: path.<span class="func">join</span>(logDir, <span class="string">'combined.log'</span>),
+      maxsize: <span class="number">10</span> * <span class="number">1024</span> * <span class="number">1024</span>,           <span class="comment">// أقصى حجم: 10MB</span>
+      maxFiles: <span class="number">3</span>,
+    }),
+  ],
+});
+
+<span class="comment">// ========== خطوة 6: إضافة Console Transport في development ==========</span>
+<span class="keyword">if</span> (process.env.NODE_ENV !== <span class="string">'production'</span>) {
+  logger.<span class="func">add</span>(<span class="keyword">new</span> winston.transports.Console({
+    format: consoleFormat,                   <span class="comment">// صيغة ملونة للقراءة</span>
+  }));
+}
+
+module.exports = logger;</pre>
+    </div>
+  </div>
+
+  <!-- 4. How to use -->
+  <div class="section">
+    <h2><span class="icon">🔧</span> كيفية الاستخدام في المشروع</h2>
+
+    <h3>استيراد الـ Logger</h3>
+    <p>في أي ملف تحتاج تسجيل، استورد الـ logger:</p>
+    <div class="code-block">
+      <div class="code-header">
+        <span class="code-lang">JavaScript</span>
+        <button class="code-copy" onclick="copy(this)">نسخ</button>
+      </div>
+      <pre><span class="keyword">const</span> logger = <span class="func">require</span>(<span class="string">'../utils/logger'</span>);</pre>
+    </div>
+
+    <h3>مستويات التسجيل (من الأعلى للأقل أهمية)</h3>
+    <table>
+      <tr><th>المستوى</th><th>الاستخدام</th><th>مثال</th></tr>
+      <tr><td><span class="badge error">error</span></td><td>أخطاء حقيقية توقف التنفيذ</td><td>فشل في الاتصال بقاعدة البيانات</td></tr>
+      <tr><td><span class="badge warn">warn</span></td><td>تحذيرات، شيء غير متوقع لكن غير حاسم</td><td>محاولة دخول فاشلة</td></tr>
+      <tr><td><span class="badge info">info</span></td><td>معلومات مهمة عن سير العمل</td><td>تسجيل دخول ناجح، إنشاء سجل</td></tr>
+      <tr><td><span class="badge debug">debug</span></td><td>تفاصيل إضافية للتطوير</td><td>قيم المتغيرات، أوقات التنفيذ</td></tr>
+    </table>
+
+    <h3>أمثلة من الـ Controllers في المشروع</h3>
+    <div class="code-block">
+      <div class="code-header">
+        <span class="code-lang">JavaScript — authController.js</span>
+        <button class="code-copy" onclick="copy(this)">نسخ</button>
+      </div>
+      <pre><span class="comment">// تسجيل محاولة دخول فاشلة (warn)</span>
+logger.<span class="func">warn</span>(<span class="string">`Failed login attempt for: ${name}`</span>);
+
+<span class="comment">// تسجيل دخول ناجح (info)</span>
+logger.<span class="func">info</span>(<span class="string">`User logged in: ${user.name} (${role})`</span>);
+
+<span class="comment">// تسجيل محاولة من جهاز غير مصرح (warn)</span>
+logger.<span class="func">warn</span>(<span class="string">`Device mismatch for: ${name}`</span>);
+
+<span class="comment">// تسجيل تغيير PIN (info)</span>
+logger.<span class="func">info</span>(<span class="string">`PIN changed for: ${user.name} (${req.user.role})`</span>);</pre>
+    </div>
+
+    <h3>مثال مع Meta Data (بيانات إضافية)</h3>
+    <div class="code-block">
+      <div class="code-header">
+        <span class="code-lang">JavaScript</span>
+        <button class="code-copy" onclick="copy(this)">نسخ</button>
+      </div>
+      <pre><span class="comment">// تمرير كائن meta إضافي (يتحول لـ JSON تلقائياً)</span>
+logger.<span class="func">error</span>(<span class="string">'فشل الاتصال بقاعدة البيانات'</span>, {
+  error: err.message,
+  stack: err.stack,
+  timestamp: Date.<span class="func">now</span>(),
+  service: <span class="string">'database'</span>
+});</pre>
+    </div>
+  </div>
+
+  <!-- 5. File Output -->
+  <div class="section">
+    <h2><span class="icon">📂</span> مخرجات الـ Logger (الملفات)</h2>
+
+    <table>
+      <tr><th>الملف</th><th>المحتوى</th><th>الحجم الأقصى</th><th>الاحتفاظ</th></tr>
+      <tr>
+        <td><code>logs/error.log</code></td>
+        <td>الأخطاء فقط (error level)</td>
+        <td>5 MB</td>
+        <td>5 نسخ قديمة</td>
+      </tr>
+      <tr>
+        <td><code>logs/combined.log</code></td>
+        <td>كل المستويات (info, warn, error...)</td>
+        <td>10 MB</td>
+        <td>3 نسخ قديمة</td>
+      </tr>
+    </table>
+
+    <div class="info-box">
+      <h4>🔍 إيش يعرف تدوير الملفات (Rotation)؟</h4>
+      <p>لما الملف يوصل للحجم الأقصى، Winston يسوي له نسخة احتياطية (مثلاً <code>error.1.log</code>) ويفتح ملف جديد. ولما يجدد الـ maxFiles، يحذف الأقدم تلقائياً. كذا ما تملأ الـ storage بشكل غير محدود.</p>
+    </div>
+
+    <h3>مثال لمحتوى ملف <code>combined.log</code>:</h3>
+    <div class="code-block">
+      <div class="code-header">
+        <span class="code-lang">JSON Lines — logs/combined.log</span>
+        <button class="code-copy" onclick="copy(this)">نسخ</button>
+      </div>
+      <pre>{"timestamp":"2026-07-21 10:15:30","level":"info","message":"User logged in: admin (admin)","service":"mayori-api"}
+{"timestamp":"2026-07-21 10:16:05","level":"warn","message":"Failed login attempt for: mohamed","service":"mayori-api"}
+{"timestamp":"2026-07-21 10:16:10","level":"error","message":"فشل الاتصال بقاعدة البيانات","stack":"Error: ECONNREFUSED\n    at ...","service":"mayori-api"}</pre>
+    </div>
+  </div>
+
+  <!-- 6. Complete comparison: Winston vs Pino -->
+  <div class="section">
+    <h2><span class="icon">⚖️</span> مقارنة سريعة: Winston vs Pino</h2>
+    <table>
+      <tr><th>الميزة</th><th>Winston</th><th>Pino</th></tr>
+      <tr><td>السرعة</td><td>أبطأ (~200k ops/sec)</td><td>🟢 سريع جداً (~1M ops/sec)</td></tr>
+      <tr><td>حجم الـ bundle</td><td>أكبر</td><td>🟢 أصغر</td></tr>
+      <tr><td>Transports المدمجة</td><td>🟢 File, Console, HTTP, Stream</td><td>فقط Console (الباقي مكتبات خارجية)</td></tr>
+      <tr><td>سهولة الإعداد</td><td>🟢 مباشر وواضح</td><td>يحتاج pino-pretty للقراءة</td></tr>
+      <tr><td>تنسيق JSON</td><td>يدوي</td><td>🟢 JSON تلقائي (أسرع)</td></tr>
+      <tr><td>الشهرة في المجتمع</td><td>🟢 الأكثر استخداماً</td><td>متنامية</td></tr>
+    </table>
+    <div class="info-box">
+      <h4>الخلاصة</h4>
+      <p>Winston مناسب لمشروع زي MAYORCA لأنه ERP داخلي بعدد طلبات قليل. Pino بيكون أفضل لو كان عندك آلاف الطلبات في الثانية (مثل API عام أو microservices).</p>
+    </div>
+  </div>
+
+  <!-- 7. How to set LOG_LEVEL -->
+  <div class="section">
+    <h2><span class="icon">⚙️</span> التحكم بـ Log Level عبر البيئة</h2>
+    <p>في ملف <code>.env</code> (أو <code>.env.example</code>) ضبط</p>
+    <div class="code-block">
+      <div class="code-header">
+        <span class="code-lang">.env</span>
+        <button class="code-copy" onclick="copy(this)">نسخ</button>
+      </div>
+      <pre><span class="comment"># في الـ DEV: تشوف كل شي بما فيه debug</span>
+LOG_LEVEL=debug
+
+<span class="comment"># في الـ PRODUCTION: أخطاء وتحذيرات فقط</span>
+LOG_LEVEL=warn
+
+<span class="comment"># الإعداد الافتراضي (لو ما حددت): info</span></pre>
+    </div>
+    <p>الـ Logger يقرأ القيمة من <code>process.env.LOG_LEVEL</code> في السطر 26:</p>
+    <div class="code-block">
+      <div class="code-header">
+        <span class="code-lang">JavaScript — logger.js:26</span>
+        <button class="code-copy" onclick="copy(this)">نسخ</button>
+      </div>
+      <pre>level: process.env.LOG_LEVEL || <span class="string">'info'</span>,</pre>
+    </div>
+  </div>
+
+  <!-- 8. Multi-transport visualization -->
+  <div class="section">
+    <h2><span class="icon">📡</span> كيف تشتغل الـ Transports (تصور بياني)</h2>
+    <div style="background:rgba(255,255,255,0.03);border-radius:12px;padding:30px;text-align:center;font-size:14px;margin:12px 0;">
+      <div style="color:#f59e0b;font-weight:700;margin-bottom:20px;">🚀 logger.info('رسالة') أو logger.error('خطأ')</div>
+      <div style="display:flex;justify-content:center;gap:20px;flex-wrap:wrap;">
+        <div style="background:rgba(34,197,94,0.1);border:1px solid rgba(34,197,94,0.3);border-radius:10px;padding:16px 25px;">
+          <div style="color:#22c55e;font-weight:700;margin-bottom:6px;">🖥️ Console</div>
+          <div style="font-size:12px;color:#888;">فقط في development</div>
+        </div>
+        <div style="background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.3);border-radius:10px;padding:16px 25px;">
+          <div style="color:#ef4444;font-weight:700;margin-bottom:6px;">📄 error.log</div>
+          <div style="font-size:12px;color:#888;">فوق مستوى error</div>
+        </div>
+        <div style="background:rgba(96,165,250,0.1);border:1px solid rgba(96,165,250,0.3);border-radius:10px;padding:16px 25px;">
+          <div style="color:#60a5fa;font-weight:700;margin-bottom:6px;">📄 combined.log</div>
+          <div style="font-size:12px;color:#888;">كل المستويات</div>
+        </div>
+      </div>
+      <div style="margin-top:16px;color:#888;font-size:13px;">الرسالة تروح لجميع الـ Transports اللي level اللي فيها يطابق أو أقل من level الرسالة</div>
+    </div>
+  </div>
+
+  <!-- 9. Best Practices -->
+  <div class="section">
+    <h2><span class="icon">💡</span> أفضل الممارسات (Best Practices)</h2>
+    <ul>
+      <li><strong>استخدم المستوى الصح:</strong> error للأخطاء، warn للتحذيرات، info للمعلومات، debug للتفاصيل</li>
+      <li><strong>لا تسجل معلومات حساسة:</strong> مثل كلمة المرور أو التوكن — حتى لو في development</li>
+      <li><strong>لا تسجل في الحلقات (loops):</strong> داخل for/while يسبب مشاكل أداء ويضخم الملفات</li>
+      <li><strong>استخدم .env للتحكم:</strong> LOG_LEVEL و NODE_ENV عشان تتحكم بمستوى التسجيل</li>
+      <li><strong>راجع error.log أولاً:</strong> عند حدوث مشكلة في الإنتاج، ابدأ من error.log</li>
+      <li><strong>لا تعتمد على الـ Console:</strong> في الإنتاج الـ Console يختفي، استخدم الملفات</li>
+    </ul>
+  </div>
+
+  <!-- Footer -->
+  <div class="section" style="text-align:center;border-color:rgba(245,158,11,0.1);">
+    <p style="color:#666;font-size:14px;">نظام MAYORCA — دليل Winston Logger</p>
+    <p style="color:#555;font-size:12px;margin-top:4px;">Winston Documentation: <a href="https://github.com/winstonjs/winston" target="_blank" style="color:#60a5fa;">github.com/winstonjs/winston</a></p>
+  </div>
+
+</div>
+
+<script>
+function copy(btn) {
+  const code = btn.closest('.code-block').querySelector('pre').textContent;
+  navigator.clipboard.writeText(code).then(() => {
+    const orig = btn.textContent;
+    btn.textContent = '✅';
+    setTimeout(() => btn.textContent = orig, 1500);
+  });
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,1956 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>توثيق معمارية MAYORCA Travel - نظام إدارة رحلات العمرة والحج</title>
+<style>
+  :root {
+    --primary: #0A192F;
+    --secondary: #D90429;
+    --accent: #C5A880;
+    --bg: #0f1f3a;
+    --surface: #152238;
+    --surface2: #1a2b47;
+    --text: #e8e8e8;
+    --text-muted: #8899aa;
+    --border: rgba(255,255,255,0.08);
+    --radius: 12px;
+    --font: 'Segoe UI', 'Arial', sans-serif;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body {
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--text);
+    line-height:1.8;
+    padding:0;
+    direction:rtl;
+  }
+
+  /* ── Header ── */
+  .doc-header {
+    background: linear-gradient(135deg, var(--primary) 0%, #0d2b4a 100%);
+    border-bottom: 3px solid var(--secondary);
+    padding: 40px 24px 32px;
+    text-align:center;
+    position:relative;
+    overflow:hidden;
+  }
+  .doc-header::before {
+    content:'';
+    position:absolute;
+    top:-50%; left:-50%; width:200%; height:200%;
+    background:radial-gradient(circle at 30% 50%, rgba(217,4,41,0.06) 0%, transparent 60%);
+    pointer-events:none;
+  }
+  .doc-header h1 {
+    font-size:clamp(20px,3.2vw,36px);
+    font-weight:800;
+    color:#fff;
+    position:relative;
+    z-index:1;
+  }
+  .doc-header .subtitle {
+    color:var(--accent);
+    font-size:clamp(13px,1.4vw,17px);
+    margin-top:8px;
+    letter-spacing:1px;
+    position:relative;
+    z-index:1;
+  }
+  .doc-header .meta-badge {
+    display:inline-block;
+    margin-top:14px;
+    padding:6px 18px;
+    border-radius:20px;
+    background:rgba(217,4,41,0.2);
+    border:1px solid rgba(217,4,41,0.3);
+    color:var(--accent);
+    font-size:12px;
+    position:relative;
+    z-index:1;
+  }
+
+  /* ── TOC ── */
+  .toc {
+    background:var(--surface);
+    border-bottom:1px solid var(--border);
+    padding:20px 24px;
+    position:sticky;
+    top:0;
+    z-index:100;
+    backdrop-filter:blur(12px);
+  }
+  .toc summary {
+    cursor:pointer;
+    font-weight:700;
+    color:var(--accent);
+    font-size:14px;
+    user-select:none;
+  }
+  .toc ol {
+    display:flex;
+    flex-wrap:wrap;
+    gap:6px 18px;
+    margin-top:12px;
+    list-style:none;
+    padding:0;
+  }
+  .toc ol li { font-size:13px; }
+  .toc ol li a {
+    color:var(--text-muted);
+    text-decoration:none;
+    padding:3px 10px;
+    border-radius:6px;
+    background:rgba(255,255,255,0.03);
+    border:1px solid transparent;
+    transition:all 0.2s;
+    white-space:nowrap;
+  }
+  .toc ol li a:hover {
+    color:#fff;
+    background:rgba(217,4,41,0.12);
+    border-color:rgba(217,4,41,0.25);
+  }
+
+  /* ── Content ── */
+  .content {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 32px 20px 60px;
+  }
+
+  /* Sections */
+  .section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 28px;
+    overflow: hidden;
+  }
+  .section-header {
+    padding: 18px 24px;
+    background: linear-gradient(135deg, var(--surface2), var(--surface));
+    border-bottom: 1px solid var(--border);
+    display:flex;
+    align-items:center;
+    gap:14px;
+  }
+  .section-header .num {
+    width:32px; height:32px;
+    border-radius:8px;
+    background:var(--secondary);
+    color:#fff;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-weight:800;
+    font-size:14px;
+    flex-shrink:0;
+  }
+  .section-header h2 {
+    font-size:clamp(16px,1.8vw,22px);
+    font-weight:700;
+    color:#fff;
+  }
+  .section-body {
+    padding: 22px 24px;
+  }
+  .section-body h3 {
+    font-size:18px;
+    font-weight:700;
+    color:var(--accent);
+    margin:28px 0 12px;
+  }
+  .section-body h3:first-child { margin-top:0; }
+  .section-body h4 {
+    font-size:15px;
+    font-weight:600;
+    color:#ddd;
+    margin:20px 0 8px;
+  }
+  .section-body p {
+    margin:10px 0;
+    color:var(--text);
+  }
+  .section-body ul, .section-body ol {
+    margin:8px 0 8px 20px;
+    padding-right:10px;
+  }
+  .section-body li {
+    margin:4px 0;
+    color:var(--text);
+  }
+  .section-body strong {
+    color:#fff;
+  }
+
+  /* Tables */
+  .table-wrap {
+    overflow-x:auto;
+    margin:14px 0;
+    border-radius:8px;
+    border:1px solid var(--border);
+  }
+  table {
+    width:100%;
+    border-collapse:collapse;
+    font-size:13px;
+  }
+  thead {
+    background:var(--surface2);
+  }
+  th {
+    padding:10px 14px;
+    text-align:right;
+    font-weight:600;
+    color:var(--accent);
+    border-bottom:2px solid var(--secondary);
+    white-space:nowrap;
+  }
+  td {
+    padding:9px 14px;
+    border-bottom:1px solid var(--border);
+    color:var(--text);
+  }
+  tr:last-child td { border-bottom:none; }
+  tr:hover td { background:rgba(255,255,255,0.02); }
+
+  /* Code blocks */
+  .code-block {
+    background:var(--primary);
+    border:1px solid var(--border);
+    border-radius:8px;
+    padding:16px 18px;
+    margin:14px 0;
+    overflow-x:auto;
+    direction:ltr;
+    text-align:left;
+    font-family:'Cascadia Code','Fira Code','Consolas',monospace;
+    font-size:13px;
+    line-height:1.7;
+    color:#d4d4d4;
+    position:relative;
+  }
+  .code-block .kw   { color:#c678dd; }
+  .code-block .str  { color:#98c379; }
+  .code-block .num  { color:#d19a66; }
+  .code-block .cm   { color:#5c6370; font-style:italic; }
+  .code-block .fn   { color:#61afef; }
+  .code-block .prop { color:#e06c75; }
+
+  /* Inline code */
+  code:not(.code-block code) {
+    background:rgba(217,4,41,0.12);
+    color:var(--accent);
+    padding:2px 7px;
+    border-radius:4px;
+    font-size:0.85em;
+    font-family:'Cascadia Code','Fira Code','Consolas',monospace;
+    white-space:nowrap;
+  }
+
+  /* ASCII art */
+  .ascii-box {
+    background:var(--primary);
+    border:1px solid var(--border);
+    border-radius:8px;
+    padding:16px;
+    margin:14px 0;
+    overflow-x:auto;
+    direction:ltr;
+    text-align:left;
+    font-family:'Cascadia Code','Fira Code','Consolas',monospace;
+    font-size:11px;
+    line-height:1.3;
+    color:#b0b8c8;
+    white-space:pre;
+  }
+
+  /* Info boxes */
+  .info-box {
+    background:rgba(197,168,128,0.06);
+    border-right:3px solid var(--accent);
+    padding:14px 18px;
+    margin:14px 0;
+    border-radius:0 6px 6px 0;
+  }
+  .info-box strong { color:var(--accent); }
+
+  .warn-box {
+    background:rgba(217,4,41,0.06);
+    border-right:3px solid var(--secondary);
+    padding:14px 18px;
+    margin:14px 0;
+    border-radius:0 6px 6px 0;
+  }
+  .warn-box strong { color:var(--secondary); }
+
+  /* QA section */
+  .qa-item {
+    border:1px solid var(--border);
+    border-radius:8px;
+    margin:10px 0;
+    overflow:hidden;
+  }
+  .qa-q {
+    background:var(--surface2);
+    padding:12px 16px;
+    font-weight:700;
+    color:var(--accent);
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  .qa-q::before {
+    content:'Q';
+    width:24px;height:24px;
+    border-radius:6px;
+    background:var(--secondary);
+    color:#fff;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:12px;
+    font-weight:800;
+    flex-shrink:0;
+  }
+  .qa-a {
+    padding:12px 16px;
+    color:var(--text);
+    border-top:1px solid var(--border);
+  }
+  .qa-a::before {
+    content:'A';
+    display:inline-block;
+    width:24px;height:24px;
+    border-radius:6px;
+    background:var(--accent);
+    color:var(--primary);
+    text-align:center;
+    line-height:24px;
+    font-size:12px;
+    font-weight:800;
+    margin-left:8px;
+    vertical-align:middle;
+  }
+
+  /* Footer */
+  .doc-footer {
+    text-align:center;
+    padding:32px 20px;
+    border-top:1px solid var(--border);
+    color:var(--text-muted);
+    font-size:13px;
+  }
+  .doc-footer strong { color:var(--accent); }
+
+  /* Responsive */
+  @media (max-width:768px) {
+    .section-body { padding:16px; }
+    .toc ol li a { white-space:normal; font-size:12px; }
+    .code-block, .ascii-box { font-size:10px; padding:10px; }
+  }
+
+  /* Print */
+  @media print {
+    .toc { position:static; }
+    .section { break-inside:avoid; }
+    body { background:#fff; color:#000; }
+    .section { background:#fff; border-color:#ddd; }
+    .section-header { background:#f5f5f5; }
+    .section-header h2 { color:#000; }
+    .code-block, .ascii-box { background:#f8f8f8; color:#333; }
+    th { color:#000; }
+    .doc-header { background:#f0f0f0; border-color:#ccc; }
+    .doc-header h1 { color:#000; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ======= HEADER ======= -->
+<header class="doc-header">
+  <h1>📐 توثيق معمارية MAYORCA Travel</h1>
+  <div class="subtitle">نظام إدارة رحلات العمرة والحج — ERP System</div>
+  <div class="meta-badge">📄 13 قسماً · 1285+ سطر توثيق · React 19 · Express · MongoDB</div>
+</header>
+
+<!-- ======= TOC ======= -->
+<nav class="toc">
+  <details open>
+    <summary>📑 فهرس المحتويات</summary>
+    <ol>
+      <li><a href="#s1">نظرة عامة</a></li>
+      <li><a href="#s2">المعمارية</a></li>
+      <li><a href="#s3">هيكل المجلدات</a></li>
+      <li><a href="#s4">تدفق الباك إند</a></li>
+      <li><a href="#s5">نماذج البيانات</a></li>
+      <li><a href="#s6">API Endpoints</a></li>
+      <li><a href="#s7">الموديولات الرئيسية</a></li>
+      <li><a href="#s8">المصادقة والصلاحيات</a></li>
+      <li><a href="#s9">الإعدادات والبيئات</a></li>
+      <li><a href="#s10">التكاملات الخارجية</a></li>
+      <li><a href="#s11">معالجة الأخطاء</a></li>
+      <li><a href="#s12">المنطق التجاري</a></li>
+      <li><a href="#s13">ملخص المذاكرة</a></li>
+    </ol>
+  </details>
+</nav>
+
+<!-- ======= CONTENT ======= -->
+<div class="content">
+
+<!-- ████████████████████████████████████████████████████████ -->
+<!-- SECTION 1 -->
+<div class="section" id="s1">
+  <div class="section-header">
+    <span class="num">1</span>
+    <h2>نظرة عامة على المشروع</h2>
+  </div>
+  <div class="section-body">
+
+    <h3>الهدف والمنطق التجاري</h3>
+    <p><strong>MAYORCA Travel</strong> هو نظام تخطيط موارد المؤسسات (ERP) متخصص في إدارة رحلات <strong>العمرة والحج</strong> لشركة سياحة مصرية. الهدف الأساسي هو رقمنة وإدارة دورة حياة الرحلة بالكامل بدءاً من تسجيل المعتمرين والحجاج مروراً بإدارة المشرفين (المندوبين)، حجوزات الطيران، عقود الفنادق، وجداول السفر، وصولاً إلى تصدير التقارير والكشوفات.</p>
+    <p>النظام يحل مشكلة رئيسية: <strong>غياب منصة موحدة</strong> تربط بين جميع عناصر رحلة العمرة/الحج — المعتمر، المندوب (الوسيط)، الرحلة، مسار الطيران، والعقد الفندقي — في نظام واحد مع إمكانية تتبع الحالات (Status Tracking) لكل عنصر وتصدير تقارير احترافية متعددة الصيغ.</p>
+
+    <h3>التقنيات المستخدمة</h3>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>الطبقة</th><th>التقنية</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Frontend Framework</strong></td><td>React 19 مع Vite 6</td></tr>
+        <tr><td><strong>Routing</strong></td><td>React Router v7</td></tr>
+        <tr><td><strong>Styling</strong></td><td>Tailwind CSS v4</td></tr>
+        <tr><td><strong>Icons</strong></td><td>Lucide React</td></tr>
+        <tr><td><strong>State Management</strong></td><td>React Context + Zustand-like <code>useApi</code> hook</td></tr>
+        <tr><td><strong>PWA</strong></td><td>vite-plugin-pwa</td></tr>
+        <tr><td><strong>Backend Framework</strong></td><td>Node.js + Express 4</td></tr>
+        <tr><td><strong>Database</strong></td><td>MongoDB via Mongoose 8</td></tr>
+        <tr><td><strong>Authentication</strong></td><td>JWT (HS256) + bcryptjs</td></tr>
+        <tr><td><strong>Validation</strong></td><td>express-validator</td></tr>
+        <tr><td><strong>File Upload</strong></td><td>Multer + Sharp (logo processing)</td></tr>
+        <tr><td><strong>Logging</strong></td><td>Winston + Morgan</td></tr>
+        <tr><td><strong>Security</strong></td><td>Helmet, CORS, express-rate-limit</td></tr>
+        <tr><td><strong>Export</strong></td><td>ExcelJS + Browser Blob based Word/CSV/PDF</td></tr>
+        <tr><td><strong>Device Fingerprinting</strong></td><td>@fingerprintjs/fingerprintjs</td></tr>
+        <tr><td><strong>Testing</strong></td><td>Vitest + Supertest</td></tr>
+        <tr><td><strong>Deployment</strong></td><td>Vercel (frontend + API proxy)</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+  </div>
+</div>
+
+<!-- ████████████████████████████████████████████████████████ -->
+<!-- SECTION 2 -->
+<div class="section" id="s2">
+  <div class="section-header">
+    <span class="num">2</span>
+    <h2>نظرة عامة على المعمارية (Architecture)</h2>
+  </div>
+  <div class="section-body">
+
+    <h3>نمط المعمارية</h3>
+    <p>يتبع المشروع نمط <strong>Monolithic SPA + REST API</strong>:</p>
+    <ul>
+      <li><strong>Frontend</strong>: SPA (Single Page Application) من صفحة واحدة مع توجيه من جانب العميل (Client-side Routing) باستخدام React Router.</li>
+      <li><strong>Backend</strong>: خادم Express واحد (Monolith) متصل بقاعدة MongoDB واحدة.</li>
+    </ul>
+    <p>ليس هناك Microservices ولا GraphQL — كل شيء REST مع معمارية طبقات كلاسيكية داخل الباك إند.</p>
+
+    <h3>مخطط المكونات الرئيسية (ASCII)</h3>
+    <div class="ascii-box">
+┌──────────────────────────────────────────────────────────────────────┐
+│                          BROWSER (PWA)                              │
+│  ┌────────────────────────────────────────────────────────────────┐ │
+│  │                    React SPA (Vite)                            │ │
+│  │  ┌──────────┐ ┌──────────┐ ┌──────────┐ ┌──────────────────┐ │ │
+│  │  │  Login   │ │  Layout  │ │  Pages   │ │   Components     │ │ │
+│  │  │  Page    │ │(Sidebar+ │ │(15 page  │ │  (Can, Export,   │ │ │
+│  │  │          │ │  Header) │ │ modules) │ │   Tables, Forms)  │ │ │
+│  │  └──────────┘ └──────────┘ └──────────┘ └──────────────────┘ │ │
+│  │  ┌──────────────────────────────────────────────────────────┐ │ │
+│  │  │              Lib Layer                                   │ │ │
+│  │  │  ┌───────┐ ┌─────┐ ┌────────┐ ┌──────┐ ┌─────────────┐ │ │ │
+│  │  │  │ Store │ │Api  │ │Export  │ │Session│ │dataResolver │ │ │ │
+│  │  │  │(useApi│ │Hook │ │(Word/  │ │Manager│ │ + tableSchema│ │ │ │
+│  │  │  │)      │ │     │ │Excel/  │ │(JWT)  │ │             │ │ │ │
+│  │  │  │       │ │     │ │CSV/PDF)│ │       │ │             │ │ │ │
+│  │  │  └───────┘ └─────┘ └────────┘ └──────┘ └─────────────┘ │ │ │
+│  │  └──────────────────────────────────────────────────────────┘ │ │
+│  └────────────────────────────────────────────────────────────────┘ │
+└────────────────────────────┬────────────────────────────────────────┘
+                             │ HTTP (REST / JSON)
+                             │ Bearer Token (JWT)
+                             ▼
+┌──────────────────────────────────────────────────────────────────────┐
+│                    Vercel Proxy (vercel.json)                        │
+│         /api/*  ──→  https://mayorca-api.vercel.app/api/*          │
+│         /*     ──→  /index.html                                    │
+└────────────────────────────┬────────────────────────────────────────┘
+                             │
+                             ▼
+┌──────────────────────────────────────────────────────────────────────┐
+│                    Express.js Backend                               │
+│                                                                     │
+│  ┌──────────────┐    ┌────────────────┐    ┌────────────────────┐  │
+│  │  Middleware   │───▶│   Router Layer │───▶│  Controllers      │  │
+│  │  Stack        │    │  16 route files│    │  15 controllers   │  │
+│  │  (CORS,       │    │  /api/auth     │    │  (asyncHandler   │  │
+│  │   Helmet,     │    │  /api/pilgrims │    │   wrapper)        │  │
+│  │   RateLimit,  │    │  /api/trips    │    └────────┬───────────┘  │
+│  │   Morgan,     │    │  ...           │             │              │
+│  │   auth)       │    └────────────────┘             ▼              │
+│  └──────────────┘                              ┌──────────────────┐ │
+│                                                 │  Mongoose Models │ │
+│  ┌──────────────┐    ┌────────────────┐         │  (14 models)    │ │
+│  │  Utilities    │    │  Middleware    │         │  Pilgrim, Trip, │ │
+│  │  ApiError     │    │  auth,         │         │  Delegate, ...  │ │
+│  │  asyncHandler │    │  adminOnly,    │         └────────┬────────┘ │
+│  │  jwt, logger  │    │  authorize,    │                  │          │
+│  │  response     │    │  validate,     │                  ▼          │
+│  │               │    │  upload,       │         ┌──────────────────┐│
+│  │               │    │  rateLimiter   │         │    MongoDB       ││
+│  └──────────────┘    └────────────────┘         │   (Atlas)        ││
+│                                                  └──────────────────┘│
+└──────────────────────────────────────────────────────────────────────┘
+    </div>
+
+    <h3>طبقات المسؤولية</h3>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>الطبقة</th><th>المسؤولية</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Middleware Stack</strong></td><td>أمان (Helmet, CORS)، تحديد معدل الطلبات (Rate Limiting)، تسجيل الطلبات (Morgan)، معالجة جسم الطلب (Body Parsing), إضافة Request ID</td></tr>
+        <tr><td><strong>Auth Middleware</strong></td><td>التحقق من JWT token، استخراج المستخدم والصلاحيات، منع الوصول غير المصرح به</td></tr>
+        <tr><td><strong>Validation Middleware</strong></td><td>التحقق من صحة المدخلات عبر <code>express-validator</code> قبل وصولها للـ Controller</td></tr>
+        <tr><td><strong>Routes</strong></td><td>ربط HTTP endpoints بالـ Controllers المناسبة وتطبيق الـ Middleware</td></tr>
+        <tr><td><strong>Controllers</strong></td><td>معالجة الطلب (Request Handling)، استدعاء Mongoose Models، تسجيل النشاطات (Activity Logging)، إرسال الرد الموحد</td></tr>
+        <tr><td><strong>Models</strong></td><td>تعريف Schemas، العلاقات، الفهارس، Virtuals، Validators</td></tr>
+        <tr><td><strong>DB Layer</strong></td><td>الاتصال بـ MongoDB عبر Mongoose مع connection pooling</td></tr>
+        <tr><td><strong>Utilities</strong></td><td>أدوات مساعدة: JWT signing/verification, Error classes, Response formatting, Winston logger</td></tr>
+        <tr><td><strong>Validation Rules</strong></td><td>قواعد تحقق مفصلة لكل Entity</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+  </div>
+</div>
+
+<!-- ████████████████████████████████████████████████████████ -->
+<!-- SECTION 3 -->
+<div class="section" id="s3">
+  <div class="section-header">
+    <span class="num">3</span>
+    <h2>هيكل المجلدات</h2>
+  </div>
+  <div class="section-body">
+
+    <div class="ascii-box" style="direction:ltr;font-size:10px;line-height:1.4;">
+MAYORCA-2-main/
+│
+├── index.html                          # نقطة الدخول للـ SPA (RTL, Arabic)
+├── package.json                        # Dependencies: React 19, Vite 6, Tailwind v4
+├── vite.config.js                      # Vite config: PWA, Tailwind, API proxy (:5000)
+├── vercel.json                         # Vercel rewrites: SPA + API proxy
+├── .env.example                        # APP_URL فقط
+├── .gitignore
+├── README.md
+│
+├── public/
+│   └── favicon.svg                     # أيقونة التطبيق
+│
+├── src/                                # ★ FRONTEND (React SPA)
+│   ├── main.jsx                        # Bootstrap: ReactDOM + ErrorBoundary
+│   ├── App.jsx                         # Router + Lazy-loaded pages + AuthProvider
+│   ├── index.css                       # Tailwind v4 + CSS variables + dark theme + print
+│   │
+│   ├── context/
+│   │   └── AuthContext.jsx             # ★ Core: إدارة حالة المصادقة (login, logout, can,
+│   │                                     device status polling كل 30s)
+│   │
+│   ├── hooks/
+│   │   └── useApi.js                   # ★ Core: hook CRUD عام (get, create, update, delete)
+│   │                                     مع auto-fetch و sessionStorage token
+│   │
+│   ├── lib/                            # ★ Core: مكتبات ومنطق الأعمال
+│   │   ├── store.js                    # غلاف (wrapper) حول useApi — استخدام مبسط
+│   │   ├── session.js                  # إدارة sessionStorage: token, user, expiry (24h)
+│   │   ├── helpers.js                  # escapeHtml
+│   │   ├── utils.js                    # useClipboard hook + cn()
+│   │   ├── exporter.js                 # ★ Core: محرك التصدير (Word/HTML, Excel/ExcelJS, CSV)
+│   │   ├── delegatesExport.js          # تصدير خاص بتقارير المندوبين
+│   │   ├── backup.js                   # Backup/Restore كل الـ data كـ JSON
+│   │   ├── contractUtils.js            # hasOverlap, getContractStats
+│   │   ├── gdsParser.js                # ★ Core: محلل نصوص GDS (أنظمة حجز الطيران)
+│   │   ├── tableSchema.js              # ★ Core: تعريف جميع الجداول والحقول والعلاقات
+│   │   └── dataResolver.js             # ★ Core: محلل العلاقات بين الكيانات للتصدير
+│   │
+│   ├── pages/                          # صفحات التطبيق (15 صفحة)
+│   │   ├── Login.jsx                   # PIN login + FingerprintJS
+│   │   ├── Dashboard.jsx               # إحصائيات + غرف مكة/المدينة + مهام
+│   │   ├── Umrah.jsx                   # إدارة رحلات العمرة + قوائم التفتيش
+│   │   ├── Hajj.jsx                    # إدارة متقدمي الحج
+│   │   ├── Pilgrims.jsx                # إدارة المعتمرين
+│   │   ├── Delegates.jsx               # إدارة المندوبين
+│   │   ├── DelegateProfile.jsx         # ملف مندوب + معتمرينه
+│   │   ├── Contracts.jsx               # عقود الفنادق
+│   │   ├── FlightRoutes.jsx            # مسارات الطيران + GDS Parser
+│   │   ├── Reports.jsx                 # تشغيل قوالب التصدير
+│   │   ├── Settings.jsx                # إعدادات الشركة
+│   │   ├── Tools.jsx                   # لوحة المدير: موظفين + أجهزة + نسخ احتياطي
+│   │   ├── EmployeeDetail.jsx          # تحرير موظف + صلاحياته
+│   │   ├── ExportTemplates.jsx         # قائمة قوالب التصدير
+│   │   └── TemplateBuilder.jsx         # ★ Core: منشئ قوالب التصدير (سحب وإفلات)
+│   │
+│   └── components/                     # مكونات مشتركة
+│       ├── Layout.jsx                  # الهيكل الرئيسي: sidebar + header + search
+│       ├── Can.jsx                     # مكون حماية الصلاحيات (Render Prop)
+│       ├── ErrorBoundary.jsx           # مصيدة أخطاء React
+│       ├── ExportMenu.jsx              # قائمة تصدير منسدلة
+│       ├── SearchableDelegateSelect.jsx # اختيار مندوب مع بحث
+│       ├── TripDashboard.jsx           # بطاقة الرحلة (حالة + checklist + flight route)
+│       ├── TripPilgrimsManager.jsx     # إدارة معتمرين الرحلة
+│       ├── contracts/                  # 7 مكونات فرعية للعقود
+│       ├── delegates/                  # 4 مكونات فرعية للمندوبين
+│       └── flights/                    # 3 مكونات فرعية لمسارات الطيران
+│
+├── mayocira-api/                       # ★ BACKEND (Express.js)
+│   ├── index.js                        # ★ نقطة الدخول: Express setup + routes + error handler
+│   ├── package.json                    # Express, Mongoose, JWT, bcrypt, winston, multer...
+│   ├── .env.example                    # نموذج متغيرات البيئة (10 متغيرات)
+│   ├── vercel.json                     # Vercel serverless config
+│   ├── nodemon.json                    # Nodemon watch
+│   │
+│   ├── config/
+│   │   ├── db.js                       # اتصال MongoDB: pool 10, timeout 5s
+│   │   ├── env.js                      # التحقق من صحة المتغيرات البيئية
+│   │   └── cors.js                     # CORS origins من env (مفصولة بفاصلة)
+│   │
+│   ├── middleware/
+│   │   ├── auth.js                     # ★ JWT verification (HS256)
+│   │   ├── adminOnly.js                # حماية مسارات المدير فقط
+│   │   ├── authorize.js                # ★ التحقق من صلاحيات feature + action
+│   │   ├── validate.js                 # تشغيل express-validator
+│   │   ├── errorHandler.js             # ★ معالجة مركزية للأخطاء
+│   │   ├── rateLimiter.js              # 3 limiters: عام، مصادقة، رفع ملفات
+│   │   └── upload.js                   # Multer config: logos, contracts, documents
+│   │
+│   ├── models/                         # ★ 14 Mongoose Models
+│   │   ├── Admin.js                    # مدير واحد فقط (singleton)
+│   │   ├── Employee.js                 # موظف + صلاحيات + أجهزة مسموحة
+│   │   ├── Pilgrim.js                  # معتمر (الحقول + العلاقات)
+│   │   ├── Trip.js                     # رحلة عمرة
+│   │   ├── Delegate.js                 # مندوب/مشرف
+│   │   ├── Contract.js                 # عقد فندق
+│   │   ├── FlightRoute.js              # مسار طيران
+│   │   ├── HajjApplicant.js            # متقدم حج
+│   │   ├── Group.js                    # مجموعة معتمرين
+│   │   ├── Task.js                     # مهمة
+│   │   ├── Document.js                 # مستند
+│   │   ├── Template.js                 # قالب تصدير
+│   │   ├── Setting.js                  # إعدادات الشركة (singleton)
+│   │   └── Activity.js                 # سجل النشاطات + بصمات الأجهزة
+│   │
+│   ├── routes/                         # ★ 16 route files
+│   │   ├── auth.js                     # POST /login, GET /verify, GET /me, POST /change-pin
+│   │   ├── pilgrims.js                 # CRUD
+│   │   ├── trips.js                    # CRUD
+│   │   ├── delegates.js                # CRUD
+│   │   ├── employees.js                # CRUD (admin only)
+│   │   ├── groups.js                   # CRUD
+│   │   ├── flightRoutes.js             # CRUD
+│   │   ├── contracts.js                # CRUD + file upload
+│   │   ├── documents.js                # CRUD + file upload
+│   │   ├── hajjApplicants.js           # CRUD
+│   │   ├── tasks.js                    # CRUD
+│   │   ├── templates.js                # CRUD
+│   │   ├── settings.js                 # GET + PUT
+│   │   ├── activities.js               # GET + fingerprints + toggle device
+│   │   ├── dashboard.js                # GET aggregated stats
+│   │   └── files.js                    # GET serve uploaded files
+│   │
+│   ├── controllers/                    # ★ 15 controllers
+│   │   ├── authController.js           # Login dual-model + device whitelist
+│   │   ├── pilgrimController.js        # CRUD + populate relations
+│   │   ├── tripController.js           # CRUD + virtual pilgrimCount
+│   │   ├── delegateController.js       # CRUD + dependency checks
+│   │   ├── employeeController.js       # CRUD + bcrypt + task dependency
+│   │   ├── groupController.js          # CRUD + unlink pilgrims on delete
+│   │   ├── flightRouteController.js    # CRUD + trip dependency
+│   │   ├── contractController.js       # CRUD + file cleanup
+│   │   ├── documentController.js       # CRUD + base64
+│   │   ├── hajjApplicantController.js  # CRUD + linkedTo self-link protection
+│   │   ├── taskController.js           # CRUD
+│   │   ├── templateController.js       # CRUD + search by name
+│   │   ├── settingController.js        # Get-or-create + update
+│   │   ├── activityController.js       # List + fingerprint upsert + device toggle
+│   │   └── dashboardController.js      # Aggregated counts
+│   │
+│   ├── validators/                     # 12 validator files
+│   ├── utils/
+│   │   ├── ApiError.js                 # ★ Custom error class + static factories
+│   │   ├── asyncHandler.js             # ★ Express async error wrapper
+│   │   ├── jwt.js                      # signToken + verifyToken (HS256)
+│   │   ├── logger.js                   # Winston: file (error.log + combined.log) + console
+│   │   └── response.js                 # sendSuccess + sendError موحد
+│   │
+│   └── seeds/
+│       ├── seed.js                     # Admin default (0000) + Settings + device whitelist
+│       └── seedTemplates.js            # 7 قوالب تصدير مسبقة
+│
+├── dist/                               # Build output (Vite)
+│
+└── _study/                             # ملاحظات دراسة غير رسمية
+    </div>
+
+  </div>
+</div>
+
+<!-- ████████████████████████████████████████████████████████ -->
+<!-- SECTION 4 -->
+<div class="section" id="s4">
+  <div class="section-header">
+    <span class="num">4</span>
+    <h2>تدفق الباك إند (دورة حياة الطلب)</h2>
+  </div>
+  <div class="section-body">
+
+    <h3>تدفق كامل: من الطلب إلى الرد</h3>
+    <div class="ascii-box">
+┌──────────┐     ┌──────────┐     ┌──────────┐     ┌──────────┐     ┌──────────┐
+│  Client  │────▶│ Vercel   │────▶│  Express  │────▶│  Morgan   │────▶│  Helmet  │
+│  (React) │     │  Proxy   │     │  App      │     │  Logging  │     │  Security │
+└──────────┘     └──────────┘     └──────────┘     └──────────┘     └──────────┘
+                                                                           │
+                                                                           ▼
+                                    ┌──────────┐     ┌──────────┐     ┌──────────┐
+                                    │  Error   │◀────│  Router  │◀────│  CORS +  │
+                                    │  Handler │     │  Layer   │     │  Rate    │
+                                    │          │     │          │     │  Limiter │
+                                    └──────────┘     └──────────┘     └──────────┘
+                                                           │
+                                                           ▼
+                                              ┌──────────────────────┐
+                                              │  Middleware Chain     │
+                                              │  ┌────────────────┐  │
+                                              │  │ auth (JWT)     │  │
+                                              │  ├────────────────┤  │
+                                              │  │ adminOnly     │  │  (للـ CRUD)
+                                              │  │ OR authorize  │  │
+                                              │  ├────────────────┤  │
+                                              │  │ validate      │  │
+                                              │  └────────────────┘  │
+                                              └──────────────────────┘
+                                                           │
+                                                           ▼
+                                              ┌──────────────────────┐
+                                              │  Controller          │
+                                              │  ┌────────────────┐  │
+                                              │  │ asyncHandler   │  │
+                                              │  │ → Model.query  │  │
+                                              │  │ → Activity.Log  │  │
+                                              │  │ → sendSuccess  │  │
+                                              │  └────────────────┘  │
+                                              └──────────┬───────────┘
+                                                         │
+                                                         ▼
+                                              ┌──────────────────────┐
+                                              │  MongoDB             │
+                                              └──────────────────────┘
+    </div>
+
+    <h3>مثال عملي: إنشاء معتمر جديد (POST /api/pilgrims)</h3>
+    <ol>
+      <li><strong>الطلب</strong>: الـ React frontend يرسل <code>POST /api/pilgrims</code> مع <code>Authorization: Bearer &lt;token&gt;</code> وجسم الطلب JSON.</li>
+      <li><strong>Vercel Proxy</strong>: يعيد توجيه <code>/api/pilgrims</code> إلى <code>https://mayorca-api.vercel.app/api/pilgrims</code>.</li>
+      <li><strong>Express Middleware Stack</strong>:
+        <ul>
+          <li><code>helmet</code> يضبط headers أمنية</li>
+          <li><code>cors</code> يتحقق من الأصل المسموح</li>
+          <li><code>generalLimiter</code> يتحقق من معدل الطلبات</li>
+          <li><code>express.json</code> يحلل جسم الطلب (limit 10mb)</li>
+          <li><code>morgan</code> يسجل الطلب عبر Winston</li>
+          <li><code>uuid</code> يضيف Request ID للـ req و response header</li>
+        </ul>
+      </li>
+      <li><strong>Route</strong>: <code>router.post('/', auth, adminOnly, validate(createRules), create)</code></li>
+      <li><strong>Auth Middleware</strong>: يتحقق من <code>Bearer token</code>، يفك تشفير JWT (HS256)، يضع <code>req.user</code> مع <code>{id, role, name, permissions}</code>.</li>
+      <li><strong>adminOnly Middleware</strong>: يتحقق أن <code>req.user.role === 'admin'</code>.</li>
+      <li><strong>validate Middleware</strong>: يشغل express-validator rules (name مطلوب، category enum، إلخ). لو فشل، يرمي <code>ApiError.badRequest</code> مع تفاصيل الأخطاء.</li>
+      <li><strong>Controller</strong>: ينفذ <code>Pilgrim.create(req.body)</code>، ثم يسجل نشاط <code>create_pilgrim</code> في Activity model، ثم يرسل رد 201 مع <code>sendSuccess</code>.</li>
+      <li><strong>Error Handler</strong>: لو أي خطأ يحدث في أي خطوة (ValidationError، CastError، duplicate key...)، الـ <code>asyncHandler</code> يلتقط الاستثناء ويمرره لـ <code>errorHandler</code> الذي يسجل في Winston ويعيد رد خطأ منظم.</li>
+      <li><strong>الرد</strong>: يعود للـ Client كـ JSON موحد.</li>
+    </ol>
+
+    <h3>العمليات غير المتزامنة (Background Jobs / Queues / Async)</h3>
+    <div class="warn-box">
+      <strong>⚠️ لا يوجد</strong> نظام queues أو background jobs أو cron jobs. كل العمليات متزامنة (synchronous) ضمن دورة حياة الطلب.
+    </div>
+    <p>العمليات غير المتزامنة الوحيدة:</p>
+    <ul>
+      <li><strong>Device status polling</strong>: الـ frontend يفحص حالة الجهاز كل 30 ثانية (<code>setInterval</code> في AuthContext).</li>
+      <li><strong>MongoDB connection</strong>: غير متزامن طبعاً لكن يُنتظر عند بدء التشغيل.</li>
+      <li><strong>Graceful Shutdown</strong>: يستمع لـ SIGTERM/SIGINT ويغلق الاتصالات.</li>
+      <li><strong>Activity TTL index</strong>: MongoDB يحذف تلقائياً السجلات الأقدم من 90 يوماً.</li>
+    </ul>
+
+  </div>
+</div>
+
+<!-- ████████████████████████████████████████████████████████ -->
+<!-- SECTION 5 -->
+<div class="section" id="s5">
+  <div class="section-header">
+    <span class="num">5</span>
+    <h2>نماذج البيانات وقاعدة البيانات</h2>
+  </div>
+  <div class="section-body">
+
+    <h3>قائمة الـ Models مع الحقول</h3>
+
+    <h4>Admin (مدير النظام)</h4>
+    <div class="code-block">
+Admin {
+  _id: ObjectId
+  name: String (default: "admin")
+  passwordHash: String [مطلوب]
+  role: String (enum: ["admin"], default: "admin")
+  timestamps
+}
+• Singleton: pre-save hook يمنع إنشاء أكثر من Admin واحد
+• passwordHash يُحذف من JSON تلقائياً via toJSON.transform
+    </div>
+
+    <h4>Employee (موظف)</h4>
+    <div class="code-block">
+Employee {
+  _id: ObjectId
+  name: String [مطلوب, unique]
+  passwordHash: String [مطلوب]
+  allowedDevices: [{ visitorId: String, active: Boolean }]
+  permissions: {
+    reports:       { export, print }
+    manifest:      { export, print }
+    contracts:     { export, print, download }
+    delegates:     { export, print }
+    delegateProfile: { export, print }
+    flightRoutes:  { export, print }
+    pilgrims:      { export }
+    hajj:          { print }
+    documents:     { download, upload }
+  }
+  timestamps
+}
+• passwordHash يُحذف من JSON
+    </div>
+
+    <h4>Pilgrim (معتمر)</h4>
+    <div class="code-block">
+Pilgrim {
+  _id: ObjectId
+  name: String [مطلوب]
+  gender: "ذكر" | "أنثى"
+  category: "بالغ" | "طفل" | "رضيع"
+  phone: String
+  passportNumber: String
+  passportType: "لم يتم الاستلام" | "أصل" | "صورة" | ""
+  hasImage: "لا" | "نعم"
+  visaStatus: "مطلوب" | "تم" | "غير مطلوب" | "قيد التنفيذ"
+  visaType: String
+  travelPermit: "قيد التنفيذ" | "تم" | "غير مطلوب"
+  barcodeStatus: "مطلوب" | "تم" | "غير مطلوب"
+  flightTicket: String (default: "مع الرحلة")
+  idCardStatus: "غير تم" | "تم"
+  roomType: String
+  roomNumber: String
+  notes: String
+  hotelNames: [String]
+  groupId → Group (nullable)
+  tripId → Trip (nullable)
+  delegateId → Delegate (nullable)
+  timestamps
+}
+• Indexed: name, passportNumber, phone, tripId, delegateId, createdAt
+    </div>
+
+    <h4>Delegate (مندوب/مشرف)</h4>
+    <div class="code-block">
+Delegate {
+  _id: ObjectId
+  code: String [مطلوب, unique]
+  nameAr: String [مطلوب]
+  phoneEgypt: String
+  phoneSaudi: String
+  registrationStatus: "غير مسجل" | "مسجل وغير مفعل" | "مسجل ومفعل"
+  registrationDate: String
+  notes: String
+  timestamps
+}
+    </div>
+
+    <h4>Trip (رحلة عمرة)</h4>
+    <div class="code-block">
+Trip {
+  _id: ObjectId
+  tripCode: String [مطلوب, unique]
+  tripName: String [مطلوب]
+  travelDate: Date
+  returnDate: Date
+  status: "مستقبلية" | "نشطة" | "مكتملة"
+  flightRouteId → FlightRoute (nullable)
+  meccaContractId → Contract (nullable)
+  medinaContractId → Contract (nullable)
+  makkahRoomsCount: Number (min: 0)
+  medinaRoomsCount: Number (min: 0)
+  supervisorIds: [Delegate]
+  notes: String
+  chkVisas, chkBarcodes, chkFlights, chkIdCards, chkFiles: Boolean
+  timestamps
+}
+• Virtual: pilgrimCount (count of Pilgrims with this tripId)
+    </div>
+
+    <h4>Contract (عقد فندق)</h4>
+    <div class="code-block">
+Contract {
+  _id: ObjectId
+  name: String [مطلوب]
+  city: "مكة" | "المدينة" [مطلوب]
+  contractNumber: String
+  checkInDate: Date
+  checkOutDate: Date
+  notes: String
+  contractFile: String (stored filename)
+  contractFileName: String (original filename)
+  isActive: Boolean
+  hotelName, hotelAddress, hotelPhone, contactPerson: String
+  totalRooms: Number
+  usedRoomsManual: Number
+  singleRooms, doubleRooms, tripleRooms, quadRooms, quintupleRooms, sextupleRooms: Number
+  timestamps
+}
+    </div>
+
+    <h4>FlightRoute (مسار طيران)</h4>
+    <div class="code-block">
+FlightRoute {
+  _id: ObjectId
+  routeCode: String [مطلوب]
+  gdsRawText: String (نص GDS خام لل Paste)
+  provider: String
+  operationalNotes: String
+  airlineName, departureFlightNumber, departureAirport, arrivalAirport: String
+  departureDate, departureTime: String
+  seatBlock: String (مثلاً: "SV234")
+  returnAirlineName, returnFlightNumber, returnDepartureAirport, returnArrivalAirport: String
+  returnDate, returnDepartureTime: String
+  returnSeatBlock: String
+  autoGeneratedSummary: String (ملخص GDS المُنشأ تلقائياً)
+  status: String (default: "Planned")
+  timestamps
+}
+    </div>
+
+    <h4>HajjApplicant (متقدم حج)</h4>
+    <div class="code-block">
+HajjApplicant {
+  _id: ObjectId
+  name: String [مطلوب]
+  nationalId: String
+  phone: String
+  lotteryStatus: "قيد الانتظار" | "مقبول" | "مرفوض"
+  visaStatus: String (default: "لم تبدأ")
+  travelStatus: String (default: "لم تبدأ")
+  accommodationStatus: String (default: "لم يتم التسكين")
+  supplyStatus: "لم يتم الدفع" | "تم الدفع"
+  relationshipType: "مقدم الطلب" | "اب" | "ام" | ... (13 قيمة)
+  linkageType: String
+  notes: String
+  delegateId → Delegate (nullable)
+  linkedToId → HajjApplicant (nullable, self-reference مع validator يمنع self-link)
+  timestamps
+}
+    </div>
+
+    <h4>Group (مجموعة)</h4>
+    <div class="code-block">
+Group {
+  _id: ObjectId
+  name: String [مطلوب]
+  notes: String
+  timestamps
+}
+• Virtual: pilgrimCount
+    </div>
+
+    <h4>Task (مهمة)</h4>
+    <div class="code-block">
+Task {
+  _id: ObjectId
+  title: String [مطلوب]
+  description: String
+  priority: String (default: "medium")
+  category: String (default: "عام")
+  dueDate, reminderDate, reminderTime, reminderOption: String
+  completed: Boolean
+  notified: Boolean
+  createdBy → Employee (nullable)
+  timestamps
+}
+    </div>
+
+    <h4>Document (مستند)</h4>
+    <div class="code-block">
+Document {
+  _id: ObjectId
+  documentType: "Passport" | "Visa" | "Barcode" | "ID" | "General"
+  storedFilename: String [مطلوب]
+  originalFilename: String [مطلوب]
+  fileExtension: String
+  size: Number
+  pilgrimId → Pilgrim (nullable)
+  timestamps
+}
+    </div>
+
+    <h4>Template (قالب تصدير)</h4>
+    <div class="code-block">
+Template {
+  _id: ObjectId
+  name: String [مطلوب]
+  config: Mixed (أي JSON - مرن بالكامل)
+  timestamps
+}
+• config يحتوي على تعريف القالب: columns, headers, grid, متغيرات...
+    </div>
+
+    <h4>Setting (إعدادات - Singleton)</h4>
+    <div class="code-block">
+Setting {
+  _id: ObjectId
+  companyNameAr: String (default: "مايوركا للسياحة")
+  companyNameEn: String (default: "MAYORCA Travel")
+  companyLogo: String (base64)
+  brandingColor: String (Hex, default: "#D90429")
+  exportFormat: "PDF" | "Excel"
+  enableNotifications: Boolean
+  timestamps
+}
+• Singleton: pre-save hook
+    </div>
+
+    <h4>Activity (نشاط + بصمة جهاز)</h4>
+    <div class="code-block">
+Activity {
+  _id: ObjectId
+  employeeId → Employee (nullable)
+  action: String [مطلوب]
+  details: String
+  browserInfo: String
+  visitorId: String
+  type: "activity" | "fingerprint"
+  screen: String
+  isActive: Boolean
+  os: String
+  device: String
+  timestamp: Date (default: now)
+  timestamps
+}
+• TTL Index: expiresAfterSeconds: 90 days
+• يُستخدم مزدوجاً: لتسجيل النشاطات ولتخزين بصمات الأجهزة
+    </div>
+
+    <h3>العلاقات بين النماذج (ERD)</h3>
+    <div class="ascii-box" style="font-size:11px;">
+┌─────────────┐          ┌──────────────┐         ┌────────────────┐
+│   Pilgrim   │─────────▶│    Trip      │         │  FlightRoute   │
+│  (معتمر)    │   N:1    │  (رحلة)      │   1:1   │  (مسار طيران)  │
+│             │          │              │◀────────│                │
+│ delegateId  │───┐      │ flightRouteId│         └────────────────┘
+│ tripId      │   │      │ meccaContractId──┐
+│ groupId     │   │      │ medinaContractId─┤──┐
+└─────────────┘   │      └──────────────────┘  │  │
+                  │      ┌──────────────┐       │  │
+                  └─────▶│   Delegate   │       │  │
+                   N:1   │  (مندوب)     │       │  │
+                         │              │       │  │
+                         │ supervisorIds│──┐    │  │
+                         └──────────────┘  │    │  │
+                                           │    │  │
+                         ┌─────────────────┘    │  │
+                         │   ┌──────────────────┘  │
+                         ▼   ▼                     ▼
+                  ┌──────────────────────────────────────┐
+                  │            Contract                   │
+                  │        (عقد فندق - مكة/المدينة)      │
+                  └──────────────────────────────────────┘
+
+┌────────────────┐       ┌──────────────┐
+│ HajjApplicant  │   N:1 │   Delegate   │
+│ (متقدم حج)     │──────▶│  (مندوب)     │
+│                │       └──────────────┘
+│ linkedToId     │──┐
+└────────────────┘  │  (self-reference)
+                    ▼
+            ┌────────────────┐
+            │ HajjApplicant  │
+            │ (self: N:1)    │
+            └────────────────┘
+
+┌──────────────┐       ┌──────────────┐
+│   Pilgrim    │   N:1 │    Group     │
+│  (معتمر)     │──────▶│  (مجموعة)    │
+└──────────────┘       └──────────────┘
+
+┌──────────────┐       ┌──────────────┐
+│   Pilgrim    │   N:1 │   Document   │
+│  (معتمر)     │◀──────│  (مستند)    │
+└──────────────┘       └──────────────┘
+
+┌──────────────┐       ┌──────────────┐
+│    Task      │   N:1 │   Employee   │
+│  (مهمة)     │──────▶│  (موظف)      │
+└──────────────┘       └──────────────┘
+
+┌──────────────┐
+│   Activity   │── employeeId → Employee (nullable)
+│  (نشاط)     │
+└──────────────┘
+    </div>
+
+    <h3>ملاحظات على قواعد البيانات</h3>
+    <ul>
+      <li><strong>Singletons</strong>: كل من <code>Admin</code> و <code>Setting</code> لديهما pre-save hook يمنع إنشاء أكثر من مستند واحد.</li>
+      <li><strong>Self-reference</strong>: <code>HajjApplicant.linkedToId</code> يشير إلى <code>HajjApplicant</code> آخر مع validator يمنع self-link.</li>
+      <li><strong>Soft delete</strong>: غير موجود في أي Model — الحذف فعلي (hard delete) مع فحص التبعيات.</li>
+      <li><strong>Virtuals</strong>: <code>Trip.pilgrimCount</code> و <code>Group.pilgrimCount</code> محسوبان dynamically عبر Mongoose virtuals (count).</li>
+      <li><strong>TTL Index</strong>: <code>Activity.timestamp</code> لديه <code>expireAfterSeconds: 7776000</code> (90 يوم) للحذف التلقائي.</li>
+      <li><strong>Authentication</strong>: <code>Employee.allowedDevices</code> يسمح بتقييد الدخول بأجهزة محددة.</li>
+    </ul>
+
+  </div>
+</div>
+
+<!-- ████████████████████████████████████████████████████████ -->
+<!-- SECTION 6 -->
+<div class="section" id="s6">
+  <div class="section-header">
+    <span class="num">6</span>
+    <h2>الـ API Endpoints</h2>
+  </div>
+  <div class="section-body">
+
+    <div class="info-box">
+      <strong>ملاحظة:</strong> جميع الـ endpoints تتبع النمط: <code>/api/{resource}</code>. <strong>لا يوجد versioning</strong> (لا v1/v2).
+    </div>
+
+    <h4>المصادقة (Auth)</h4>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>Method</th><th>Path</th><th>Auth</th><th>Admin Only</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td>POST</td><td><code>/api/auth/login</code></td><td>❌</td><td>❌</td><td>تسجيل الدخول (name + pin + fingerprintId)</td></tr>
+        <tr><td>GET</td><td><code>/api/auth/verify</code></td><td>✅</td><td>❌</td><td>التحقق من صحة التوكن</td></tr>
+        <tr><td>GET</td><td><code>/api/auth/me</code></td><td>✅</td><td>❌</td><td>جلب بيانات المستخدم الحالي</td></tr>
+        <tr><td>POST</td><td><code>/api/auth/change-pin</code></td><td>✅</td><td>❌</td><td>تغيير كلمة المرور</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <h4>لوحة المعلومات (Dashboard)</h4>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>Method</th><th>Path</th><th>Auth</th><th>Admin Only</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td>GET</td><td><code>/api/dashboard</code></td><td>✅</td><td>❌</td><td>إحصائيات مجمعة (معتمرين، رحلات، مندوبين، مهام...)</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <h4>المعتمرين (Pilgrims)</h4>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>Method</th><th>Path</th><th>Auth</th><th>Admin Only</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td>GET</td><td><code>/api/pilgrims</code></td><td>✅</td><td>❌</td><td>قائمة مع تمرير (page, limit, sort, search, filters)</td></tr>
+        <tr><td>GET</td><td><code>/api/pilgrims/:id</code></td><td>✅</td><td>❌</td><td>تفاصيل معتمر مع populate relations</td></tr>
+        <tr><td>POST</td><td><code>/api/pilgrims</code></td><td>✅</td><td>✅</td><td>إنشاء معتمر جديد</td></tr>
+        <tr><td>PUT</td><td><code>/api/pilgrims/:id</code></td><td>✅</td><td>✅</td><td>تحديث معتمر</td></tr>
+        <tr><td>DELETE</td><td><code>/api/pilgrims/:id</code></td><td>✅</td><td>✅</td><td>حذف معتمر (يمنع إن كان له مستندات مرتبطة)</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <h4>الرحلات (Trips)</h4>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>Method</th><th>Path</th><th>Auth</th><th>Admin Only</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td>GET</td><td><code>/api/trips</code></td><td>✅</td><td>❌</td><td>قائمة رحلات</td></tr>
+        <tr><td>GET</td><td><code>/api/trips/:id</code></td><td>✅</td><td>❌</td><td>تفاصيل رحلة مع populate + pilgrimCount</td></tr>
+        <tr><td>POST</td><td><code>/api/trips</code></td><td>✅</td><td>✅</td><td>إنشاء رحلة</td></tr>
+        <tr><td>PUT</td><td><code>/api/trips/:id</code></td><td>✅</td><td>✅</td><td>تحديث رحلة</td></tr>
+        <tr><td>DELETE</td><td><code>/api/trips/:id</code></td><td>✅</td><td>✅</td><td>حذف رحلة (يمنع إن كان لها معتمرين)</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <h4>المندوبون (Delegates)</h4>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>Method</th><th>Path</th><th>Auth</th><th>Admin Only</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td>GET</td><td><code>/api/delegates</code></td><td>✅</td><td>❌</td><td>قائمة مندوبين</td></tr>
+        <tr><td>GET</td><td><code>/api/delegates/:id</code></td><td>✅</td><td>❌</td><td>تفاصيل مندوب</td></tr>
+        <tr><td>POST</td><td><code>/api/delegates</code></td><td>✅</td><td>✅</td><td>إنشاء مندوب</td></tr>
+        <tr><td>PUT</td><td><code>/api/delegates/:id</code></td><td>✅</td><td>✅</td><td>تحديث مندوب</td></tr>
+        <tr><td>DELETE</td><td><code>/api/delegates/:id</code></td><td>✅</td><td>✅</td><td>حذف (يمنع إن له معتمرين أو متقدمي حج)</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <h4>الموظفون (Employees)</h4>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>Method</th><th>Path</th><th>Auth</th><th>Admin Only</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td>GET</td><td><code>/api/employees</code></td><td>✅</td><td>✅</td><td>قائمة موظفين</td></tr>
+        <tr><td>GET</td><td><code>/api/employees/:id</code></td><td>✅</td><td>✅</td><td>تفاصيل موظف</td></tr>
+        <tr><td>POST</td><td><code>/api/employees</code></td><td>✅</td><td>✅</td><td>إنشاء موظف + صلاحيات</td></tr>
+        <tr><td>PUT</td><td><code>/api/employees/:id</code></td><td>✅</td><td>✅</td><td>تحديث موظف + صلاحيات</td></tr>
+        <tr><td>DELETE</td><td><code>/api/employees/:id</code></td><td>✅</td><td>✅</td><td>حذف (يمنع إن له مهام مرتبطة)</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <h4>المجموعات (Groups)</h4>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>Method</th><th>Path</th><th>Auth</th><th>Admin Only</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td>GET</td><td><code>/api/groups</code></td><td>✅</td><td>❌</td><td>قائمة مجموعات</td></tr>
+        <tr><td>GET</td><td><code>/api/groups/:id</code></td><td>✅</td><td>❌</td><td>تفاصيل مجموعة</td></tr>
+        <tr><td>POST</td><td><code>/api/groups</code></td><td>✅</td><td>✅</td><td>إنشاء مجموعة</td></tr>
+        <tr><td>PUT</td><td><code>/api/groups/:id</code></td><td>✅</td><td>✅</td><td>تحديث مجموعة</td></tr>
+        <tr><td>DELETE</td><td><code>/api/groups/:id</code></td><td>✅</td><td>✅</td><td>حذف (يفصل المعتمرين المرتبطين)</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <h4>مسارات الطيران (Flight Routes)</h4>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>Method</th><th>Path</th><th>Auth</th><th>Admin Only</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td>GET</td><td><code>/api/flight-routes</code></td><td>✅</td><td>❌</td><td>قائمة</td></tr>
+        <tr><td>GET</td><td><code>/api/flight-routes/:id</code></td><td>✅</td><td>❌</td><td>تفاصيل</td></tr>
+        <tr><td>POST</td><td><code>/api/flight-routes</code></td><td>✅</td><td>✅</td><td>إنشاء</td></tr>
+        <tr><td>PUT</td><td><code>/api/flight-routes/:id</code></td><td>✅</td><td>✅</td><td>تحديث</td></tr>
+        <tr><td>DELETE</td><td><code>/api/flight-routes/:id</code></td><td>✅</td><td>✅</td><td>حذف (يمنع إن له رحلات مرتبطة)</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <h4>العقود (Contracts)</h4>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>Method</th><th>Path</th><th>Auth</th><th>Admin Only</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td>GET</td><td><code>/api/contracts</code></td><td>✅</td><td>❌</td><td>قائمة عقود</td></tr>
+        <tr><td>GET</td><td><code>/api/contracts/:id</code></td><td>✅</td><td>❌</td><td>تفاصيل عقد</td></tr>
+        <tr><td>POST</td><td><code>/api/contracts</code></td><td>✅</td><td>✅</td><td>إنشاء عقد (مع رفع ملف اختياري)</td></tr>
+        <tr><td>PUT</td><td><code>/api/contracts/:id</code></td><td>✅</td><td>✅</td><td>تحديث عقد</td></tr>
+        <tr><td>DELETE</td><td><code>/api/contracts/:id</code></td><td>✅</td><td>✅</td><td>حذف (يمنع إن له رحلات مرتبطة)</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <h4>المستندات (Documents)</h4>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>Method</th><th>Path</th><th>Auth</th><th>Admin Only</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td>GET</td><td><code>/api/documents</code></td><td>✅</td><td>❌</td><td>قائمة مستندات</td></tr>
+        <tr><td>GET</td><td><code>/api/documents/:id</code></td><td>✅</td><td>❌</td><td>تفاصيل</td></tr>
+        <tr><td>POST</td><td><code>/api/documents</code></td><td>✅</td><td>✅</td><td>رفع مستند (مع ملف)</td></tr>
+        <tr><td>PUT</td><td><code>/api/documents/:id</code></td><td>✅</td><td>✅</td><td>تحديث</td></tr>
+        <tr><td>DELETE</td><td><code>/api/documents/:id</code></td><td>✅</td><td>✅</td><td>حذف (مع حذف الملف)</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <h4>متقدمو الحج (Hajj Applicants)</h4>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>Method</th><th>Path</th><th>Auth</th><th>Admin Only</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td>GET</td><td><code>/api/hajj-applicants</code></td><td>✅</td><td>❌</td><td>قائمة</td></tr>
+        <tr><td>GET</td><td><code>/api/hajj-applicants/:id</code></td><td>✅</td><td>❌</td><td>تفاصيل</td></tr>
+        <tr><td>POST</td><td><code>/api/hajj-applicants</code></td><td>✅</td><td>✅</td><td>إنشاء</td></tr>
+        <tr><td>PUT</td><td><code>/api/hajj-applicants/:id</code></td><td>✅</td><td>✅</td><td>تحديث</td></tr>
+        <tr><td>DELETE</td><td><code>/api/hajj-applicants/:id</code></td><td>✅</td><td>✅</td><td>حذف</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <h4>المهام (Tasks)</h4>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>Method</th><th>Path</th><th>Auth</th><th>Admin Only</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td>GET</td><td><code>/api/tasks</code></td><td>✅</td><td>❌</td><td>قائمة</td></tr>
+        <tr><td>GET</td><td><code>/api/tasks/:id</code></td><td>✅</td><td>❌</td><td>تفاصيل</td></tr>
+        <tr><td>POST</td><td><code>/api/tasks</code></td><td>✅</td><td>❌</td><td>إنشاء (أي مستخدم)</td></tr>
+        <tr><td>PUT</td><td><code>/api/tasks/:id</code></td><td>✅</td><td>❌</td><td>تحديث</td></tr>
+        <tr><td>DELETE</td><td><code>/api/tasks/:id</code></td><td>✅</td><td>❌</td><td>حذف</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <h4>قوالب التصدير (Templates)</h4>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>Method</th><th>Path</th><th>Auth</th><th>Admin Only</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td>GET</td><td><code>/api/templates</code></td><td>✅</td><td>❌</td><td>قائمة</td></tr>
+        <tr><td>GET</td><td><code>/api/templates/:id</code></td><td>✅</td><td>❌</td><td>تفاصيل</td></tr>
+        <tr><td>POST</td><td><code>/api/templates</code></td><td>✅</td><td>❌</td><td>إنشاء</td></tr>
+        <tr><td>PUT</td><td><code>/api/templates/:id</code></td><td>✅</td><td>❌</td><td>تحديث</td></tr>
+        <tr><td>DELETE</td><td><code>/api/templates/:id</code></td><td>✅</td><td>❌</td><td>حذف</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <h4>الإعدادات (Settings)</h4>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>Method</th><th>Path</th><th>Auth</th><th>Admin Only</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td>GET</td><td><code>/api/settings</code></td><td>❌</td><td>❌</td><td>جلب الإعدادات (عام)</td></tr>
+        <tr><td>PUT</td><td><code>/api/settings</code></td><td>✅</td><td>✅</td><td>تحديث الإعدادات</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <h4>النشاطات (Activities)</h4>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>Method</th><th>Path</th><th>Auth</th><th>Admin Only</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td>GET</td><td><code>/api/activities</code></td><td>✅</td><td>❌</td><td>قائمة النشاطات (مع filters)</td></tr>
+        <tr><td>POST</td><td><code>/api/activities/fingerprints</code></td><td>✅</td><td>❌</td><td>تسجيل/تحديث بصمة جهاز</td></tr>
+        <tr><td>PATCH</td><td><code>/api/activities/fingerprints/:id/status</code></td><td>✅</td><td>✅</td><td>تفعيل/تعطيل جهاز</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <h4>الملفات (Files) + Health Check</h4>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>Method</th><th>Path</th><th>Auth</th><th>Admin Only</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td>GET</td><td><code>/api/files/:type/:filename</code></td><td>✅</td><td>❌</td><td>تحميل ملف مرفوع (مع حماية Path Traversal)</td></tr>
+        <tr><td>GET</td><td><code>/api/health</code></td><td>❌</td><td>❌</td><td>حالة الخادم وقاعدة البيانات</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <h3>ملاحظات على API Design</h3>
+    <ul>
+      <li><strong>استجابة موحدة</strong>: كل الـ endpoints ترجع <code>{ success: true/false, data: ..., pagination?: ... }</code> أو <code>{ success: false, error: { code, message, details? } }</code>.</li>
+      <li><strong>Pagination</strong>: كل قوائم GET تدعم <code>page</code>, <code>limit</code>, <code>sort</code> (مثال: <code>?page=1&amp;limit=50&amp;sort=-createdAt</code>).</li>
+      <li><strong>Search</strong>: معظم القوائم تدعم <code>search</code> parameter للبحث النصي.</li>
+      <li><strong>Filtering</strong>: كل resource له حقول filtering خاصة به.</li>
+      <li><strong>Admin-only mutations</strong>: POST/PUT/DELETE تتطلب <code>adminOnly</code> ما عدا Tasks و Templates.</li>
+    </ul>
+
+  </div>
+</div>
+
+<!-- ████████████████████████████████████████████████████████ -->
+<!-- SECTION 7 -->
+<div class="section" id="s7">
+  <div class="section-header">
+    <span class="num">7</span>
+    <h2>الموديولات والسيرفيسات الرئيسية</h2>
+  </div>
+  <div class="section-body">
+
+    <h3>7.1 Auth Module (المصادقة)</h3>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>المكون</th><th>الملف</th><th>الوظيفة</th></tr></thead>
+      <tbody>
+        <tr><td>AuthController</td><td><code>controllers/authController.js</code></td><td>منطق المصادقة</td></tr>
+        <tr><td>Auth Middleware</td><td><code>middleware/auth.js</code></td><td>التحقق من JWT</td></tr>
+        <tr><td>AdminOnly Middleware</td><td><code>middleware/adminOnly.js</code></td><td>حماية مسارات المدير</td></tr>
+        <tr><td>Authorize Middleware</td><td><code>middleware/authorize.js</code></td><td>التحقق من صلاحيات feature+action</td></tr>
+        <tr><td>JWT Utils</td><td><code>utils/jwt.js</code></td><td>sign/verify tokens</td></tr>
+        <tr><td>Session Manager</td><td><code>src/lib/session.js</code></td><td>إدارة sessionStorage للـ frontend</td></tr>
+        <tr><td>AuthContext</td><td><code>src/context/AuthContext.jsx</code></td><td>حالة المصادقة في React</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <p><strong>تدفق المصادقة</strong>:</p>
+    <ol>
+      <li>المستخدم يدخل name + PIN في صفحة Login.</li>
+      <li>الـ frontend يجمع بصمة الجهاز عبر FingerprintJS.</li>
+      <li><code>POST /api/auth/login</code> مع <code>{ name, pin, fingerprintId }</code>.</li>
+      <li>الـ backend يبحث أولاً في Admin، ثم في Employee.</li>
+      <li>يقارن PIN مع bcrypt hash.</li>
+      <li>(للموظفين فقط) يتحقق من أن بصمة الجهاز موجودة في <code>allowedDevices</code> ونشطة.</li>
+      <li>يسجل نشاط الدخول (نجاح/فشل) في Activity model.</li>
+      <li>يصدر JWT token مع <code>{ sub, role, name, permissions }</code> للموظفين.</li>
+      <li>الـ frontend يخزن <code>{ user, token, visitorId }</code> في sessionStorage مع expiry 24h.</li>
+      <li>الـ AuthContext يفحص حالة الجهاز كل 30 ثانية — لو عطل المدير الجهاز، يُسجل خروج تلقائي.</li>
+    </ol>
+
+    <div class="info-box">
+      <strong>ملاحظة:</strong> "PIN" هو كلمة مرور رقمية — لا يوجد username/password تقليدي. نظام الأدوار بسيط: <code>admin</code> (صلاحية كاملة) أو <code>employee</code> (صلاحيات محددة لكل زر).
+    </div>
+
+    <h3>7.2 Export Module (التصدير) — ★ الأكثر تعقيداً</h3>
+    <p><strong>مكان:</strong> <code>src/lib/exporter.js</code> + <code>src/lib/delegatesExport.js</code> + <code>src/lib/dataResolver.js</code> + <code>src/lib/tableSchema.js</code></p>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>الوظيفة</th><th>الملف</th><th>الشرح</th></tr></thead>
+      <tbody>
+        <tr><td>tableSchema</td><td><code>src/lib/tableSchema.js</code></td><td>تعريف كل الجداول، الحقول، العلاقات بين الكيانات</td></tr>
+        <tr><td>dataResolver</td><td><code>src/lib/dataResolver.js</code></td><td>محلل علاقات: يقرأ entity رئيسي ويتبع العلاقات عبر الـ foreign keys ليحل قيمة حقل من جدول آخر</td></tr>
+        <tr><td>exporter</td><td><code>src/lib/exporter.js</code></td><td>3 صيغ تصدير: Word (HTML Blob), Excel (ExcelJS), CSV</td></tr>
+        <tr><td>delegatesExport</td><td><code>src/lib/delegatesExport.js</code></td><td>تقارير متخصصة للمندوبين (إحضار معتمرين/حجاج)</td></tr>
+        <tr><td>Template</td><td><code>models/Template.js</code></td><td>تخزين config القالب في MongoDB (حقل Mixed)</td></tr>
+        <tr><td>TemplateBuilder</td><td><code>src/pages/TemplateBuilder.jsx</code></td><td>واجهة بناء القوالب المرئية (سحب وإفلات)</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <p><strong>العلاقات المعقدة في التصدير</strong>: <code>dataResolver.js</code> يتبع سلاسل العلاقات. مثلاً، لو template يريد اسم المندوب من سجل Pilgrim:</p>
+    <div class="code-block">Pilgrim.delegateId → Delegate
+dataResolver يبحث في allData.delegates عن السجل المطابق ويعيد nameAr.</div>
+    <p>أما السلاسل الأطول (مثل <code>HajjApplicant.delegateId → Delegate</code>) مدعومة أيضاً من خلال <code>getRelationshipChain</code> في tableSchema التي تبحث بشكل متكرر عن مسار بين جدولين.</p>
+
+    <h3>7.3 GDS Parser Module</h3>
+    <p><strong>مكان:</strong> <code>src/lib/gdsParser.js</code></p>
+    <p>يحلل نصوص أنظمة حجز الطيران (GDS) الخام. يقبل سطرين (ذهاب وعودة) بالصيغة:</p>
+    <div class="code-block">SV345 12JAN CAIJED 1230 1445 SV20K</div>
+    <p>ويستخرج: شركة الطيران، رقم الرحلة (SV345)، التاريخ (12 يناير)، المطارين (القاهرة ← جدة)، أوقات الإقلاع والوصول، المدة، عدد المقاعد (20). يدعم ترجمة رموز المطارات وشركات الطيران للعربية.</p>
+
+    <h3>7.4 Dashboard Controller</h3>
+    <p><strong>مكان:</strong> <code>controllers/dashboardController.js</code></p>
+    <p>بسيط: يجري 7 <code>countDocuments</code> متوازية عبر <code>Promise.all</code>:</p>
+    <ul>
+      <li>Pilgrims, Trips, Delegates, HajjApplicants, Employees</li>
+      <li>Tasks pending (<code>completed: false</code>) و Tasks completed (<code>completed: true</code>)</li>
+    </ul>
+
+    <h3>7.5 Activity &amp; Device Management</h3>
+    <p><strong>مكان:</strong> <code>controllers/activityController.js</code> + <code>models/Activity.js</code></p>
+    <p>نظام مزدوج:</p>
+    <ol>
+      <li><strong>Activity Log</strong>: يسجل كل عملية (login, CRUD) مع employeeId, action, details, browserInfo.</li>
+      <li><strong>Device Whitelist</strong>: يستخدم نفس الـ Model مع <code>type: 'fingerprint'</code>. كل جهاز يُسجل بـ visitorId فريد من FingerprintJS.
+        <ul>
+          <li>على login: يُنشأ أو يُحدّث سجل الجهاز مع metadata (OS, screen, device).</li>
+          <li>الـ admin يمكنه تعطيل/تفعيل جهاز عن بعد.</li>
+          <li>الـ frontend يفحص حالة الجهاز كل 30 ثانية ويسجل خروج تلقائي لو عُطل.</li>
+        </ul>
+      </li>
+    </ol>
+
+    <h3>7.6 Contract Utilities</h3>
+    <p><strong>مكان:</strong> <code>src/lib/contractUtils.js</code></p>
+    <ul>
+      <li><code>hasOverlap</code>: يكتشف تعارض التواريخ بين العقود النشطة في نفس المدينة.</li>
+      <li><code>getContractStats</code>: يحسب إشغال الغرف (محجوزة من الرحلات + يدوية) مقابل السعة الإجمالية.</li>
+    </ul>
+
+    <h3>7.7 Backup Module</h3>
+    <p><strong>مكان:</strong> <code>src/lib/backup.js</code></p>
+    <ul>
+      <li><code>exportAllData</code>: يجلب كل البيانات من كل API endpoint وينزل JSON.</li>
+      <li><code>importAllData</code>: يرفع JSON ويحاول إعادة إنشاء كل سجل عبر POST لكل API.</li>
+    </ul>
+
+  </div>
+</div>
+
+<!-- ████████████████████████████████████████████████████████ -->
+<!-- SECTION 8 -->
+<div class="section" id="s8">
+  <div class="section-header">
+    <span class="num">8</span>
+    <h2>المصادقة والصلاحيات (Auth &amp; Authorization)</h2>
+  </div>
+  <div class="section-body">
+
+    <h3>آلية المصادقة</h3>
+    <div class="code-block" style="direction:rtl;text-align:right;">
+1. المستخدم → يدخل الاسم وكلمة المرور (PIN)
+2. FingerprintJS → يجمع بصمة الجهاز (visitorId)
+3. POST /api/auth/login → { name, pin, fingerprintId }
+4. البحث: Admin.findOne(name) → Employee.findOne(name)
+5. bcrypt.compare(pin, passwordHash)
+6. (للموظفين) allowedDevices.some(d => d.visitorId === fingerprintId && d.active)
+7. JWT.sign({ sub, role, name, permissions }, JWT_SECRET, { algorithm: 'HS256', expiresIn: '24h' })
+8. الرد: { token, user: { id, name, role, permissions } }
+9. الـ frontend → sessionStorage.setItem('mayocira_session', { user, token, visitorId, exp })
+    </div>
+
+    <h3>تفاصيل JWT</h3>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>الخاصية</th><th>القيمة</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Algorithm</strong></td><td>HS256</td></tr>
+        <tr><td><strong>Secret</strong></td><td><code>JWT_SECRET</code> من env (يجب ≥ 32 حرفاً)</td></tr>
+        <tr><td><strong>Expiry</strong></td><td><code>JWT_EXPIRES_IN</code> (default: 24h)</td></tr>
+        <tr><td><strong>Payload</strong></td><td><code>{ sub: userId, role: 'admin'|'employee', name, permissions?: {...} }</code></td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <h3>نظام الصلاحيات (للموظفين)</h3>
+    <p>الصلاحيات معرفة في <code>Employee.permissions</code> بهيكل:</p>
+    <div class="code-block" style="direction:ltr;">{
+  reports:       { export: false, print: false },
+  manifest:      { export: false, print: false },
+  contracts:     { export: false, print: false, download: false },
+  delegates:     { export: false, print: false },
+  delegateProfile: { export: false, print: false },
+  flightRoutes:  { export: false, print: false },
+  pilgrims:      { export: false },
+  hajj:          { print: false },
+  documents:     { download: false, upload: false }
+}</div>
+    <p><strong>الـ Admin</strong> يتجاوز كل الصلاحيات (<code>req.user.role === 'admin'</code> → <code>next()</code> في adminOnly و authorize).</p>
+
+    <h4>أماكن تطبيق الـ auth:</h4>
+    <ul>
+      <li><code>middleware/auth.js</code> — على كل route عدا <code>/api/auth/login</code> و <code>/api/health</code> و <code>/api/settings</code> (GET).</li>
+      <li><code>middleware/adminOnly.js</code> — على كل POST/PUT/DELETE عدا tasks و templates.</li>
+      <li><code>middleware/authorize.js</code> — يستخدم في بعض الـ routes المتعلقة بالتصدير (غير نشط حالياً بشكل كامل).</li>
+      <li><code>src/components/Can.jsx</code> — مكون React يخفي/يظهر UI بناءً على <code>can(feature, action)</code>.</li>
+      <li><code>src/context/AuthContext.jsx</code> — <code>can()</code> function تستخدم من قبل Can component.</li>
+    </ul>
+
+    <h3>Device Whitelist (القائمة البيضاء للأجهزة)</h3>
+    <p>للموظفين فقط:</p>
+    <ul>
+      <li>الـ admin يحدد أجهزة معينة مسموح لكل موظف (عن طريق <code>allowedDevices.visitorId</code>).</li>
+      <li>لو قائمة الأجهزة فارغة → أي جهاز مسموح.</li>
+      <li>البصمة تجمع من <code>@fingerprintjs/fingerprintjs</code> v5.</li>
+      <li>الجهاز يُخزن في Activity model ويمكن تعطيله عن بعد (isActive: false).</li>
+      <li>الـ frontend يفحص كل 30 ثانية لو عطل الجهاز → logout تلقائي.</li>
+    </ul>
+
+  </div>
+</div>
+
+<!-- ████████████████████████████████████████████████████████ -->
+<!-- SECTION 9 -->
+<div class="section" id="s9">
+  <div class="section-header">
+    <span class="num">9</span>
+    <h2>الإعدادات والبيئات</h2>
+  </div>
+  <div class="section-body">
+
+    <h3>متغيرات البيئة (Backend: mayocira-api/.env)</h3>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>المتغير</th><th>مطلوب</th><th>القيمة الافتراضية</th><th>الوصف</th></tr></thead>
+      <tbody>
+        <tr><td><code>NODE_ENV</code></td><td>✅</td><td>—</td><td><code>development</code>, <code>production</code>, أو <code>test</code></td></tr>
+        <tr><td><code>PORT</code></td><td>✅</td><td>5000</td><td>منفذ الخادم</td></tr>
+        <tr><td><code>MONGODB_URI</code></td><td>✅</td><td>—</td><td>رابط اتصال MongoDB Atlas</td></tr>
+        <tr><td><code>MONGODB_URI_TEST</code></td><td>❌</td><td>—</td><td>رابط قاعدة بيانات الاختبارات</td></tr>
+        <tr><td><code>JWT_SECRET</code></td><td>✅</td><td>—</td><td>مفتاح JWT (≥ 32 حرفاً)</td></tr>
+        <tr><td><code>JWT_EXPIRES_IN</code></td><td>❌</td><td><code>24h</code></td><td>مدة صلاحية التوكن</td></tr>
+        <tr><td><code>CORS_ORIGIN</code></td><td>✅</td><td><code>http://localhost:3000</code></td><td>الأصول المسموح بها CORS (مفصولة بفاصلة)</td></tr>
+        <tr><td><code>UPLOAD_DIR</code></td><td>❌</td><td><code>./uploads</code></td><td>مجلد رفع الملفات</td></tr>
+        <tr><td><code>MAX_FILE_SIZE_MB</code></td><td>❌</td><td><code>20</code></td><td>الحد الأقصى لحجم الملف المرفوع (MB)</td></tr>
+        <tr><td><code>LOG_LEVEL</code></td><td>❌</td><td><code>debug</code></td><td>مستوى التسجيل (winston)</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <h3>متغيرات البيئة (Frontend: .env.example)</h3>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>المتغير</th><th>الوصف</th></tr></thead>
+      <tbody>
+        <tr><td><code>APP_URL</code></td><td>رابط التطبيق (يُستخدم فقط في vercel.json للـ rewrites)</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <h3>البيئات المختلفة</h3>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>البيئة</th><th>الغرض</th><th>الأمر</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Development</strong></td><td>تطوير محلي</td><td><code>npm run dev</code> (Vite :3000 → Express :5000)</td></tr>
+        <tr><td><strong>Production</strong></td><td>إنتاج (Vercel)</td><td><code>npm run build</code> + deploy</td></tr>
+        <tr><td><strong>Test</strong></td><td>اختبارات</td><td><code>npm run test</code> (Vitest)</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <div class="info-box">
+      <strong>ملاحظة:</strong> البيئة الحالية لا تحتوي على staging منفصل — يمكن إعداده عبر تغيير <code>CORS_ORIGIN</code> و <code>NODE_ENV</code>.
+    </div>
+
+  </div>
+</div>
+
+<!-- ████████████████████████████████████████████████████████ -->
+<!-- SECTION 10 -->
+<div class="section" id="s10">
+  <div class="section-header">
+    <span class="num">10</span>
+    <h2>التكاملات الخارجية</h2>
+  </div>
+  <div class="section-body">
+
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>الخدمة</th><th>المكتبة</th><th>الاستخدام</th><th>أين</th></tr></thead>
+      <tbody>
+        <tr><td><strong>MongoDB Atlas</strong></td><td>mongoose</td><td>قاعدة البيانات الأساسية</td><td><code>config/db.js</code></td></tr>
+        <tr><td><strong>FingerprintJS</strong></td><td><code>@fingerprintjs/fingerprintjs</code></td><td>بصمة الجهاز للمصادقة</td><td><code>Login.jsx</code>, <code>AuthContext.jsx</code></td></tr>
+        <tr><td><strong>ExcelJS</strong></td><td><code>exceljs</code></td><td>تصدير Excel (.xlsx)</td><td><code>src/lib/exporter.js</code></td></tr>
+        <tr><td><strong>Winston</strong></td><td><code>winston</code></td><td>تسجيل الأخطاء والنشاطات</td><td><code>utils/logger.js</code></td></tr>
+        <tr><td><strong>Morgan</strong></td><td><code>morgan</code></td><td>تسجيل طلبات HTTP</td><td><code>mayocira-api/index.js</code></td></tr>
+        <tr><td><strong>Helmet</strong></td><td><code>helmet</code></td><td>أمان HTTP headers</td><td><code>mayocira-api/index.js</code></td></tr>
+        <tr><td><strong>express-rate-limit</strong></td><td><code>express-rate-limit</code></td><td>تحديد معدل الطلبات</td><td><code>middleware/rateLimiter.js</code></td></tr>
+        <tr><td><strong>express-validator</strong></td><td><code>express-validator</code></td><td>التحقق من صحة المدخلات</td><td>12 ملف validators</td></tr>
+        <tr><td><strong>Multer</strong></td><td><code>multer</code></td><td>رفع الملفات</td><td><code>middleware/upload.js</code></td></tr>
+        <tr><td><strong>Sharp</strong></td><td><code>sharp</code></td><td>معالجة الصور (مثبت لكن غير مستخدم بكثافة)</td><td><code>package.json</code></td></tr>
+        <tr><td><strong>bcryptjs</strong></td><td><code>bcryptjs</code></td><td>تشفير كلمات المرور (12 rounds)</td><td><code>controllers/*</code></td></tr>
+        <tr><td><strong>jsonwebtoken</strong></td><td><code>jsonwebtoken</code></td><td>إنشاء والتحقق من JWT</td><td><code>utils/jwt.js</code>, <code>middleware/auth.js</code></td></tr>
+        <tr><td><strong>uuid</strong></td><td><code>uuid</code></td><td>معرفات فريدة للملفات و request IDs</td><td><code>middleware/upload.js</code>, <code>index.js</code></td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <div class="info-box">
+      <strong>ملاحظة:</strong> لا يوجد تكاملات مع خدمات خارجية مثل Google, Facebook, SMS gateways, أو Payment gateways — كل شيء داخلي.
+    </div>
+
+  </div>
+</div>
+
+<!-- ████████████████████████████████████████████████████████ -->
+<!-- SECTION 11 -->
+<div class="section" id="s11">
+  <div class="section-header">
+    <span class="num">11</span>
+    <h2>استراتيجية معالجة الأخطاء</h2>
+  </div>
+  <div class="section-body">
+
+    <h3>الـ Error Handler المركزي (<code>middleware/errorHandler.js</code>)</h3>
+    <p>كل الأخطاء تُمرر إلى Express error handler (الـ middleware الأخير في السلسلة).</p>
+
+    <h4>صيغة الخطأ المرتجعة للـ Client:</h4>
+    <div class="code-block" style="direction:ltr;">{
+  "success": false,
+  "error": {
+    "code": "VALIDATION_ERROR",
+    "message": "Invalid input data",
+    "details": [
+      { "field": "name", "message": "Pilgrim name is required", "value": "" }
+    ]
+  }
+}</div>
+
+    <h4>أنواع الأخطاء المعالجة:</h4>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>نوع الخطأ</th><th>HTTP Status</th><th>Code</th><th>ملاحظة</th></tr></thead>
+      <tbody>
+        <tr><td><code>ApiError</code> (مخصص)</td><td>كود مخصص</td><td>مخصص</td><td>يمرر مباشرة</td></tr>
+        <tr><td>Mongoose ValidationError</td><td>400</td><td><code>VALIDATION_ERROR</code></td><td>مع تفاصيل الحقل + الرسالة</td></tr>
+        <tr><td>Mongoose CastError (ObjectId)</td><td>400</td><td><code>INVALID_ID</code></td><td><code>"Invalid ID: 'xyz'"</code></td></tr>
+        <tr><td>Duplicate Key (11000)</td><td>409</td><td><code>DUPLICATE_KEY</code></td><td><code>"value already exists in field"</code></td></tr>
+        <tr><td>Multer: File too large</td><td>400</td><td><code>FILE_TOO_LARGE</code></td><td>مع الحد الأعلى</td></tr>
+        <tr><td>Multer: Unexpected file</td><td>400</td><td><code>UNEXPECTED_FILE</code></td><td></td></tr>
+        <tr><td>JSON parse error</td><td>400</td><td><code>INVALID_JSON</code></td><td></td></tr>
+        <tr><td>غير معروف (500)</td><td>500</td><td><code>INTERNAL_ERROR</code></td><td>في production: رسالة عامة؛ في dev: الرسالة الفعلية</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <h4>ApiError Class (<code>utils/ApiError.js</code>):</h4>
+    <div class="code-block" style="direction:ltr;">new ApiError(statusCode, code, message, details?)
+// Static factories:
+ApiError.badRequest(code, message)        // 400
+ApiError.unauthorized(message)             // 401
+ApiError.forbidden(message)                // 403
+ApiError.notFound(message)                 // 404
+ApiError.conflict(message)                 // 409
+ApiError.tooMany(message)                  // 429</div>
+
+    <h4>الـ asyncHandler (<code>utils/asyncHandler.js</code>):</h4>
+    <p>يلف كل دوال الـ Controllers لتلتقط أي <code>throw</code> أو <code>Promise.reject</code> وتمرره لـ <code>next(err)</code>.</p>
+
+    <h4>تسجيل الأخطاء (Logging):</h4>
+    <ul>
+      <li>كل الأخطاء تُسجل عبر Winston مع: requestId, message, stack, method, url, ip.</li>
+      <li>أخطاء الـ error level ← <code>logs/error.log</code> (max 5MB, 5 files)</li>
+      <li>كل الأخطاء ← <code>logs/combined.log</code> (max 10MB, 3 files)</li>
+      <li>في غير الـ production ← Console output مع تلوين.</li>
+    </ul>
+
+    <h3>معالجة الأخطاء في الـ Frontend:</h3>
+    <ul>
+      <li><code>ErrorBoundary.jsx</code>: مصيدة أخطاء React مع زر إعادة محاولة وتسجيل في الـ console.</li>
+      <li><code>window.onerror</code> و <code>window.onunhandledrejection</code>: تسجيل عالمي في <code>main.jsx</code>.</li>
+      <li><code>useApi.js</code>: errors في الطلبات ترجع <code>{ success: false, error: { message } }</code> بدون throw.</li>
+    </ul>
+
+  </div>
+</div>
+
+<!-- ████████████████████████████████████████████████████████ -->
+<!-- SECTION 12 -->
+<div class="section" id="s12">
+  <div class="section-header">
+    <span class="num">12</span>
+    <h2>المنطق التجاري المهم (Business Logic)</h2>
+  </div>
+  <div class="section-body">
+
+    <h3>12.1 إدارة حالة المعتمر (Pilgrim Status Tracking)</h3>
+    <p>المعتمر يمر بعدة حالات متوازية (ليست متسلسلة):</p>
+    <ul>
+      <li><strong>Visa</strong>: <code>مطلوب</code> → <code>قيد التنفيذ</code> → <code>تم</code> / <code>غير مطلوب</code></li>
+      <li><strong>Barcode</strong>: <code>مطلوب</code> → <code>تم</code> / <code>غير مطلوب</code></li>
+      <li><strong>ID Card</strong>: <code>غير تم</code> → <code>تم</code></li>
+      <li><strong>Travel Permit</strong>: <code>قيد التنفيذ</code> → <code>تم</code> / <code>غير مطلوب</code></li>
+      <li><strong>Passport Type</strong>: <code>لم يتم الاستلام</code> → <code>أصل</code> / <code>صورة</code></li>
+    </ul>
+    <p>هذه الحالات <strong>غير مرتبطة</strong> ببعض — يمكن أن يكون للشخص Visa = <code>تم</code> و Barcode = <code>مطلوب</code> في نفس الوقت.</p>
+
+    <h3>12.2 الـ GDS Parser — أداة تحليل نصوص الحجوزات</h3>
+    <p>في <code>src/lib/gdsParser.js</code>، يوجد محلل لنصوص أنظمة حجز الطيران (GDS). يأخذ نصاً خاماً مثل:</p>
+    <div class="code-block">MS123 15MAR CAIJED 2200 2330 MS30K</div>
+    <p>ويستخرج منه حقول منظمة. يدعم:</p>
+    <ul>
+      <li>4 شركات طيران: السعودية (SV), نسما (E5), مصر للطيران (MS), طيران ناس (XY)</li>
+      <li>4 مطارات: القاهرة (CAI), جدة (JED), المدينة (MED), برج العرب (HBE)</li>
+      <li>كشف اليوم التالي للوصول (لو وقت الوصول أقل من وقت الإقلاع)</li>
+      <li>حساب مدة الرحلة تلقائياً</li>
+      <li>ترجمة كل شيء للعربية</li>
+      <li>هذا التكامل محلي بالكامل (لا يستدعي API خارجي)</li>
+    </ul>
+
+    <h3>12.3 كشف تعارض العقود (Contract Overlap Detection)</h3>
+    <p>في <code>src/lib/contractUtils.js</code>:</p>
+    <div class="code-block">hasOverlap(c, allContracts) — date range overlap detection</div>
+    <p>يستخدم لاكتشاف عقود الفندق المتداخلة في نفس المدينة — يمنع حجز نفس الغرفة في عقدين متداخلين.</p>
+
+    <h3>12.4 الـ Template Builder — منشئ القوالب المرنة</h3>
+    <p>في <code>src/pages/TemplateBuilder.jsx</code>، يوجد محرك قوالب مرئي يسمح:</p>
+    <ul>
+      <li>بإضافة أعمدة من أي Entity (Pilgrims, Trips, Delegates, إلخ)</li>
+      <li>بسحب وترتيب الأعمدة</li>
+      <li>بإضافة merge rules (دمج الخلايا المتكررة)</li>
+      <li>بتعريف Grid layouts (توزيع البيانات في شبكة)</li>
+      <li>بإضافة متغيرات ثابتة ونصوص ديناميكية</li>
+      <li>بحفظ القالب في MongoDB كـ JSON config (حقل Mixed)</li>
+    </ul>
+    <p>قوالب التصدير الجاهزة (seeds):</p>
+    <ol>
+      <li>كشف المندوبين</li>
+      <li>كشف معتمرين العمرة</li>
+      <li>كشف تسكين العمرة</li>
+      <li>كشف الحج</li>
+      <li>كشف مندوبين الحج</li>
+      <li>مسارات الطيران</li>
+      <li>كشف جرد متقدمي الحج</li>
+    </ol>
+
+    <h3>12.5 قيود الحذف (Referential Integrity)</h3>
+    <p>الـ backend يمنع حذف سجلات لها تبعيات:</p>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>الـ Entity</th><th>يمنع حذفه إن كان له</th></tr></thead>
+      <tbody>
+        <tr><td>Pilgrim</td><td>Documents مرتبطة</td></tr>
+        <tr><td>Trip</td><td>Pilgrims مرتبطة</td></tr>
+        <tr><td>Delegate</td><td>Pilgrims أو HajjApplicants مرتبطة</td></tr>
+        <tr><td>Employee</td><td>Tasks مرتبطة</td></tr>
+        <tr><td>FlightRoute</td><td>Trips مرتبطة</td></tr>
+        <tr><td>Contract</td><td>Trips مرتبطة</td></tr>
+        <tr><td>Group</td><td>Pilgrims مرتبطة (unlink بدلاً من منع)</td></tr>
+        <tr><td>HajjApplicant</td><td>HajjApplicants مرتبطة via linkedToId</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <h3>12.6 الـ Data Resolver — تتبع العلاقات عبر الكيانات</h3>
+    <p>في <code>src/lib/dataResolver.js</code> — قلب نظام التصدير.</p>
+    <p>يحل قيمة حقل من Entity مختلف عبر العلاقات. مثال:</p>
+    <ul>
+      <li>في قالب Pilgrims، تريد اسم Delegate → يتبع <code>pilgrim.delegateId</code> → يبحث في <code>allData.delegates</code> → يرجع <code>nameAr</code>.</li>
+      <li>لو العلاقة غير مباشرة (A → B → C)، يبحث بشكل متكرر (recursive).</li>
+    </ul>
+    <p>عملياً، كل الـ data تُجلب دفعة واحدة من API وتُمرر لـ dataResolver الذي يربطها في الذاكرة (in-memory join).</p>
+
+    <h3>12.7 ملاحظات على ديون تقنية / TODOs / حلول مؤقتة</h3>
+    <div class="warn-box">
+      <strong>⚠️ تنبيه: هذه ملاحظات مهمة للمطورين الجدد.</strong>
+    </div>
+    <ol>
+      <li><strong>لا يوجد TypeScript</strong> — رغم أن المشروع حديث (React 19, Vite 6)، لكنه مكتوب بـ JavaScript (JSX). <code>lint</code> في package.json يقول <code>"echo No TypeScript linter configured"</code>.</li>
+      <li><strong>لا يوجد اختبارات حقيقية</strong> — vitest و supertest في dependencies لكن لا توجد test files (إلا Playwright e2e في الـ frontend كـ devDependency).</li>
+      <li><strong>خيار <code>sharp</code> غير مستخدم بكثافة</strong> — مثبت في package.json لكن لا يوجد use case واضح.</li>
+      <li><strong>استخدام <code>window.print()</code> للـ PDF</strong> — لا يوجد مكتبة PDF حقيقية مثل jsPDF أو pdfmake.</li>
+      <li><strong>تصدير Excel للـ delegates</strong> في <code>delegatesExport.js</code> يستخدم HTML table مع <code>application/vnd.ms-excel</code> (وليس ExcelJS) — صيغة قديمة.</li>
+      <li><strong>Session expiry frontend-only</strong> — <code>session.js</code> يتحقق من expiry أمامي فقط (client-side).</li>
+      <li><strong>لا يوجد Refresh Tokens</strong> — التوكن منتهي الصلاحية يعني تسجيل خروج إجباري.</li>
+      <li><strong>Comment مكرر في <code>useApi.js</code></strong> — سطر مُعلق يُظهر أن الـ URL تغير أثناء التطوير.</li>
+      <li><strong>لا يوجد Pagination في الجلب الكامل للتصدير</strong> — <code>backup.js</code> و <code>exporter.js</code> يجلبون كل البيانات دفعة واحدة.</li>
+      <li><strong><code>FingerprintJS</code> في <code>Login.jsx</code></strong> — يُستخدم لمرة واحدة فقط عند عرض صفحة الـ Login (useEffect). لو فشل، يستمر بدون fingerprint.</li>
+      <li><strong>Device whitelist غير إجباري</strong> — لو <code>allowedDevices</code> فارغ، أي جهاز يسمح.</li>
+      <li><strong>Hardcoded device ID في seed.js</strong> — <code>DEVICE_VISITOR_ID = '1fc23c6080d7008bd08129d0ecf1df5f'</code> — يأتي من بيئة التطوير.</li>
+    </ol>
+
+  </div>
+</div>
+
+<!-- ████████████████████████████████████████████████████████ -->
+<!-- SECTION 13 -->
+<div class="section" id="s13">
+  <div class="section-header">
+    <span class="num">13</span>
+    <h2>ملخص للمذاكرة</h2>
+  </div>
+  <div class="section-body">
+
+    <h3>أهم 5 مفاهيم يجب فهمها لاستيعاب هذا المشروع</h3>
+
+    <div class="info-box">
+      <strong>1. النظام هو ERP مخصص للعمرة والحج</strong> — ليس مجرد CRUD بسيط. كل Entity له حالات (Statuses) متعددة ومستقلة. العلاقات بين المعتمر، الرحلة، المندوب، وعقد الفندق تشكل قلب النظام.
+    </div>
+
+    <div class="info-box">
+      <strong>2. الـ JWT Authentication + Device Fingerprinting</strong> — المصادقة مزدوجة: (PIN + bcrypt) و (Device Fingerprint + whitelist). الموظفون مقيدون بأجهزة محددة، والمدير يمكنه تعطيل أي جهاز عن بعد.
+    </div>
+
+    <div class="info-box">
+      <strong>3. محرك التصدير (Export Engine) هو أكثر جزء تعقيداً</strong> — يربط بين Entities مختلفة عبر <code>dataResolver</code>، يدعم 4 صيغ، ويسمح ببناء قوالب مخصصة عبر Template Builder. بدون هذا المحرك، النظام مجرد CRUD عادي.
+    </div>
+
+    <div class="info-box">
+      <strong>4. الـ GDS Parser</strong> — محلل نصي متخصص لفهم نصوص حجوزات الطيران. هذا تكامل فريد ومخصص لصناعة السياحة.
+    </div>
+
+    <div class="info-box">
+      <strong>5. المعمارية Monolithic SPA + REST</strong> — بسيطة ومباشرة. لا Microservices، لا GraphQL، لا Message Queues. كل شيء في Express app واحد مع React SPA واحدة.
+    </div>
+
+    <h3>🔟 أسئلة وأجوبة تختبر فهم المشروع</h3>
+
+    <div class="qa-item">
+      <div class="qa-q">ما الفرق بين Admin و Employee في النظام؟</div>
+      <div class="qa-a">Admin لديه صلاحية كاملة (bypass لكل القيود) ولا يمكن إنشاء أكثر من Admin واحد. Employee له صلاحيات محددة لكل feature/action (مثلاً: pilgrims.export فقط) ويمكن تقييد أجهزته. الـ Admin هو "مدير النظام"، الـ Employee هو "موظف" بصلاحيات محدودة.</div>
+    </div>
+
+    <div class="qa-item">
+      <div class="qa-q">كيف تعمل مصادقة الجهاز (Device Authentication)؟</div>
+      <div class="qa-a">في login، يرسل الـ frontend <code>fingerprintId</code> من FingerprintJS. الـ backend يبحث عن هذا الـ visitorId في <code>Employee.allowedDevices</code>. لو موجود ونشط → يسمح بالدخول. لو غير موجود لكن القائمة فارغة → يسمح. لو موجود ومعطل → يرفض. بعد login، الـ frontend يفحص حالة الجهاز كل 30 ثانية ويسجل خروج تلقائي لو عُطل.</div>
+    </div>
+
+    <div class="qa-item">
+      <div class="qa-q">لماذا لا يمكن حذف Trip إذا كان له Pilgrims مرتبطة؟</div>
+      <div class="qa-a">لسلامة البيانات (Referential Integrity). حذف رحلة مع بقاء معتمرين يشيرون إليها يسبب orphan records. الـ controller يفحص <code>Pilgrim.countDocuments({ tripId })</code> قبل الحذف.</div>
+    </div>
+
+    <div class="qa-item">
+      <div class="qa-q">ما الفرق بين Umrah و Hajj في النظام؟</div>
+      <div class="qa-a">Umrah تدير رحلات عمرة (Trip model) مع معتمرين (Pilgrim model). Hajj تدير متقدمي الحج (HajjApplicant model) مع تتبع حالات القرعة والتأشيرة والسفر والإقامة والتوريد. النظامان منفصلان تماماً لكن يشتركان في Delegate (المندوب).</div>
+    </div>
+
+    <div class="qa-item">
+      <div class="qa-q">كيف يعمل محرك التصدير لدمج بيانات من Entities مختلفة؟</div>
+      <div class="qa-a"><code>dataResolver.js</code> يحوي <code>resolveCellValue(entity, primaryTable, columnConfig, allData)</code>. عندما يريد عمود في التقرير جلب بيانات من Entity مختلف، يتبع الـ foreign keys عبر <code>RELATIONSHIPS</code> في <code>tableSchema.js</code> بشكل متكرر حتى يصل للبيانات المطلوبة. كل هذا في الذاكرة (in-memory) بدون JOINs في قاعدة البيانات.</div>
+    </div>
+
+    <div class="qa-item">
+      <div class="qa-q">ما هو GDS Parser وماذا يفعل؟</div>
+      <div class="qa-a">GDS (Global Distribution System) Parser هو محلل نصوص في <code>src/lib/gdsParser.js</code>. يحول نصوص حجوزات الطيران الخام (مثل <code>SV345 12JAN CAIJED 1230 1445 SV20K</code>) إلى حقول منظمة: شركة طيران، رقم رحلة، تاريخ، مطارات، أوقات، مقاعد. يستخدم عند لصق نص GDS في نموذج إضافة مسار طيران.</div>
+    </div>
+
+    <div class="qa-item">
+      <div class="qa-q">كيف تتم معالجة تعارض العقود الفندقية؟</div>
+      <div class="qa-a">في <code>src/lib/contractUtils.js</code>، دالة <code>hasOverlap(c, allContracts)</code> تكتشف العقود المتداخلة في نفس المدينة. تتحقق من <code>checkInDate &lt; other.checkOutDate &amp;&amp; checkOutDate &gt; other.checkInDate</code>. تُستخدم في <code>Contracts.jsx</code> لإظهار timeline مع كشف التعارض.</div>
+    </div>
+
+    <div class="qa-item">
+      <div class="qa-q">كيف يعمل نظام الـ Rate Limiting؟</div>
+      <div class="qa-a">ثلاثة limiters في <code>middleware/rateLimiter.js</code>:
+        <ul>
+          <li><strong>General</strong>: 200 طلب/دقيقة للطلبات غير GET</li>
+          <li><strong>Auth</strong>: 10 طلبات/دقيقة لـ <code>/api/auth</code></li>
+          <li><strong>Upload</strong>: 10 طلبات/15 دقيقة للملفات</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="qa-item">
+      <div class="qa-q">ما هي Singletons في قاعدة البيانات؟</div>
+      <div class="qa-a"><code>Admin</code> و <code>Setting</code>. كلاهما لديه pre-save hook يتحقق من <code>countDocuments()</code> قبل إنشاء مستند جديد. لو وجد مستنداً موجوداً، يمنع الإنشاء ويرمي خطأ 409. هذا يضمن وجود Admin واحد وإعدادات شركة واحدة فقط.</div>
+    </div>
+
+    <div class="qa-item">
+      <div class="qa-q">كيف يتم إدارة المهام (Tasks) في النظام؟</div>
+      <div class="qa-a">الـ Task model بسيط: title, description, priority, category, dueDate, completed. أي مستخدم (حتى الموظف) يمكنه إنشاء/تحديث/حذف المهام (ليس Admin-only). Dashboard يعرض عداد المهام pending/completed. الـ Task له optional createdBy يشير إلى Employee.</div>
+    </div>
+
+    <h3>📌 ملخص ختامي</h3>
+    <p><strong>MAYORCA Travel</strong> نظام متكامل ومُنتَج في مجاله — يغطي دورة حياة كاملة لإدارة رحلات العمرة والحج. قوته في:</p>
+    <ol>
+      <li>الربط بين الكيانات المتعددة (معتمر → رحلة → مندوب → عقد → طيران)</li>
+      <li>محرك التصدير المرن مع قوالب مخصصة</li>
+      <li>المصادقة المزدوجة (PIN + بصمة جهاز)</li>
+      <li>دعم اللغة العربية الكامل (RTL)</li>
+      <li>جاهزية الـ PWA للتثبيت على الأجهزة</li>
+    </ol>
+
+    <div class="warn-box">
+      <strong>نقاط الضعف المعروفة:</strong>
+      <ul style="margin-top:4px;">
+        <li>نقص الاختبارات الآلية</li>
+        <li>عدم استخدام TypeScript</li>
+        <li>الـ PDF يعتمد على print()</li>
+        <li>لا يوجد refresh tokens</li>
+        <li>بعض الحلول مؤقتة (seed IDs ثابتة، comment مُعلق)</li>
+      </ul>
+    </div>
+
+    <div class="info-box">
+      <strong>الخلاصة:</strong> النظام مناسب تماماً للاستخدام الداخلي لشركة سياحة متوسطة الحجم تدير رحلات العمرة والحج.
+    </div>
+
+  </div>
+</div>
+
+</div><!-- /.content -->
+
+<footer class="doc-footer">
+  تم إنشاء هذا التوثيق تلقائياً من تحليل الكود المصدري الكامل · <strong>MAYORCA Travel ERP</strong><br>
+  React 19 · Express · MongoDB · &copy; 2026
+</footer>
+
+</body>
+</html>
