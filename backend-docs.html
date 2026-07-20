@@ -1,0 +1,1150 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>توثيق Backend - مايوركا</title>
+  <style>
+    :root {
+      --primary: #0A192F;
+      --secondary: #C5A880;
+      --accent: #D90429;
+      --bg: #f8f9fa;
+      --card: #fff;
+      --text: #1a1a2e;
+      --muted: #6c757d;
+      --border: #e9ecef;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', 'Cairo', Tahoma, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.8;
+      padding: 20px;
+    }
+    .container { max-width: 1100px; margin: 0 auto; }
+
+    /* Header */
+    .header {
+      background: linear-gradient(135deg, var(--primary), #112240);
+      color: #fff;
+      padding: 50px 40px;
+      border-radius: 20px;
+      margin-bottom: 30px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .header::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, var(--secondary), var(--accent), var(--secondary));
+    }
+    .header h1 { font-size: 2.5em; color: var(--secondary); margin-bottom: 10px; }
+    .header p { opacity: 0.85; font-size: 1.1em; }
+    .header .version { display: inline-block; background: var(--secondary); color: var(--primary); padding: 4px 16px; border-radius: 20px; font-size: 0.85em; font-weight: bold; margin-top: 10px; }
+
+    /* TOC */
+    .toc {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 30px 35px;
+      margin-bottom: 30px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+      border: 1px solid var(--border);
+    }
+    .toc h2 { color: var(--primary); margin-bottom: 15px; font-size: 1.3em; }
+    .toc ol { columns: 2; column-gap: 40px; padding-right: 20px; }
+    .toc ol li { margin-bottom: 6px; break-inside: avoid; }
+    .toc ol li a { color: var(--primary); text-decoration: none; font-weight: 500; }
+    .toc ol li a:hover { color: var(--accent); text-decoration: underline; }
+
+    /* Cards */
+    .card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 30px 35px;
+      margin-bottom: 24px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+      border: 1px solid var(--border);
+      transition: box-shadow 0.2s;
+    }
+    .card:hover { box-shadow: 0 4px 20px rgba(0,0,0,0.1); }
+    .card h2 {
+      color: var(--primary);
+      font-size: 1.5em;
+      margin-bottom: 16px;
+      padding-bottom: 10px;
+      border-bottom: 3px solid var(--secondary);
+      display: inline-block;
+    }
+    .card h3 {
+      color: var(--primary);
+      font-size: 1.15em;
+      margin: 20px 0 10px;
+    }
+    .card h3:first-of-type { margin-top: 0; }
+    .card p { margin-bottom: 10px; }
+    .card ul, .card ol { padding-right: 25px; margin-bottom: 12px; }
+    .card ul li, .card ol li { margin-bottom: 6px; }
+
+    /* Code blocks */
+    code {
+      background: #eef1f5;
+      padding: 2px 8px;
+      border-radius: 5px;
+      font-size: 0.9em;
+      font-family: 'Fira Code', 'Courier New', monospace;
+      color: var(--accent);
+    }
+    pre {
+      background: #1e293b;
+      color: #e2e8f0;
+      padding: 18px 22px;
+      border-radius: 12px;
+      overflow-x: auto;
+      font-size: 0.9em;
+      line-height: 1.6;
+      margin: 14px 0;
+      direction: ltr;
+      text-align: left;
+      font-family: 'Fira Code', 'Courier New', monospace;
+      border: 1px solid #334155;
+    }
+    pre .comment { color: #94a3b8; }
+    pre .keyword { color: #c084fc; }
+    pre .string { color: #34d399; }
+    pre .func { color: #60a5fa; }
+    pre .const { color: #f472b6; }
+
+    /* Badges */
+    .badge {
+      display: inline-block;
+      padding: 3px 12px;
+      border-radius: 20px;
+      font-size: 0.8em;
+      font-weight: 600;
+      margin: 0 3px;
+    }
+    .badge-green { background: #d1fae5; color: #065f46; }
+    .badge-red { background: #fee2e2; color: #991b1b; }
+    .badge-blue { background: #dbeafe; color: #1e40af; }
+    .badge-yellow { background: #fef3c7; color: #92400e; }
+    .badge-purple { background: #ede9fe; color: #5b21b6; }
+
+    /* Tables */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 14px 0;
+      font-size: 0.95em;
+    }
+    th, td {
+      padding: 12px 16px;
+      text-align: right;
+      border-bottom: 1px solid var(--border);
+    }
+    th { background: var(--primary); color: #fff; font-weight: 600; }
+    th:first-child { border-radius: 0 8px 0 0; }
+    th:last-child { border-radius: 8px 0 0 0; }
+    tr:hover td { background: #f1f5f9; }
+
+    /* Flow diagram */
+    .flow {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 20px 0;
+      padding: 20px;
+      background: #1e293b;
+      border-radius: 12px;
+      direction: ltr;
+    }
+    .flow .step {
+      background: #334155;
+      color: #e2e8f0;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-size: 0.85em;
+      font-weight: 500;
+      text-align: center;
+      min-width: 80px;
+    }
+    .flow .step.highlight { background: var(--secondary); color: var(--primary); }
+    .flow .arrow { color: #64748b; font-size: 1.3em; }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      body { padding: 10px; }
+      .header { padding: 30px 20px; }
+      .header h1 { font-size: 1.8em; }
+      .card { padding: 20px; }
+      .toc ol { columns: 1; }
+      table { font-size: 0.85em; }
+      th, td { padding: 8px 10px; }
+      .flow { flex-direction: column; }
+      .flow .arrow { transform: rotate(90deg); }
+    }
+    @media print {
+      body { padding: 0; background: #fff; }
+      .card { box-shadow: none; border: 1px solid #ddd; break-inside: avoid; }
+      .header { background: var(--primary) !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .badge { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <!-- Header -->
+  <div class="header">
+    <h1>نظام مايوركا للسياحة</h1>
+    <p>توثيق الـ Backend بالكامل - Express.js + MongoDB</p>
+    <span class="version">v1.0.0</span>
+  </div>
+
+  <!-- TOC -->
+  <div class="toc">
+    <h2>📋 المحتويات</h2>
+    <ol>
+      <li><a href="#overview">نظرة عامة</a></li>
+      <li><a href="#flow">تدفق الـ Request</a></li>
+      <li><a href="#entry">نقطة الدخول (index.js)</a></li>
+      <li><a href="#middleware">الـ Middleware</a></li>
+      <li><a href="#controllers">الـ Controllers</a></li>
+      <li><a href="#routes">الـ Routes</a></li>
+      <li><a href="#validators">الـ Validators</a></li>
+      <li><a href="#models">الـ Models</a></li>
+      <li><a href="#utils">الـ Utilities</a></li>
+      <li><a href="#auth">نظام Authentication</a></li>
+      <li><a href="#perms">نظام الصلاحيات</a></li>
+      <li><a href="#activity">نظام Activity Log</a></li>
+      <li><a href="#upload">رفع الملفات</a></li>
+      <li><a href="#error">معالجة الأخطاء</a></li>
+      <li><a href="#security">الأمان</a></li>
+      <li><a href="#add-new">إزاي تضيف موديل جديد</a></li>
+      <li><a href="#env">المتغيرات البيئية</a></li>
+    </ol>
+  </div>
+
+  <!-- 1. Overview -->
+  <div class="card" id="overview">
+    <h2>1. نظرة عامة</h2>
+    <p>الـ Backend مبني على <strong>Express.js</strong> مع <strong>MongoDB</strong> (Mongoose ODM). يتبع نمط <strong>MVC</strong> (Model-View-Controller) مع طبقة Middleware قوية.</p>
+    <h3>التقنيات المستخدمة</h3>
+    <table>
+      <tr><th>التقنية</th><th>النسخة</th><th>الغرض</th></tr>
+      <tr><td>Express</td><td>^4.21.2</td><td>HTTP Server & Routing</td></tr>
+      <tr><td>Mongoose</td><td>^8.9.5</td><td>MongoDB ODM</td></tr>
+      <tr><td>jsonwebtoken</td><td>^9.0.2</td><td>JWT Authentication</td></tr>
+      <tr><td>bcryptjs</td><td>^2.4.3</td><td>Hashing passwords/PINs</td></tr>
+      <tr><td>express-validator</td><td>^7.2.1</td><td>Input validation</td></tr>
+      <tr><td>multer</td><td>^1.4.5</td><td>File uploads</td></tr>
+      <tr><td>helmet</td><td>^8.0.0</td><td>Security headers</td></tr>
+      <tr><td>express-rate-limit</td><td>^7.5.0</td><td>Rate limiting</td></tr>
+      <tr><td>winston</td><td>^3.17.0</td><td>Logging</td></tr>
+      <tr><td>morgan</td><td>^1.10.0</td><td>HTTP request log</td></tr>
+      <tr><td>sharp</td><td>^0.33.5</td><td>Image processing</td></tr>
+      <tr><td>uuid</td><td>^11.0.3</td><td>Request IDs & filenames</td></tr>
+    </table>
+
+    <h3>الهيكل العام</h3>
+    <pre>
+mayocira-api/
+├── config/          # إعدادات CORS, DB, Env
+├── controllers/     # منطق الـ API (14 Controller)
+├── middleware/      # Middlewares (7 ملفات)
+├── models/          # Mongoose Schemas (14 Model)
+├── routes/          # تعريف المسارات (15 Route)
+├── seeds/           # بيانات افتراضية (Admin + Templates)
+├── uploads/         # الملفات المرفوعة
+├── utils/           # أدوات مساعدة (5 ملفات)
+├── validators/      # التحقق من المدخلات (12 Validator)
+├── index.js         # نقطة الدخول الرئيسية
+├── .env             # المتغيرات البيئية
+└── .env.example     # نموذج المتغيرات البيئية</pre>
+  </div>
+
+  <!-- 2. Flow -->
+  <div class="card" id="flow">
+    <h2>2. تدفق الـ Request</h2>
+    <p>لما العميل يبعث طلب، بيمر على المراحل التالية بالترتيب:</p>
+    <div class="flow">
+      <span class="step">🌐 Request</span>
+      <span class="arrow">→</span>
+      <span class="step">Request ID</span>
+      <span class="arrow">→</span>
+      <span class="step">Helmet</span>
+      <span class="arrow">→</span>
+      <span class="step">CORS</span>
+      <span class="arrow">→</span>
+      <span class="step highlight">Rate Limiter</span>
+      <span class="arrow">→</span>
+      <span class="step">Body Parse</span>
+      <span class="arrow">→</span>
+      <span class="step">Morgan Log</span>
+      <span class="arrow">→</span>
+      <span class="step highlight">Auth</span>
+      <span class="arrow">→</span>
+      <span class="step highlight">Admin/Authorize</span>
+      <span class="arrow">→</span>
+      <span class="step highlight">Validate</span>
+      <span class="arrow">→</span>
+      <span class="step highlight">Controller</span>
+      <span class="arrow">→</span>
+      <span class="step">📍 Response</span>
+    </div>
+    <p style="margin-top:12px">
+      <span class="badge badge-yellow">⚠️ لو حصل خطأ في أي مرحلة → Error Handler</span>
+    </p>
+  </div>
+
+  <!-- 3. Entry Point -->
+  <div class="card" id="entry">
+    <h2>3. نقطة الدخول (index.js)</h2>
+    <p>هنا يبدأ كل شيء. الـ Express App يتم إعداده بالترتيب التالي:</p>
+    <pre><span class="comment">// 1. تحميل متغيرات البيئة والتحقق منها</span>
+require('dotenv').config();
+validateEnv();
+
+<span class="comment">// 2. الاتصال بقاعدة البيانات</span>
+connectDB();
+
+<span class="comment">// 3. إضافة Request ID لكل طلب</span>
+app.use((req, res, next) => {
+  req.id = uuidv4();
+  res.setHeader('X-Request-Id', req.id);
+  next();
+});
+
+<span class="comment">// 4. Security Headers + CORS</span>
+app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' }, contentSecurityPolicy: false }));
+app.use(cors);
+
+<span class="comment">// 5. Rate Limiting</span>
+app.use('/api/', generalLimiter);
+app.use('/api/auth', authLimiter);
+
+<span class="comment">// 6. Body Parsing (حد أقصى 10MB)</span>
+app.use(express.json({ limit: '10mb' }));
+
+<span class="comment">// 7. Morgan logging عبر Winston</span>
+app.use(morgan('combined', { stream: { write: (m) => logger.info(m.trim()) } }));
+
+<span class="comment">// 8. تركيب كل Routes</span>
+app.use('/api/auth', require('./routes/auth'));
+app.use('/api/pilgrims', require('./routes/pilgrims'));
+<span class="comment">// ... باقي الـ Routes</span>
+
+<span class="comment">// 9. Health Check</span>
+app.get('/api/health', (req, res) => { ... });
+
+<span class="comment">// 10. 404 Handler</span>
+app.use((req, res) => res.status(404).json({ success: false, error: { ... } }));
+
+<span class="comment">// 11. Global Error Handler</span>
+app.use(errorHandler);
+
+<span class="comment">// 12. Graceful Shutdown (SIGTERM / SIGINT)</span>
+process.on('SIGTERM', () => shutdown('SIGTERM'));</pre>
+    <h3>Health Check Response</h3>
+    <pre>GET /api/health
+{
+  "success": true,
+  "data": {
+    "status": "ok",               <span class="comment">// أو "degraded" لو DB disconnected</span>
+    "environment": "production",
+    "database": "connected",      <span class="comment">// حالات: connected, disconnected, connecting, disconnecting</span>
+    "timestamp": "2025-01-15T...",
+    "uptime": 12345.67,
+    "requestId": "uuid-here"
+  }
+}</pre>
+  </div>
+
+  <!-- 4. Middleware -->
+  <div class="card" id="middleware">
+    <h2>4. الـ Middleware</h2>
+    <p>ملفات في مجلد <code>middleware/</code>، كل واحد مسؤول عن وظيفة محددة:</p>
+
+    <!-- Auth -->
+    <h3>🔐 <code>auth.js</code> - المصادقة</h3>
+    <p>يتحقق من JWT Bearer Token ويحط بيانات المستخدم في <code>req.user</code>:</p>
+    <pre><span class="keyword">const</span> auth = (req, res, next) => {
+  <span class="keyword">const</span> authHeader = req.headers.authorization;
+  <span class="keyword">if</span> (!authHeader) <span class="keyword">throw</span> ApiError.unauthorized();
+
+  <span class="keyword">const</span> parts = authHeader.split(' ');
+  <span class="keyword">const</span> token = parts[1];
+
+  <span class="keyword">const</span> decoded = jwt.verify(token, process.env.JWT_SECRET, { algorithms: ['HS256'] });
+
+  req.user = {
+    id: decoded.sub,
+    role: decoded.role,         <span class="comment">// 'admin' | 'employee'</span>
+    name: decoded.name,
+    permissions: decoded.permissions || null,
+  };
+
+  next();
+};</pre>
+
+    <!-- AdminOnly -->
+    <h3>👑 <code>adminOnly.js</code> - صلاحية المدير</h3>
+    <p>يمنع الوصول للموظفين. يستخدم على عمليات الكتابة (create/update/delete):</p>
+    <pre><span class="keyword">const</span> adminOnly = (req, res, next) => {
+  <span class="keyword">if</span> (req.user.role !== 'admin')
+    <span class="keyword">return</span> next(ApiError.forbidden('Admin access only'));
+  next();
+};</pre>
+
+    <!-- Authorize -->
+    <h3>🎯 <code>authorize.js</code> - الصلاحيات التفصيلية</h3>
+    <p>يتحقق من صلاحية الموظف لـ (feature + action). مثلاً: تصدير التقارير، طباعة الكشوفات، تحميل العقود:</p>
+    <pre><span class="keyword">const</span> authorize = (feature, action) => {
+  <span class="keyword">return</span> (req, res, next) => {
+    <span class="keyword">if</span> (req.user.role === 'admin') <span class="keyword">return</span> next();  <span class="comment">// Admin عنده كل حاجة</span>
+
+    <span class="keyword">const</span> hasPermission = req.user.permissions?.[feature]?.[action] === true;
+    <span class="keyword">if</span> (hasPermission) <span class="keyword">return</span> next();
+
+    <span class="keyword">return</span> next(ApiError.forbidden(`You don't have permission`));
+  };
+};
+
+<span class="comment">// الاستخدام في Route:</span>
+router.get('/export', auth, authorize('reports', 'export'), controller.export);</pre>
+
+    <table>
+      <tr><th>Feature</th><th>Actions</th><th>الوصف</th></tr>
+      <tr><td><code>reports</code></td><td>export, print</td><td>التقارير</td></tr>
+      <tr><td><code>manifest</code></td><td>export, print</td><td>كشوفات التصدير</td></tr>
+      <tr><td><code>contracts</code></td><td>export, print, download</td><td>العقود</td></tr>
+      <tr><td><code>delegates</code></td><td>export, print</td><td>المناديب</td></tr>
+      <tr><td><code>delegateProfile</code></td><td>export, print</td><td>بروفايل المندوب</td></tr>
+      <tr><td><code>flightRoutes</code></td><td>export, print</td><td>مسارات الطيران</td></tr>
+      <tr><td><code>pilgrims</code></td><td>export</td><td>الحجاج</td></tr>
+      <tr><td><code>hajj</code></td><td>print</td><td>الحج</td></tr>
+      <tr><td><code>documents</code></td><td>download, upload</td><td>المستندات</td></tr>
+    </table>
+
+    <!-- Validate -->
+    <h3>✅ <code>validate.js</code> - التحقق من المدخلات</h3>
+    <p>يشغل express-validator rules ويرجع الأخطاء بشكل موحد:</p>
+    <pre><span class="keyword">const</span> validate = (validations) => {
+  <span class="keyword">return</span> <span class="keyword">async</span> (req, res, next) => {
+    <span class="keyword">for</span> (validation <span class="keyword">of</span> validations)
+      <span class="keyword">await</span> validation.run(req);
+
+    <span class="keyword">const</span> errors = validationResult(req);
+    <span class="keyword">if</span> (!errors.isEmpty()) {
+      <span class="keyword">const</span> details = errors.array().map(err => ({
+        field: err.path,
+        message: err.msg,
+        value: err.value,
+      }));
+      <span class="keyword">return</span> next(ApiError.badRequest('VALIDATION_ERROR', 'Invalid input', details));
+    }
+
+    <span class="comment">// تحويل الحقول الفاضية '' إلى undefined</span>
+    <span class="keyword">for</span> (key <span class="keyword">of</span> Object.keys(req.body))
+      <span class="keyword">if</span> (req.body[key] === '') req.body[key] = undefined;
+
+    next();
+  };
+};</pre>
+
+    <!-- Rate Limiter -->
+    <h3>⏱️ <code>rateLimiter.js</code> - تحديد المعدل</h3>
+    <table>
+      <tr><th>الـ Limiter</th><th>النطاق</th><th>المعدل</th><th>ملاحظات</th></tr>
+      <tr><td><code>generalLimiter</code></td><td><code>/api/</code></td><td>200 / دقيقة</td><td>ما يحسبش طلبات GET</td></tr>
+      <tr><td><code>authLimiter</code></td><td><code>/api/auth</code></td><td>10 / دقيقة</td><td>منع brute force</td></tr>
+      <tr><td><code>uploadLimiter</code></td><td>الرفع</td><td>10 / 15 دقيقة</td><td>منع رفع متكرر</td></tr>
+    </table>
+
+    <!-- Upload -->
+    <h3>📁 <code>upload.js</code> - رفع الملفات</h3>
+    <p>تلات تخزينات مختلفة مبنية على Multer:</p>
+    <pre><span class="keyword">const</span> logoUpload = multer({
+  storage: logoStorage,           <span class="comment">// مجلد logos/</span>
+  limits: { fileSize: 2 * 1024 * 1024 },  <span class="comment">// حد 2MB</span>
+  fileFilter: imageFilter,        <span class="comment">// صور فقط: JPEG, PNG, WebP, GIF</span>
+});
+
+<span class="keyword">const</span> contractUpload = multer({
+  storage: contractStorage,       <span class="comment">// مجلد contracts/</span>
+  limits: { fileSize: MAX_FILE_SIZE },    <span class="comment">// حد 20MB (قابل للتعديل)</span>
+  fileFilter: documentFilter,     <span class="comment">// صور + PDF + Word + Excel</span>
+});
+
+<span class="keyword">const</span> documentUpload = multer({
+  storage: documentStorage,       <span class="comment">// مجلد documents/</span>
+  limits: { fileSize: MAX_FILE_SIZE },
+  fileFilter: documentFilter,
+});</pre>
+    <p><span class="badge badge-green">💡 كل الملفات بتتخزن بـ UUID عشان منع التكرار والتخمين</span></p>
+
+    <!-- Error Handler -->
+    <h3>🚨 <code>errorHandler.js</code> - معالجة الأخطاء</h3>
+    <p>يتعامل مع كل أنواع الأخطاء الممكنة:</p>
+    <table>
+      <tr><th>نوع الخطأ</th><th>الشفرة</th><th>Status</th></tr>
+      <tr><td>ApiError (أخطاء مبرمجة)</td><td>حسب النوع</td><td>400-429</td></tr>
+      <tr><td>Mongoose ValidationError</td><td>VALIDATION_ERROR</td><td>400</td></tr>
+      <tr><td>CastError (ObjectId)</td><td>INVALID_ID</td><td>400</td></tr>
+      <tr><td>Duplicate key (11000)</td><td>DUPLICATE_KEY</td><td>409</td></tr>
+      <tr><td>LIMIT_FILE_SIZE (Multer)</td><td>FILE_TOO_LARGE</td><td>400</td></tr>
+      <tr><td>LIMIT_UNEXPECTED_FILE</td><td>UNEXPECTED_FILE</td><td>400</td></tr>
+      <tr><td>JSON parse error</td><td>INVALID_JSON</td><td>400</td></tr>
+      <tr><td>أي خطأ تاني</td><td>INTERNAL_ERROR</td><td>500</td></tr>
+    </table>
+  </div>
+
+  <!-- 5. Controllers -->
+  <div class="card" id="controllers">
+    <h2>5. الـ Controllers</h2>
+    <p>في مجلد <code>controllers/</code> - كل Controller مسؤول عن API معين.</p>
+
+    <h3>الوظائف الخمس الأساسية</h3>
+    <table>
+      <tr><th>الدالة</th><th>الـ Method</th><th>الوصف</th></tr>
+      <tr><td><code>getAll</code></td><td>GET</td><td>جلب كل البيانات مع Pagination, Search, Filter, Sort, Populate</td></tr>
+      <tr><td><code>getById</code></td><td>GET /:id</td><td>جلب عنصر واحد</td></tr>
+      <tr><td><code>create</code></td><td>POST</td><td>إنشاء عنصر + تسجيل Activity</td></tr>
+      <tr><td><code>update</code></td><td>PUT /:id</td><td>تحديث عنصر + تسجيل Activity</td></tr>
+      <tr><td><code>delete</code></td><td>DELETE /:id</td><td>حذف عنصر (مع التحقق من المراجع) + تسجيل Activity</td></tr>
+    </table>
+
+    <h3>نظام Pagination الموحد</h3>
+    <pre><span class="comment">// Query params:</span>
+<span class="keyword">const</span> { page = 1, limit = 50, sort = '-createdAt', search, ...filters } = req.query;
+
+pageNum = Math.max(1, parseInt(page, 10));           <span class="comment">// أقل حاجة 1</span>
+limitNum = Math.min(100, Math.max(1, parseInt(limit, 10)));  <span class="comment">// max 100</span>
+
+<span class="comment">// في الـ Response:</span>
+{
+  "success": true,
+  "data": [ ... ],
+  "pagination": {
+    "page": 1,
+    "limit": 50,
+    "total": 150,
+    "pages": 3
+  }
+}</pre>
+
+    <h3>نظام Search الموحد</h3>
+    <pre><span class="keyword">if</span> (search) {
+  <span class="keyword">const</span> regex = { $regex: search, $options: 'i' };
+  filter.$or = [
+    { name: regex },
+    { phone: regex },
+    { passportNumber: regex },
+  ];
+}</pre>
+
+    <h3>نظام Filtering</h3>
+    <pre><span class="comment">// Query params: ?gender=ذكر&visaStatus=تم&tripId=xxx</span>
+<span class="keyword">const</span> allowedFilters = ['gender', 'category', 'visaStatus', 'tripId', 'delegateId'];
+<span class="keyword">for</span> (<span class="keyword">const</span> [key, value] <span class="keyword">of</span> Object.entries(filters)) {
+  <span class="keyword">if</span> (allowedFilters.includes(key)) filter[key] = value;
+}</pre>
+
+    <h3>مثال كامل من PilgrimController</h3>
+    <pre><span class="keyword">const</span> getAll = asyncHandler(<span class="keyword">async</span> (req, res) => {
+  <span class="keyword">const</span> { page = 1, limit = 50, sort = '-createdAt', search, ...filters } = req.query;
+
+  <span class="comment">// 1. Pagination</span>
+  <span class="keyword">const</span> pageNum = Math.max(1, parseInt(page));
+  <span class="keyword">const</span> limitNum = Math.min(100, Math.max(1, parseInt(limit)));
+
+  <span class="comment">// 2. Filtering</span>
+  <span class="keyword">const</span> filter = {};
+  <span class="keyword">for</span> (<span class="keyword">const</span> [key, value] <span class="keyword">of</span> Object.entries(filters))
+    <span class="keyword">if</span> (['gender', 'category', 'visaStatus', 'tripId', 'delegateId', 'groupId'].includes(key))
+      filter[key] = value;
+
+  <span class="comment">// 3. Search (regex)</span>
+  <span class="keyword">if</span> (search) {
+    <span class="keyword">const</span> regex = { $regex: search, $options: 'i' };
+    filter.$or = [{ name: regex }, { phone: regex }, { passportNumber: regex }];
+  }
+
+  <span class="comment">// 4. Query + Count في نفس الوقت (Promise.all)</span>
+  <span class="keyword">const</span> [pilgrims, total] = <span class="keyword">await</span> Promise.all([
+    Pilgrim.find(filter)
+      .sort(sort)
+      .skip((pageNum - 1) * limitNum)
+      .limit(limitNum)
+      .populate('tripId delegateId groupId'),  <span class="comment">// يجيب البيانات المرتبطة</span>
+    Pilgrim.countDocuments(filter),
+  ]);
+
+  <span class="comment">// 5. الرد</span>
+  sendSuccess(res, pilgrims, { page: pageNum, limit: limitNum, total, pages: Math.ceil(total / limitNum) });
+});
+
+<span class="keyword">const</span> deletePilgrim = asyncHandler(<span class="keyword">async</span> (req, res, next) => {
+  <span class="keyword">const</span> pilgrim = <span class="keyword">await</span> Pilgrim.findById(req.params.id);
+  <span class="keyword">if</span> (!pilgrim) <span class="keyword">return</span> next(ApiError.notFound('Pilgrim not found'));
+
+  <span class="comment">// التحقق من عدم وجود مستندات مرتبطة</span>
+  <span class="keyword">const</span> docCount = <span class="keyword">await</span> Document.countDocuments({ pilgrimId: req.params.id });
+  <span class="keyword">if</span> (docCount > 0)
+    <span class="keyword">return</span> next(ApiError.conflict('Cannot delete pilgrim with associated documents'));
+
+  <span class="keyword">await</span> Pilgrim.findByIdAndDelete(req.params.id);
+
+  <span class="comment">// تسجيل النشاط</span>
+  <span class="keyword">await</span> Activity.create({
+    employeeId: req.user.id,
+    action: 'delete_pilgrim',
+    details: `Deleted pilgrim: ${pilgrim.name}`,
+    browserInfo: req.headers['user-agent'],
+    visitorId: req.ip,
+  });
+
+  sendSuccess(res, { message: 'Pilgrim deleted successfully' });
+});</pre>
+  </div>
+
+  <!-- 6. Routes -->
+  <div class="card" id="routes">
+    <h2>6. الـ Routes</h2>
+    <p>في مجلد <code>routes/</code> - كل Route بسيط جداً (10-15 سطر). يربط الـ HTTP methods بالـ Middleware والـ Controller.</p>
+
+    <h3>النمط الثابت</h3>
+    <pre><span class="keyword">const</span> router = require('express').Router();
+<span class="keyword">const</span> auth = require('../middleware/auth');
+<span class="keyword">const</span> adminOnly = require('../middleware/adminOnly');
+<span class="keyword">const</span> validate = require('../middleware/validate');
+<span class="keyword">const</span> { createRules, updateRules } = require('../validators/pilgrim');
+<span class="keyword">const</span> ctrl = require('../controllers/pilgrimController');
+
+router.get('/',        auth,                  ctrl.getAll);     <span class="comment">// قراءة - أي مستخدم</span>
+router.get('/:id',     auth,                  ctrl.getById);    <span class="comment">// قراءة - أي مستخدم</span>
+router.post('/',       auth, adminOnly, validate(createRules), ctrl.create);    <span class="comment">// كتابة - أدمن</span>
+router.put('/:id',     auth, adminOnly, validate(updateRules), ctrl.update);    <span class="comment">// كتابة - أدمن</span>
+router.delete('/:id',  auth, adminOnly,        ctrl.delete);    <span class="comment">// كتابة - أدمن</span>
+
+module.exports = router;</pre>
+
+    <h3>جميع مسارات API</h3>
+    <table>
+      <tr><th>المسار</th><th>الميثود</th><th>Auth</th><th>Admin Only</th><th>الوصف</th></tr>
+      <tr><td><code>/api/auth/login</code></td><td>POST</td><td><span class="badge badge-red">لا</span></td><td>-</td><td>تسجيل الدخول</td></tr>
+      <tr><td><code>/api/auth/verify</code></td><td>GET</td><td><span class="badge badge-green">نعم</span></td><td>-</td><td>التحقق من التوكن</td></tr>
+      <tr><td><code>/api/auth/me</code></td><td>GET</td><td><span class="badge badge-green">نعم</span></td><td>-</td><td>بيانات المستخدم</td></tr>
+      <tr><td><code>/api/auth/change-pin</code></td><td>POST</td><td><span class="badge badge-green">نعم</span></td><td>-</td><td>تغيير الرقم السري</td></tr>
+      <tr><td><code>/api/pilgrims</code></td><td>CRUD</td><td><span class="badge badge-green">نعم</span></td><td>Write</td><td>الحجاج</td></tr>
+      <tr><td><code>/api/trips</code></td><td>CRUD</td><td><span class="badge badge-green">نعم</span></td><td>Write</td><td>الرحلات</td></tr>
+      <tr><td><code>/api/delegates</code></td><td>CRUD</td><td><span class="badge badge-green">نعم</span></td><td>Write</td><td>المناديب</td></tr>
+      <tr><td><code>/api/employees</code></td><td>CRUD</td><td><span class="badge badge-green">نعم</span></td><td>Write</td><td>الموظفين</td></tr>
+      <tr><td><code>/api/groups</code></td><td>CRUD</td><td><span class="badge badge-green">نعم</span></td><td>Write</td><td>المجموعات</td></tr>
+      <tr><td><code>/api/flight-routes</code></td><td>CRUD</td><td><span class="badge badge-green">نعم</span></td><td>Write</td><td>مسارات الطيران</td></tr>
+      <tr><td><code>/api/contracts</code></td><td>CRUD</td><td><span class="badge badge-green">نعم</span></td><td>Write</td><td>عقود الفنادق</td></tr>
+      <tr><td><code>/api/documents</code></td><td>CRUD</td><td><span class="badge badge-green">نعم</span></td><td>Write</td><td>المستندات</td></tr>
+      <tr><td><code>/api/hajj-applicants</code></td><td>CRUD</td><td><span class="badge badge-green">نعم</span></td><td>Write</td><td>متقدمي الحج</td></tr>
+      <tr><td><code>/api/tasks</code></td><td>CRUD</td><td><span class="badge badge-green">نعم</span></td><td>Write</td><td>المهام</td></tr>
+      <tr><td><code>/api/templates</code></td><td>CRUD</td><td><span class="badge badge-green">نعم</span></td><td>Write</td><td>قوالب التصدير</td></tr>
+      <tr><td><code>/api/settings</code></td><td>GET/PUT</td><td><span class="badge badge-green">نعم</span></td><td>PUT</td><td>الإعدادات</td></tr>
+      <tr><td><code>/api/dashboard</code></td><td>GET</td><td><span class="badge badge-green">نعم</span></td><td>-</td><td>إحصائيات</td></tr>
+      <tr><td><code>/api/activities</code></td><td>GET/POST</td><td><span class="badge badge-green">نعم</span></td><td>-</td><td>نشاطات + بصمات</td></tr>
+      <tr><td><code>/api/files/:type/:filename</code></td><td>GET</td><td><span class="badge badge-green">نعم</span></td><td>-</td><td>تحميل الملفات</td></tr>
+      <tr><td><code>/api/health</code></td><td>GET</td><td><span class="badge badge-red">لا</span></td><td>-</td><td>حالة السيرفر</td></tr>
+    </table>
+  </div>
+
+  <!-- 7. Validators -->
+  <div class="card" id="validators">
+    <h2>7. الـ Validators</h2>
+    <p>في مجلد <code>validators/</code>. كل Validator بيعرف القواعد (rules) للـ create والـ update:</p>
+
+    <h3>مثال من Pilgrim Validator</h3>
+    <pre><span class="keyword">const</span> { body } = require('express-validator');
+
+<span class="keyword">const</span> createRules = [
+  body('name').trim().notEmpty().withMessage('Pilgrim name is required'),
+  body('gender').optional().isIn(['ذكر', 'أنثى']).withMessage('Gender must be ذكر or أنثى'),
+  body('category').optional().isIn(['بالغ', 'طفل', 'رضيع']),
+  body('visaStatus').optional().isIn(['مطلوب', 'تم', 'غير مطلوب', 'قيد التنفيذ']),
+  body('tripId').optional({ values: 'falsy' }).isMongoId(),
+  body('delegateId').optional({ values: 'falsy' }).isMongoId(),
+  body('hotelNames').optional().isArray(),
+];
+
+<span class="comment">// updateRules هي نفسها لكن كل الحقول optional</span></pre>
+
+    <h3>أنواع التحقق المستخدمة</h3>
+    <table>
+      <tr><th>الدالة</th><th>الغرض</th></tr>
+      <tr><td><code>.notEmpty()</code></td><td>الحقل مطلوب ومش فاضي</td></tr>
+      <tr><td><code>.isIn([...])</code></td><td>القيمة من ضمن قائمة محددة</td></tr>
+      <tr><td><code>.isMongoId()</code></td><td>MongoDB ObjectID صحيح</td></tr>
+      <tr><td><code>.isArray()</code></td><td>مصفوفة</td></tr>
+      <tr><td><code>.isBoolean()</code></td><td>Boolean</td></tr>
+      <tr><td><code>.isInt({ min, max })</code></td><td>رقم صحيح في نطاق</td></tr>
+      <tr><td><code>.isISO8601()</code></td><td>تاريخ بصيغة ISO</td></tr>
+      <tr><td><code>.optional()</code></td><td>الحقل مش إجباري</td></tr>
+      <tr><td><code>.optional({ values: 'falsy' })</code></td><td>يقبل null, undefined, ''</td></tr>
+      <tr><td><code>.trim()</code></td><td>إزالة المسافات</td></tr>
+    </table>
+  </div>
+
+  <!-- 8. Models -->
+  <div class="card" id="models">
+    <h2>8. الـ Models</h2>
+    <p>في مجلد <code>models/</code> - 14 موديل Mongoose:</p>
+    <table>
+      <tr><th>الموديل</th><th>الحقول الرئيسية</th><th>الغرض</th></tr>
+      <tr><td><code>Admin</code></td><td>name, passwordHash, role</td><td>مدير النظام (singleton)</td></tr>
+      <tr><td><code>Employee</code></td><td>name, passwordHash, allowedDevices[], permissions{}</td><td>موظف بصلاحيات</td></tr>
+      <tr><td><code>Pilgrim</code></td><td>name, passportNumber, visaStatus, barcodeStatus, hotelNames[], tripId, delegateId</td><td>الحاج</td></tr>
+      <tr><td><code>Trip</code></td><td>tripCode, travelDate, returnDate, status, flightRouteId, meccaContractId, medinaContractId</td><td>رحلة عمرة</td></tr>
+      <tr><td><code>Delegate</code></td><td>code, nameAr, phoneEgypt, registrationStatus</td><td>مندوب (مشرف خارجي)</td></tr>
+      <tr><td><code>Contract</code></td><td>name, city (Makkah/Madinah), hotel info, room counts, checkIn/Out</td><td>عقد فندق</td></tr>
+      <tr><td><code>FlightRoute</code></td><td>airlineName, departure/return flights, GDS data, seat blocks</td><td>مسار طيران</td></tr>
+      <tr><td><code>HajjApplicant</code></td><td>nationalId, lotteryStatus, visa/travel/accommodation/supply status</td><td>متقدم حج</td></tr>
+      <tr><td><code>Document</code></td><td>documentType, storedFilename, pilgrimId</td><td>مستند مرفوع</td></tr>
+      <tr><td><code>Group</code></td><td>name, notes</td><td>مجموعة حجاج</td></tr>
+      <tr><td><code>Task</code></td><td>title, priority, dueDate, completed, createdBy</td><td>مهمة/ToDo</td></tr>
+      <tr><td><code>Template</code></td><td>name, config (Mixed/JSON)</td><td>قالب تصدير</td></tr>
+      <tr><td><code>Setting</code></td><td>companyNameAr/En, companyLogo, brandingColor, exportFormat</td><td>إعدادات النظام (singleton)</td></tr>
+      <tr><td><code>Activity</code></td><td>employeeId, action, details, visitorId, browserInfo, type, os, device</td><td>سجل الأنشطة + بصمات الأجهزة</td></tr>
+    </table>
+  </div>
+
+  <!-- 9. Utilities -->
+  <div class="card" id="utils">
+    <h2>9. الـ Utilities</h2>
+
+    <h3>📌 <code>ApiError.js</code> - كلاس الأخطاء المخصص</h3>
+    <pre><span class="keyword">class</span> ApiError <span class="keyword">extends</span> Error {
+  <span class="func">constructor</span>(statusCode, code, message, details = null) {
+    <span class="keyword">super</span>(message);
+    <span class="keyword">this</span>.statusCode = statusCode;
+    <span class="keyword">this</span>.code = code;
+    <span class="keyword">this</span>.details = details;
+    <span class="keyword">this</span>.isOperational = <span class="keyword">true</span>;
+  }
+
+  <span class="keyword">static</span> <span class="func">badRequest</span>(code, message, details)  { <span class="keyword">return new</span> ApiError(400, code, message, details); }
+  <span class="keyword">static</span> <span class="func">unauthorized</span>(message)              { <span class="keyword">return new</span> ApiError(401, 'UNAUTHORIZED', message); }
+  <span class="keyword">static</span> <span class="func">forbidden</span>(message)                 { <span class="keyword">return new</span> ApiError(403, 'FORBIDDEN', message); }
+  <span class="keyword">static</span> <span class="func">notFound</span>(message)                   { <span class="keyword">return new</span> ApiError(404, 'NOT_FOUND', message); }
+  <span class="keyword">static</span> <span class="func">conflict</span>(message)                   { <span class="keyword">return new</span> ApiError(409, 'CONFLICT', message); }
+  <span class="keyword">static</span> <span class="func">tooMany</span>(message)                    { <span class="keyword">return new</span> ApiError(429, 'RATE_LIMITED', message); }
+}
+
+<span class="comment">// الاستخدام:</span>
+<span class="keyword">return</span> next(ApiError.notFound('Pilgrim not found'));
+<span class="keyword">return</span> next(ApiError.conflict('Cannot delete with associated documents'));
+<span class="keyword">return</span> next(ApiError.badRequest('VALIDATION_ERROR', 'Invalid data', details));</pre>
+
+    <h3>📌 <code>asyncHandler.js</code> - معالج الـ Async</h3>
+    <p>يلف الـ async function عشان يمسك الأخطاء من غير try/catch:</p>
+    <pre><span class="keyword">const</span> asyncHandler = (fn) => {
+  <span class="keyword">return</span> (req, res, next) => {
+    Promise.resolve(fn(req, res, next)).catch(next);
+  };
+};</pre>
+
+    <h3>📌 <code>response.js</code> - الردود الموحدة</h3>
+    <pre><span class="keyword">const</span> sendSuccess = (res, data, pagination = null, statusCode = 200) => {
+  <span class="keyword">const</span> body = { success: <span class="keyword">true</span>, data };
+  <span class="keyword">if</span> (pagination) body.pagination = pagination;
+  <span class="keyword">return</span> res.status(statusCode).json(body);
+};
+
+<span class="keyword">const</span> sendError = (res, err) => {
+  <span class="keyword">const</span> statusCode = err.statusCode || 500;
+  <span class="keyword">return</span> res.status(statusCode).json({
+    success: <span class="keyword">false</span>,
+    error: {
+      code: err.code || 'INTERNAL_ERROR',
+      message: err.message,
+      details: err.details,
+    },
+  });
+};</pre>
+
+    <h3>📌 <code>jwt.js</code> - JWT Token</h3>
+    <pre><span class="keyword">const</span> signToken = (payload) => {
+  <span class="keyword">return</span> jwt.sign(payload, process.env.JWT_SECRET, {
+    algorithm: 'HS256',
+    expiresIn: process.env.JWT_EXPIRES_IN || '24h',
+  });
+};</pre>
+
+    <h3>📌 <code>logger.js</code> - التسجيل (Winston)</h3>
+    <pre><span class="keyword">const</span> logger = winston.createLogger({
+  level: process.env.LOG_LEVEL || 'info',
+  transports: [
+    <span class="keyword">new</span> winston.transports.File({ filename: 'error.log', level: 'error' }),    <span class="comment">// 5MB × 5 files</span>
+    <span class="keyword">new</span> winston.transports.File({ filename: 'combined.log' }),                <span class="comment">// 10MB × 3 files</span>
+  ],
+});
+
+<span class="keyword">if</span> (process.env.NODE_ENV !== 'production')
+  logger.add(<span class="keyword">new</span> winston.transports.Console({ format: consoleFormat }));
+
+<span class="comment">// الاستخدام:</span>
+logger.info(`User logged in: ${name}`);
+logger.warn(`Failed login attempt for: ${name}`);
+logger.error({ requestId: req.id, message: err.message, stack: err.stack });</pre>
+  </div>
+
+  <!-- 10. Auth System -->
+  <div class="card" id="auth">
+    <h2>10. نظام Authentication</h2>
+
+    <h3>تسجيل الدخول (Login Flow)</h3>
+    <pre><span class="keyword">const</span> login = asyncHandler(<span class="keyword">async</span> (req, res, next) => {
+  <span class="keyword">const</span> { name, pin, fingerprintId } = req.body;
+
+  <span class="comment">// 1. البحث: Admin → Employee</span>
+  <span class="keyword">let</span> user = <span class="keyword">await</span> Admin.findOne({ name });
+  <span class="keyword">let</span> role = 'admin';
+  <span class="keyword">if</span> (!user) {
+    user = <span class="keyword">await</span> Employee.findOne({ name });
+    role = 'employee';
+  }
+
+  <span class="comment">// 2. التحقق من PIN (bcrypt)</span>
+  <span class="keyword">if</span> (!user || !(<span class="keyword">await</span> bcrypt.compare(pin, user.passwordHash)))
+    <span class="keyword">return</span> next(ApiError.unauthorized('Invalid name or PIN'));
+
+  <span class="comment">// 3. التحقق من الجهاز (للموظفين فقط)</span>
+  <span class="keyword">if</span> (role === 'employee' && user.allowedDevices?.length > 0) {
+    <span class="keyword">const</span> deviceAllowed = user.allowedDevices
+      .some(d => d.visitorId === fingerprintId && d.active);
+    <span class="keyword">if</span> (!deviceAllowed)
+      <span class="keyword">return</span> next(ApiError.unauthorized('جهاز غير مصرح به'));
+  }
+
+  <span class="comment">// 4. إنشاء JWT Token</span>
+  <span class="keyword">const</span> payload = { sub: user._id, role, name: user.name };
+  <span class="keyword">if</span> (role === 'employee') payload.permissions = user.permissions;
+  <span class="keyword">const</span> token = signToken(payload);
+
+  <span class="comment">// 5. تسجيل النشاط</span>
+  <span class="keyword">await</span> Activity.create({ employeeId: user._id, action: 'تسجيل دخول', ... });
+
+  sendSuccess(res, { token, user: { id: user._id, name, role, permissions } });
+});</pre>
+
+    <h3>أنواع المستخدمين</h3>
+    <table>
+      <tr><th>النوع</th><th>Model</th><th>الصلاحيات</th><th>تقييد الأجهزة</th></tr>
+      <tr><td><span class="badge badge-purple">Admin</span></td><td>Admin</td><td>كل الصلاحيات تلقائياً</td><td>لا</td></tr>
+      <tr><td><span class="badge badge-blue">Employee</span></td><td>Employee</td><td>صلاحيات تفصيلية (permissions{})</td><td>ممكن (allowedDevices[])</td></tr>
+    </table>
+
+    <h3>JWT Payload</h3>
+    <pre><span class="comment">// Admin:</span>
+{ sub: "userId", role: "admin", name: "admin", iat: ..., exp: ... }
+
+<span class="comment">// Employee:</span>
+{ sub: "userId", role: "employee", name: "Mohamed",
+  permissions: { reports: { export: true, print: false }, ... },
+  iat: ..., exp: ... }</pre>
+  </div>
+
+  <!-- 11. Permissions -->
+  <div class="card" id="perms">
+    <h2>11. نظام الصلاحيات</h2>
+    <p>نظام صلاحيات متكامل يشمل الـ Backend والـ Frontend:</p>
+
+    <h3>في الـ Backend (authorize middleware)</h3>
+    <p>الـ authorize middleware بياخد feature + action وبيتحقق من <code>req.user.permissions[feature][action]</code>:</p>
+    <pre><span class="comment">// في Route:</span>
+router.get('/export/<span class="string">:format</span>', auth, authorize('reports', 'export'), controller.export);
+
+<span class="comment">// في الـ Employee Model:</span>
+permissions: {
+  reports:    { export: <span class="keyword">true</span>,  print: <span class="keyword">false</span> },
+  contracts:  { export: <span class="keyword">true</span>,  print: <span class="keyword">true</span>,  download: <span class="keyword">false</span> },
+  delegates:  { export: <span class="keyword">false</span>, print: <span class="keyword">true</span> },
+  pilgrims:   { export: <span class="keyword">true</span> },
+  documents:  { download: <span class="keyword">true</span>, upload: <span class="keyword">false</span> },
+  flightRoutes: { export: <span class="keyword">false</span>, print: <span class="keyword">false</span> },
+  hajj:       { print: <span class="keyword">true</span> },
+  manifest:   { export: <span class="keyword">false</span>, print: <span class="keyword">true</span> },
+  delegateProfile: { export: <span class="keyword">false</span>, print: <span class="keyword">true</span> },
+}</pre>
+
+    <h3>في الـ Frontend (AuthContext + Can component)</h3>
+    <pre><span class="keyword">const</span> can = (feature, action) => {
+  <span class="keyword">if</span> (user.type === 'admin') <span class="keyword">return true</span>;  <span class="comment">// Admin عنده كل حاجة</span>
+  <span class="keyword">return</span> user.permissions?.[feature]?.[action] === true;
+};
+
+<span class="comment">// الاستخدام في JSX:</span>
+&lt;Can feature="contracts" action="download"&gt;
+  &lt;button&gt;تحميل العقد&lt;/button&gt;
+&lt;/Can&gt;</pre>
+  </div>
+
+  <!-- 12. Activity -->
+  <div class="card" id="activity">
+    <h2>12. نظام Activity Log</h2>
+    <p>كل عملية create/update/delete بتسجل Activity. كمان كل محاولة دخول (ناجحة أو فاشلة) بتتسجل:</p>
+
+    <h3>Activity Schema</h3>
+    <pre>{
+  employeeId: ObjectId,        <span class="comment">// المستخدم (أو null لو فاشلة)</span>
+  action: String,              <span class="comment">// create_pilgrim, update_trip, delete_contract, تسجيل دخول</span>
+  details: String,             <span class="comment">// وصف العملية</span>
+  browserInfo: String,         <span class="comment">// User-Agent</span>
+  visitorId: String,           <span class="comment">// بصمة المتصفح</span>
+  type: String,                <span class="comment">// 'activity' | 'fingerprint'</span>
+  screen: String,              <span class="comment">// دقة الشاشة</span>
+  os: String,                  <span class="comment">// Windows, MacOS, Android...</span>
+  device: String,              <span class="comment">// Desktop, Mobile, Tablet</span>
+  isActive: Boolean,           <span class="comment">// حالة الجهاز (true/false)</span>
+}</pre>
+
+    <h3>إزاي بيتسجل الـ Activity في Controller:</h3>
+    <pre><span class="keyword">await</span> Activity.create({
+  employeeId: req.user.id,
+  action: 'create_pilgrim',
+  details: `Created pilgrim: ${pilgrim.name}`,
+  browserInfo: req.headers['user-agent'] || '',
+  visitorId: req.ip,
+});
+
+<span class="comment">// للمحاولات الفاشلة:</span>
+<span class="keyword">await</span> Activity.create({
+  employeeId: null,
+  action: 'محاولة دخول فاشلة',
+  details: `فشل تسجيل دخول للموظف: ${name}`,
+  visitorId: fingerprintId || req.ip,
+  type: 'activity',
+});</pre>
+
+    <h3>الجهاز ونظام Fingerprint</h3>
+    <p>الـ Frontend بيستخدم <code>@fingerprintjs/fingerprintjs</code> عشان يولد visitorId فريد لكل متصفح. بعد تسجيل الدخول، بيسجل الجهاز في Activity. المدير يقدر يفعل/يعطل الأجهزة من الـ Settings.</p>
+    <pre><span class="comment">// لو الجهاز معطل → تسجيل خروج تلقائي</span>
+<span class="comment">// الـ AuthContext بيعمل poll كل 30 ثانية</span>
+setInterval(checkDeviceStatus, 30000);</pre>
+  </div>
+
+  <!-- 13. Upload -->
+  <div class="card" id="upload">
+    <h2>13. رفع الملفات</h2>
+    <p>تلات أنواع رفع باستخدام Multer:</p>
+    <table>
+      <tr><th>النوع</th><th>المجلد</th><th>الحد الأقصى</th><th>الصيغ المسموحة</th></tr>
+      <tr><td><code>logoUpload</code></td><td>uploads/logos/</td><td>2MB</td><td>الصور فقط (JPEG, PNG, WebP, GIF)</td></tr>
+      <tr><td><code>contractUpload</code></td><td>uploads/contracts/</td><td>20MB*</td><td>صور + PDF + Word + Excel</td></tr>
+      <tr><td><code>documentUpload</code></td><td>uploads/documents/</td><td>20MB*</td><td>صور + PDF + Word + Excel</td></tr>
+    </table>
+    <p><small>*الحد قابل للتعديل من متغير <code>MAX_FILE_SIZE_MB</code></small></p>
+
+    <h3>تسليم الملفات</h3>
+    <p>الملفات بتتسلم عبر <code>/api/files/:type/:filename</code> مع JWT Auth وحماية من Path Traversal:</p>
+    <pre>GET /api/files/contracts/uuid-file.pdf
+<span class="comment">// Authorization: Bearer &lt;token&gt;</span></pre>
+  </div>
+
+  <!-- 14. Error Handling -->
+  <div class="card" id="error">
+    <h2>14. معالجة الأخطاء</h2>
+    <p>كل الأخطاء بتمر على <code>errorHandler.js</code> اللي بيرد بنظام موحد:</p>
+
+    <h3>الشكل الموحد للرد في حالة الخطأ</h3>
+    <pre>{
+  "success": false,
+  "error": {
+    "code": "VALIDATION_ERROR",     <span class="comment">// كود الخطأ</span>
+    "message": "Invalid input data", <span class="comment">// وصف مختصر</span>
+    "details": [                     <span class="comment">// تفاصيل إضافية (اختياري)</span>
+      { "field": "name", "message": "Pilgrim name is required", "value": "" }
+    ]
+  }
+}</pre>
+
+    <h3>سيناريوهات الأخطاء المختلفة</h3>
+    <table>
+      <tr><th>السيناريو</th><th>الـ Response</th></tr>
+      <tr><td>مش عايز الفاليويشن</td><td><code>{ code: "VALIDATION_ERROR", status: 400 }</code></td></tr>
+      <tr><td>ObjectId غلط</td><td><code>{ code: "INVALID_ID", status: 400 }</code></td></tr>
+      <tr><td>مش عارف التوكن</td><td><code>{ code: "UNAUTHORIZED", status: 401 }</code></td></tr>
+      <tr><td>مش عايز الصلاحية</td><td><code>{ code: "FORBIDDEN", status: 403 }</code></td></tr>
+      <tr><td>العنصر مش موجود</td><td><code>{ code: "NOT_FOUND", status: 404 }</code></td></tr>
+      <tr><td>في بيانات مرتبطة (ماينفعش الحذف)</td><td><code>{ code: "CONFLICT", status: 409 }</code></td></tr>
+      <tr><td>تكرر القيمة (unique)</td><td><code>{ code: "DUPLICATE_KEY", status: 409 }</code></td></tr>
+      <tr><td>كتير طلبات</td><td><code>{ code: "RATE_LIMITED", status: 429 }</code></td></tr>
+      <tr><td>حجم الملف كبير</td><td><code>{ code: "FILE_TOO_LARGE", status: 400 }</code></td></tr>
+      <tr><td>JSON مش صحيح</td><td><code>{ code: "INVALID_JSON", status: 400 }</code></td></tr>
+      <tr><td>أي خطأ تاني</td><td><code>{ code: "INTERNAL_ERROR", status: 500 }</code></td></tr>
+    </table>
+  </div>
+
+  <!-- 15. Security -->
+  <div class="card" id="security">
+    <h2>15. الأمان</h2>
+    <table>
+      <tr><th>الميزة</th><th>التنفيذ</th></tr>
+      <tr><td><strong>JWT Authentication</strong></td><td>كل Routes (عدا /login و /health) محمية بـ Bearer Token</td></tr>
+      <tr><td><strong>Rate Limiting</strong></td><td>200 req/min عام + 10 req/min للـ Auth + 10 req/15min للرفع</td></tr>
+      <tr><td><strong>CORS</strong></td><td>White-list based (من المتغيرات البيئية)</td></tr>
+      <tr><td><strong>Helmet</strong></td><td>Security headers (CSP معطل عشان يكون intentional)</td></tr>
+      <tr><td><strong>Input Validation</strong></td><td>express-validator على كل Routes الكتابة</td></tr>
+      <tr><td><strong>File Upload Protection</strong></td><td>Type filtering + Size limits + UUID filenames</td></tr>
+      <tr><td><strong>Protected File Serving</strong></td><td>JWT مطلوب + Path traversal protection</td></tr>
+      <tr><td><strong>Body Size Limit</strong></td><td>10MB max</td></tr>
+      <tr><td><strong>Device Authorization</strong></td><td>بصمة متصفح للموظفين</td></tr>
+      <tr><td><strong>Role-Based Permissions</strong></td><td>صلاحيات تفصيلية لكل ميزة</td></tr>
+      <tr><td><strong>Request ID</strong></td><td>UUID لكل طلب للتتبع</td></tr>
+      <tr><td><strong>Activity Logging</strong></td><td>كل عملية create/update/delete + login attempts</td></tr>
+      <tr><td><strong>Graceful Shutdown</strong></td><td>قفل MongoDB بهدوء عند إيقاف السيرفر</td></tr>
+      <tr><td><strong>PIN Hashing</strong></td><td>bcrypt مع 12 round</td></tr>
+    </table>
+  </div>
+
+  <!-- 16. Add New -->
+  <div class="card" id="add-new">
+    <h2>16. إزاي تضيف موديل جديد (دليل المطور)</h2>
+    <p>خطوات إضافة API جديد كامل:</p>
+
+    <h3>الخطوة 1: إنشاء الـ Model</h3>
+    <pre><span class="comment">// models/NewEntity.js</span>
+<span class="keyword">const</span> mongoose = require('mongoose');
+
+<span class="keyword">const</span> newEntitySchema = <span class="keyword">new</span> mongoose.Schema({
+  name:        { type: String, required: <span class="keyword">true</span>, trim: <span class="keyword">true</span> },
+  description: { type: String, default: '' },
+  status:      { type: String, <span class="keyword">enum</span>: ['نشط', 'غير نشط'], default: 'نشط' },
+  relatedId:   { type: mongoose.Schema.Types.ObjectId, ref: 'Pilgrim' },
+  quantity:    { type: Number, default: 0 },
+}, { timestamps: <span class="keyword">true</span> });
+
+module.exports = mongoose.model('NewEntity', newEntitySchema);</pre>
+
+    <h3>الخطوة 2: إنشاء الـ Validator</h3>
+    <pre><span class="comment">// validators/newEntity.js</span>
+<span class="keyword">const</span> { body } = require('express-validator');
+
+<span class="keyword">const</span> createRules = [
+  body('name').trim().notEmpty().withMessage('Name is required'),
+  body('status').optional().isIn(['نشط', 'غير نشط']),
+  body('relatedId').optional({ values: 'falsy' }).isMongoId(),
+  body('quantity').optional().isInt({ min: 0 }),
+];
+
+<span class="keyword">const</span> updateRules = [
+  body('name').optional().trim().notEmpty(),
+  body('status').optional().isIn(['نشط', 'غير نشط']),
+  body('relatedId').optional({ values: 'falsy' }).isMongoId(),
+  body('quantity').optional().isInt({ min: 0 }),
+];
+
+module.exports = { createRules, updateRules };</pre>
+
+    <h3>الخطوة 3: إنشاء الـ Controller</h3>
+    <pre><span class="comment">// controllers/newEntityController.js</span>
+<span class="keyword">const</span> NewEntity = require('../models/NewEntity');
+<span class="keyword">const</span> Activity = require('../models/Activity');
+<span class="keyword">const</span> asyncHandler = require('../utils/asyncHandler');
+<span class="keyword">const</span> ApiError = require('../utils/ApiError');
+<span class="keyword">const</span> { sendSuccess } = require('../utils/response');
+
+<span class="keyword">const</span> getAll = asyncHandler(<span class="keyword">async</span> (req, res) => {
+  <span class="keyword">const</span> { page = 1, limit = 50, sort = '-createdAt', search, ...filters } = req.query;
+  <span class="keyword">const</span> pageNum = Math.max(1, parseInt(page));
+  <span class="keyword">const</span> limitNum = Math.min(100, Math.max(1, parseInt(limit)));
+
+  <span class="keyword">const</span> filter = {};
+  <span class="keyword">if</span> (search) filter.name = { $regex: search, $options: 'i' };
+  <span class="keyword">for</span> (<span class="keyword">const</span> [k, v] <span class="keyword">of</span> Object.entries(filters))
+    <span class="keyword">if</span> (['status', 'relatedId'].includes(k)) filter[k] = v;
+
+  <span class="keyword">const</span> [items, total] = <span class="keyword">await</span> Promise.all([
+    NewEntity.find(filter).sort(sort).skip((pageNum-1)*limitNum).limit(limitNum).populate('relatedId'),
+    NewEntity.countDocuments(filter),
+  ]);
+
+  sendSuccess(res, items, { page: pageNum, limit: limitNum, total, pages: Math.ceil(total/limitNum) });
+});
+
+<span class="keyword">const</span> getById = asyncHandler(<span class="keyword">async</span> (req, res, next) => {
+  <span class="keyword">const</span> item = <span class="keyword">await</span> NewEntity.findById(req.params.id).populate('relatedId');
+  <span class="keyword">if</span> (!item) <span class="keyword">return</span> next(ApiError.notFound('Not found'));
+  sendSuccess(res, item);
+});
+
+<span class="keyword">const</span> create = asyncHandler(<span class="keyword">async</span> (req, res) => {
+  <span class="keyword">const</span> item = <span class="keyword">await</span> NewEntity.create(req.body);
+  <span class="keyword">await</span> Activity.create({ employeeId: req.user.id, action: 'create_newEntity', details: `Created: ${item.name}` });
+  sendSuccess(res, item, null, 201);
+});
+
+<span class="keyword">const</span> update = asyncHandler(<span class="keyword">async</span> (req, res, next) => {
+  <span class="keyword">const</span> item = <span class="keyword">await</span> NewEntity.findByIdAndUpdate(req.params.id, req.body, { new: <span class="keyword">true</span>, runValidators: <span class="keyword">true</span> });
+  <span class="keyword">if</span> (!item) <span class="keyword">return</span> next(ApiError.notFound('Not found'));
+  <span class="keyword">await</span> Activity.create({ employeeId: req.user.id, action: 'update_newEntity', details: `Updated: ${item.name}` });
+  sendSuccess(res, item);
+});
+
+<span class="keyword">const</span> deleteItem = asyncHandler(<span class="keyword">async</span> (req, res, next) => {
+  <span class="keyword">const</span> item = <span class="keyword">await</span> NewEntity.findByIdAndDelete(req.params.id);
+  <span class="keyword">if</span> (!item) <span class="keyword">return</span> next(ApiError.notFound('Not found'));
+  <span class="keyword">await</span> Activity.create({ employeeId: req.user.id, action: 'delete_newEntity', details: `Deleted: ${item.name}` });
+  sendSuccess(res, { message: 'Deleted successfully' });
+});
+
+module.exports = { getAll, getById, create, update, delete: deleteItem };</pre>
+
+    <h3>الخطوة 4: إنشاء الـ Route</h3>
+    <pre><span class="comment">// routes/newEntities.js</span>
+<span class="keyword">const</span> router = require('express').Router();
+<span class="keyword">const</span> auth = require('../middleware/auth');
+<span class="keyword">const</span> adminOnly = require('../middleware/adminOnly');
+<span class="keyword">const</span> validate = require('../middleware/validate');
+<span class="keyword">const</span> { createRules, updateRules } = require('../validators/newEntity');
+<span class="keyword">const</span> ctrl = require('../controllers/newEntityController');
+
+router.get('/',        auth,                  ctrl.getAll);
+router.get('/:id',     auth,                  ctrl.getById);
+router.post('/',       auth, adminOnly, validate(createRules), ctrl.create);
+router.put('/:id',     auth, adminOnly, validate(updateRules), ctrl.update);
+router.delete('/:id',  auth, adminOnly,        ctrl.delete);
+
+module.exports = router;</pre>
+
+    <h3>الخطوة 5: التسجيل في index.js</h3>
+    <pre><span class="comment">// في mayocira-api/index.js</span>
+app.use('/api/new-entities', require('./routes/newEntities'));</pre>
+  </div>
+
+  <!-- 17. Env -->
+  <div class="card" id="env">
+    <h2>17. المتغيرات البيئية</h2>
+    <pre>NODE_ENV=development           <span class="comment">// بيئة التشغيل</span>
+PORT=5000                       <span class="comment">// منفذ السيرفر</span>
+MONGODB_URI=mongodb+srv://...   <span class="comment">// رابط قاعدة البيانات</span>
+JWT_SECRET=your-secret-key      <span class="comment">// مفتاح JWT السري</span>
+JWT_EXPIRES_IN=24h              <span class="comment">// مدة صلاحية التوكن</span>
+CORS_ORIGIN=http://localhost:5173 <span class="comment">// النطاق المسموح</span>
+UPLOAD_DIR=./uploads            <span class="comment">// مجلد رفع الملفات</span>
+MAX_FILE_SIZE_MB=20             <span class="comment">// أقصى حجم للملفات</span>
+LOG_LEVEL=info                  <span class="comment">// مستوى التسجيل</span></pre>
+  </div>
+
+  <!-- Footer -->
+  <div style="text-align: center; padding: 40px 0 20px; color: var(--muted); font-size: 0.9em;">
+    <p>نظام مايوركا لإدارة رحلات العمرة والحج - MAYORCA Travel ERP</p>
+    <p>Express.js + MongoDB + React + Tailwind CSS</p>
+  </div>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,1251 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>شرح Controllers - نظام MAYORCA</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&family=Cairo:wght@400;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Tajawal', 'Cairo', sans-serif;
+    background: #0f0f1a;
+    color: #e0e0e0;
+    line-height: 1.8;
+    overflow-x: hidden;
+  }
+
+  /* Navigation */
+  .nav-bar {
+    position: fixed;
+    top: 0;
+    width: 100%;
+    background: rgba(15,15,26,0.95);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    z-index: 1000;
+    padding: 12px 0;
+  }
+  .nav-inner {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 30px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .nav-logo {
+    font-size: 22px;
+    font-weight: 800;
+    color: #fff;
+  }
+  .nav-logo span { color: #f59e0b; }
+  .nav-controls { display: flex; gap: 12px; align-items: center; }
+  .nav-btn {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.1);
+    color: #fff;
+    padding: 8px 18px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-family: 'Tajawal', sans-serif;
+    font-size: 14px;
+    transition: all 0.3s;
+  }
+  .nav-btn:hover { background: rgba(245,158,11,0.15); border-color: #f59e0b; }
+  .nav-count { color: #888; font-size: 13px; }
+
+  .container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 100px 30px 60px;
+  }
+
+  /* Hero */
+  .hero {
+    text-align: center;
+    padding: 60px 0 50px;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    margin-bottom: 50px;
+  }
+  .hero h1 {
+    font-size: 48px;
+    font-weight: 800;
+    background: linear-gradient(135deg, #f59e0b, #ef4444);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 10px;
+  }
+  .hero .subtitle {
+    font-size: 20px;
+    color: #888;
+    font-weight: 300;
+  }
+  .hero .badge {
+    display: inline-block;
+    margin-top: 15px;
+    background: rgba(245,158,11,0.1);
+    border: 1px solid rgba(245,158,11,0.3);
+    color: #f59e0b;
+    padding: 6px 20px;
+    border-radius: 20px;
+    font-size: 13px;
+  }
+
+  /* Architecture Section */
+  .arch-section {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 20px;
+    margin-bottom: 50px;
+  }
+  .arch-card {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 16px;
+    padding: 25px;
+    text-align: center;
+    transition: all 0.3s;
+  }
+  .arch-card:hover { border-color: rgba(245,158,11,0.3); transform: translateY(-2px); }
+  .arch-icon { font-size: 32px; margin-bottom: 10px; }
+  .arch-card h3 { color: #fff; font-size: 16px; margin-bottom: 6px; }
+  .arch-card p { color: #888; font-size: 13px; }
+
+  .flow-diagram {
+    background: rgba(255,255,255,0.02);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 16px;
+    padding: 30px;
+    margin-bottom: 50px;
+    text-align: center;
+  }
+  .flow-diagram h2 { color: #fff; margin-bottom: 20px; font-size: 20px; }
+  .flow-steps {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .flow-step {
+    background: rgba(245,158,11,0.1);
+    border: 1px solid rgba(245,158,11,0.2);
+    padding: 10px 18px;
+    border-radius: 10px;
+    font-size: 13px;
+    color: #f59e0b;
+  }
+  .flow-arrow { color: #555; font-size: 18px; }
+
+  /* Controller Cards */
+  .controller-card {
+    background: rgba(255,255,255,0.02);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 20px;
+    margin-bottom: 40px;
+    overflow: hidden;
+    transition: all 0.3s;
+  }
+  .controller-card:hover { border-color: rgba(245,158,11,0.2); }
+  .controller-card.active { border-color: #f59e0b; }
+
+  .card-header {
+    padding: 25px 30px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    transition: background 0.3s;
+    user-select: none;
+  }
+  .card-header:hover { background: rgba(255,255,255,0.02); }
+  .card-header-left { display: flex; align-items: center; gap: 15px; }
+  .card-number {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #f59e0b, #ef4444);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 14px;
+    color: #000;
+    flex-shrink: 0;
+  }
+  .card-title { font-size: 20px; font-weight: 700; color: #fff; }
+  .card-file { font-size: 12px; color: #666; font-family: 'JetBrains Mono', monospace; direction: ltr; }
+  .card-toggle {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    background: rgba(255,255,255,0.06);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.3s;
+    font-size: 14px;
+    color: #888;
+  }
+  .controller-card.active .card-toggle { transform: rotate(180deg); }
+
+  .card-body { display: none; }
+  .controller-card.active .card-body { display: block; }
+
+  .card-content { padding: 0 30px 30px; }
+
+  /* Logic Summary */
+  .logic-summary {
+    background: rgba(245,158,11,0.05);
+    border: 1px solid rgba(245,158,11,0.1);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 20px;
+  }
+  .logic-summary h4 {
+    color: #f59e0b;
+    font-size: 14px;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .logic-summary ul { list-style: none; padding: 0; }
+  .logic-summary li {
+    padding: 4px 0;
+    color: #ccc;
+    font-size: 14px;
+    position: relative;
+    padding-right: 18px;
+  }
+  .logic-summary li::before {
+    content: '•';
+    position: absolute;
+    right: 0;
+    color: #f59e0b;
+  }
+
+  .endpoints-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 8px;
+    margin-bottom: 20px;
+  }
+  .endpoint-badge {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    padding: 6px 14px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-family: 'JetBrains Mono', monospace;
+    direction: ltr;
+    text-align: left;
+    color: #aaa;
+  }
+  .endpoint-badge .method {
+    color: #22c55e;
+    font-weight: 500;
+  }
+
+  /* Code */
+  .code-block {
+    background: #1a1a2e;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid rgba(255,255,255,0.06);
+  }
+  .code-header {
+    background: rgba(255,255,255,0.03);
+    padding: 10px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+  .code-lang {
+    font-size: 12px;
+    color: #666;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .code-copy {
+    background: none;
+    border: 1px solid rgba(255,255,255,0.1);
+    color: #888;
+    padding: 4px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 11px;
+    transition: all 0.3s;
+  }
+  .code-copy:hover { background: rgba(245,158,11,0.1); border-color: #f59e0b; color: #f59e0b; }
+  pre {
+    margin: 0;
+    padding: 20px;
+    overflow-x: auto;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    line-height: 1.7;
+    color: #e0e0e0;
+  }
+  .code-keyword { color: #c084fc; }
+  .code-string { color: #22c55e; }
+  .code-comment { color: #64748b; }
+  .code-number { color: #f59e0b; }
+  .code-function { color: #60a5fa; }
+  .code-property { color: #f472b6; }
+  .code-operator { color: #e0e0e0; }
+
+  /* Footer */
+  .footer {
+    text-align: center;
+    padding: 40px 0;
+    border-top: 1px solid rgba(255,255,255,0.06);
+    color: #555;
+    font-size: 13px;
+  }
+
+  /* Utility pattern highlight */
+  .util-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+    margin-bottom: 40px;
+  }
+  .util-item {
+    background: rgba(255,255,255,0.02);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 12px;
+    padding: 20px;
+  }
+  .util-item h4 { color: #f59e0b; font-size: 14px; margin-bottom: 6px; }
+  .util-item p { color: #999; font-size: 13px; }
+  .util-item code {
+    display: block;
+    margin-top: 8px;
+    background: rgba(0,0,0,0.3);
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    direction: ltr;
+    text-align: left;
+    color: #60a5fa;
+  }
+
+  @media (max-width: 900px) {
+    .arch-section { grid-template-columns: 1fr; }
+    .card-header { flex-wrap: wrap; gap: 10px; }
+    .card-content { padding: 0 15px 20px; }
+    .hero h1 { font-size: 32px; }
+    .flow-steps { flex-direction: column; }
+    .flow-arrow { transform: rotate(90deg); }
+  }
+</style>
+</head>
+<body>
+
+<div class="nav-bar">
+  <div class="nav-inner">
+    <div class="nav-logo">MAYORCA <span>Controllers</span></div>
+    <div class="nav-controls">
+      <span class="nav-count">15 Controller</span>
+      <button class="nav-btn" onclick="expandAll()">فتح الكل</button>
+      <button class="nav-btn" onclick="collapseAll()">إغلاق الكل</button>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- Hero -->
+  <div class="hero">
+    <h1>شرح الـ Controllers</h1>
+    <p class="subtitle">تحليل كامل لمنطق جميع وحدات التحكم في نظام MAYORCA</p>
+    <div class="badge">Express.js + Mongoose + JWT + Activity Logging</div>
+  </div>
+
+  <!-- Architecture -->
+  <div class="flow-diagram">
+    <h2>النمط المعماري العام لكل Controller</h2>
+    <div class="flow-steps">
+      <span class="flow-step">Req يصل</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-step">asyncHandler يلف الدالة</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-step">Model.findById / create / update</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-step">!item ? ApiError : sendSuccess</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-step">Activity.create (تسجيل)</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-step">sendSuccess رد</span>
+    </div>
+  </div>
+
+  <!-- Utility Pattern -->
+  <h2 style="color:#fff;font-size:18px;margin-bottom:16px;">⚙️ الأدوات المشتركة (Utilities)</h2>
+  <div class="util-grid">
+    <div class="util-item">
+      <h4>asyncHandler</h4>
+      <p>يلف كل دالة async ليلتقط الأخطاء ويمررها لـ errorHandler تلقائياً</p>
+      <code>const fn = asyncHandler(async (req, res) => { ... })</code>
+    </div>
+    <div class="util-item">
+      <h4>ApiError</h4>
+      <p>كلاس خطأ مخصص مع statusCode و static methods (notFound, badRequest, conflict...)</p>
+      <code>throw ApiError.notFound('Pilgrim not found')</code>
+    </div>
+    <div class="util-item">
+      <h4>sendSuccess / sendError</h4>
+      <p>استجابة موحدة: { success: true, data } مع pagination اختياري</p>
+      <code>sendSuccess(res, data, pagination, statusCode)</code>
+    </div>
+  </div>
+
+  <h2 style="color:#fff;font-size:18px;margin-bottom:16px;">🧩 قائمة الـ Controllers</h2>
+
+  <!-- Controller 1: Auth -->
+  <div class="controller-card active" id="c1">
+    <div class="card-header" onclick="toggleCard(this)">
+      <div class="card-header-left">
+        <div class="card-number">1</div>
+        <div>
+          <div class="card-title">Auth Controller</div>
+          <div class="card-file">controllers/authController.js</div>
+        </div>
+      </div>
+      <div class="card-toggle">▼</div>
+    </div>
+    <div class="card-body">
+      <div class="card-content">
+        <div class="logic-summary">
+          <h4>🔍 المنطق</h4>
+          <ul>
+            <li>يستقبل name + pin + fingerprintId من الـ request body</li>
+            <li>يبحث أولاً في Admin model، ثم Employee model</li>
+            <li>يقارن PIN باستخدام bcrypt.compare</li>
+            <li>للموظفين: يتحقق من whitelist الأجهزة (allowedDevices + fingerprintId)</li>
+            <li>يسجل أي محاولة دخول فاشلة في Activity log</li>
+            <li>يُصدر JWT token يحتوي على role وصلاحيات الموظف</li>
+            <li>verify: يتحقق من صحة التوكن</li>
+            <li>changePin: يتحقق من PIN القديم ثم يشفر الجديد ويحفظ</li>
+          </ul>
+        </div>
+        <div class="endpoints-grid">
+          <div class="endpoint-badge"><span class="method">POST</span> /api/auth/login</div>
+          <div class="endpoint-badge"><span class="method">GET</span> /api/auth/verify</div>
+          <div class="endpoint-badge"><span class="method">GET</span> /api/auth/me</div>
+          <div class="endpoint-badge"><span class="method">POST</span> /api/auth/change-pin</div>
+        </div>
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-lang">JavaScript</span>
+            <button class="code-copy" onclick="copyCode(this)">نسخ</button>
+          </div>
+          <pre><span class="code-keyword">const</span> login = asyncHandler(<span class="code-keyword">async</span> (req, res, next) => {
+  <span class="code-keyword">const</span> { name, pin, fingerprintId } = req.body;
+  <span class="code-keyword">let</span> user = <span class="code-keyword">await</span> Admin.findOne({ name });
+  <span class="code-keyword">let</span> role = <span class="code-string">'admin'</span>;
+  <span class="code-keyword">if</span> (!user) { user = <span class="code-keyword">await</span> Employee.findOne({ name }); role = <span class="code-string">'employee'</span>; }
+  <span class="code-keyword">if</span> (!user || !(<span class="code-keyword">await</span> bcrypt.compare(pin, user.passwordHash)))
+    <span class="code-keyword">return</span> next(ApiError.unauthorized(<span class="code-string">'Invalid name or PIN'</span>));
+  <span class="code-comment">// Device whitelist check for employees</span>
+  <span class="code-keyword">if</span> (role === <span class="code-string">'employee'</span> && user.allowedDevices?.length > <span class="code-number">0</span>) {
+    <span class="code-keyword">const</span> deviceAllowed = user.allowedDevices.some(d => d.visitorId === fingerprintId && d.active);
+    <span class="code-keyword">if</span> (!deviceAllowed) <span class="code-keyword">return</span> next(ApiError.unauthorized(<span class="code-string">'جهاز غير مصرح به'</span>));
+  }
+  <span class="code-keyword">const</span> token = signToken({ sub: user._id, role, name: user.name, permissions: user.permissions });
+  <span class="code-keyword">await</span> Activity.create({ employeeId: user._id, action: <span class="code-string">'تسجيل دخول'</span>, ... });
+  sendSuccess(res, { token, user: { id: user._id, name: user.name, role } });
+});</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Controller 2: Pilgrim -->
+  <div class="controller-card" id="c2">
+    <div class="card-header" onclick="toggleCard(this)">
+      <div class="card-header-left">
+        <div class="card-number">2</div>
+        <div>
+          <div class="card-title">Pilgrim Controller</div>
+          <div class="card-file">controllers/pilgrimController.js</div>
+        </div>
+      </div>
+      <div class="card-toggle">▼</div>
+    </div>
+    <div class="card-body">
+      <div class="card-content">
+        <div class="logic-summary">
+          <h4>🔍 المنطق</h4>
+          <ul>
+            <li>getAll: يدعم pagination (page/limit/sort)، search بالاسم/الهاتف/جواز السفر</li>
+            <li>فلترة حسب: gender, category, visaStatus, tripId, delegateId, groupId</li>
+            <li>يستخدم populate لجلب tripId/delegateId/groupId كاملة</li>
+            <li>create/update: ينشئ أو يحدث الحاج ويسجل العملية في Activity</li>
+            <li>delete: يمنع الحذف إذا كان للمستخدم مستندات مرتبطة (Document.countDocuments)</li>
+          </ul>
+        </div>
+        <div class="endpoints-grid">
+          <div class="endpoint-badge"><span class="method">GET</span> /api/pilgrims</div>
+          <div class="endpoint-badge"><span class="method">GET</span> /api/pilgrims/:id</div>
+          <div class="endpoint-badge"><span class="method">POST</span> /api/pilgrims</div>
+          <div class="endpoint-badge"><span class="method">PUT</span> /api/pilgrims/:id</div>
+          <div class="endpoint-badge"><span class="method">DELETE</span> /api/pilgrims/:id</div>
+        </div>
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-lang">JavaScript</span>
+            <button class="code-copy" onclick="copyCode(this)">نسخ</button>
+          </div>
+          <pre><span class="code-keyword">const</span> getAll = asyncHandler(<span class="code-keyword">async</span> (req, res) => {
+  <span class="code-keyword">const</span> { page = <span class="code-number">1</span>, limit = <span class="code-number">50</span>, sort = <span class="code-string">'-createdAt'</span>, search, ...filters } = req.query;
+  <span class="code-keyword">const</span> pageNum = Math.max(<span class="code-number">1</span>, parseInt(page, <span class="code-number">10</span>) || <span class="code-number">1</span>);
+  <span class="code-keyword">const</span> limitNum = Math.min(<span class="code-number">100</span>, Math.max(<span class="code-number">1</span>, parseInt(limit, <span class="code-number">10</span>) || <span class="code-number">50</span>));
+  <span class="code-keyword">const</span> filter = {};
+  <span class="code-keyword">for</span> (<span class="code-keyword">const</span> [key, value] <span class="code-keyword">of</span> Object.entries(filters)) {
+    <span class="code-keyword">if</span> ([<span class="code-string">'gender'</span>, <span class="code-string">'category'</span>, <span class="code-string">'visaStatus'</span>, <span class="code-string">'tripId'</span>, <span class="code-string">'delegateId'</span>, <span class="code-string">'groupId'</span>].includes(key))
+      filter[key] = value;
+  }
+  <span class="code-keyword">if</span> (search) filter.$or = [{ name: { $regex: search, $options: <span class="code-string">'i'</span> } }, { phone: regex }, { passportNumber: regex }];
+  <span class="code-keyword">const</span> [pilgrims, total] = <span class="code-keyword">await</span> Promise.all([
+    Pilgrim.find(filter).sort(sort).skip((pageNum-<span class="code-number">1</span>)*limitNum).limit(limitNum).populate(<span class="code-string">'tripId delegateId groupId'</span>),
+    Pilgrim.countDocuments(filter),
+  ]);
+  sendSuccess(res, pilgrims, { page: pageNum, limit: limitNum, total, pages: Math.ceil(total / limitNum) });
+});
+
+<span class="code-keyword">const</span> deletePilgrim = asyncHandler(<span class="code-keyword">async</span> (req, res, next) => {
+  <span class="code-keyword">const</span> pilgrim = <span class="code-keyword">await</span> Pilgrim.findById(req.params.id);
+  <span class="code-keyword">if</span> (!pilgrim) <span class="code-keyword">return</span> next(ApiError.notFound());
+  <span class="code-keyword">const</span> docCount = <span class="code-keyword">await</span> Document.countDocuments({ pilgrimId: req.params.id });
+  <span class="code-keyword">if</span> (docCount > <span class="code-number">0</span>) <span class="code-keyword">return</span> next(ApiError.conflict(<span class="code-string">'Cannot delete pilgrim with documents'</span>));
+  <span class="code-keyword">await</span> Pilgrim.findByIdAndDelete(req.params.id);
+  <span class="code-keyword">await</span> Activity.create({ employeeId: req.user.id, action: <span class="code-string">'delete_pilgrim'</span>, ... });
+  sendSuccess(res, { message: <span class="code-string">'Pilgrim deleted'</span> });
+});</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Controller 3: Delegate -->
+  <div class="controller-card" id="c3">
+    <div class="card-header" onclick="toggleCard(this)">
+      <div class="card-header-left">
+        <div class="card-number">3</div>
+        <div>
+          <div class="card-title">Delegate Controller</div>
+          <div class="card-file">controllers/delegateController.js</div>
+        </div>
+      </div>
+      <div class="card-toggle">▼</div>
+    </div>
+    <div class="card-body">
+      <div class="card-content">
+        <div class="logic-summary">
+          <h4>🔍 المنطق</h4>
+          <ul>
+            <li>getAll: search بالكود/الاسم عربي/رقم مصر/رقم السعودية</li>
+            <li>create/update: عمليات CRUD مع Activity logging</li>
+            <li>delete: يفحص أولاً عدد Pilgrims و HajjApplicants المرتبطين بهذا المندوب</li>
+            <li>يمنع الحذف إذا كان هناك أي حاج أو متقدم حج مرتبط — حماية للتكامل المرجعي</li>
+          </ul>
+        </div>
+        <div class="endpoints-grid">
+          <div class="endpoint-badge"><span class="method">GET</span> /api/delegates</div>
+          <div class="endpoint-badge"><span class="method">GET</span> /api/delegates/:id</div>
+          <div class="endpoint-badge"><span class="method">POST</span> /api/delegates</div>
+          <div class="endpoint-badge"><span class="method">PUT</span> /api/delegates/:id</div>
+          <div class="endpoint-badge"><span class="method">DELETE</span> /api/delegates/:id</div>
+        </div>
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-lang">JavaScript</span>
+            <button class="code-copy" onclick="copyCode(this)">نسخ</button>
+          </div>
+          <pre><span class="code-keyword">const</span> deleteDelegate = asyncHandler(<span class="code-keyword">async</span> (req, res, next) => {
+  <span class="code-keyword">const</span> delegate = <span class="code-keyword">await</span> Delegate.findById(req.params.id);
+  <span class="code-keyword">if</span> (!delegate) <span class="code-keyword">return</span> next(ApiError.notFound());
+  <span class="code-comment">// Check for referential integrity before delete</span>
+  <span class="code-keyword">const</span> pilgrimCount = <span class="code-keyword">await</span> Pilgrim.countDocuments({ delegateId: req.params.id });
+  <span class="code-keyword">if</span> (pilgrimCount > <span class="code-number">0</span>) <span class="code-keyword">return</span> next(ApiError.conflict(<span class="code-string">'Cannot delete delegate with pilgrims'</span>));
+  <span class="code-keyword">const</span> applicantCount = <span class="code-keyword">await</span> HajjApplicant.countDocuments({ delegateId: req.params.id });
+  <span class="code-keyword">if</span> (applicantCount > <span class="code-number">0</span>) <span class="code-keyword">return</span> next(ApiError.conflict(<span class="code-string">'Cannot delete delegate with hajj applicants'</span>));
+  <span class="code-keyword">await</span> Delegate.findByIdAndDelete(req.params.id);
+  <span class="code-keyword">await</span> Activity.create({ employeeId: req.user.id, action: <span class="code-string">'delete_delegate'</span>, ... });
+  sendSuccess(res, { message: <span class="code-string">'Delegate deleted'</span> });
+});</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Controller 4: Employee -->
+  <div class="controller-card" id="c4">
+    <div class="card-header" onclick="toggleCard(this)">
+      <div class="card-header-left">
+        <div class="card-number">4</div>
+        <div>
+          <div class="card-title">Employee Controller</div>
+          <div class="card-file">controllers/employeeController.js</div>
+        </div>
+      </div>
+      <div class="card-toggle">▼</div>
+    </div>
+    <div class="card-body">
+      <div class="card-content">
+        <div class="logic-summary">
+          <h4>🔍 المنطق</h4>
+          <ul>
+            <li>create: يستقبل PIN ثم يمرره بـ bcrypt.hash (12 round) قبل الحفظ</li>
+            <li>update: لو pin موجود يهاش الـ pin الجديد، لو لا يترك passwordHash كما هو</li>
+            <li>delete: يمنع حذف الموظف إذا كان لديه مهام (Task) مرتبطة</li>
+            <li>يستخدم findByIdAndUpdate للموظفين لتجنب مشاكل الـ save</li>
+          </ul>
+        </div>
+        <div class="endpoints-grid">
+          <div class="endpoint-badge"><span class="method">GET</span> /api/employees</div>
+          <div class="endpoint-badge"><span class="method">GET</span> /api/employees/:id</div>
+          <div class="endpoint-badge"><span class="method">POST</span> /api/employees</div>
+          <div class="endpoint-badge"><span class="method">PUT</span> /api/employees/:id</div>
+          <div class="endpoint-badge"><span class="method">DELETE</span> /api/employees/:id</div>
+        </div>
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-lang">JavaScript</span>
+            <button class="code-copy" onclick="copyCode(this)">نسخ</button>
+          </div>
+          <pre><span class="code-keyword">const</span> create = asyncHandler(<span class="code-keyword">async</span> (req, res) => {
+  <span class="code-keyword">const</span> { pin, ...rest } = req.body;
+  <span class="code-keyword">const</span> passwordHash = <span class="code-keyword">await</span> bcrypt.hash(pin, <span class="code-number">12</span>);
+  <span class="code-keyword">const</span> employee = <span class="code-keyword">await</span> Employee.create({ ...rest, passwordHash });
+  <span class="code-keyword">await</span> Activity.create({ employeeId: req.user.id, action: <span class="code-string">'create_employee'</span>, ... });
+  sendSuccess(res, employee, <span class="code-keyword">null</span>, <span class="code-number">201</span>);
+});
+
+<span class="code-keyword">const</span> update = asyncHandler(<span class="code-keyword">async</span> (req, res, next) => {
+  <span class="code-keyword">const</span> employee = <span class="code-keyword">await</span> Employee.findById(req.params.id);
+  <span class="code-keyword">if</span> (!employee) <span class="code-keyword">return</span> next(ApiError.notFound());
+  <span class="code-keyword">const</span> { pin, ...rest } = req.body;
+  <span class="code-keyword">if</span> (pin) rest.passwordHash = <span class="code-keyword">await</span> bcrypt.hash(pin, <span class="code-number">12</span>);
+  Object.assign(employee, rest);
+  <span class="code-keyword">await</span> employee.save();
+  sendSuccess(res, employee);
+});</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Controller 5: Group -->
+  <div class="controller-card" id="c5">
+    <div class="card-header" onclick="toggleCard(this)">
+      <div class="card-header-left">
+        <div class="card-number">5</div>
+        <div>
+          <div class="card-title">Group Controller</div>
+          <div class="card-file">controllers/groupController.js</div>
+        </div>
+      </div>
+      <div class="card-toggle">▼</div>
+    </div>
+    <div class="card-body">
+      <div class="card-content">
+        <div class="logic-summary">
+          <h4>🔍 المنطق</h4>
+          <ul>
+            <li>أبسط Controller — CRUD أساسي لمجموعات الحجاج</li>
+            <li>delete: لا يحذف المجموعة فقط، بل يقوم بـ updateMany لتعيين groupId = null لكل pilgrims مرتبطين</li>
+            <li>هذا يمنع orphan records (سجلات يتيمة) في قاعدة البيانات</li>
+          </ul>
+        </div>
+        <div class="endpoints-grid">
+          <div class="endpoint-badge"><span class="method">GET</span> /api/groups</div>
+          <div class="endpoint-badge"><span class="method">GET</span> /api/groups/:id</div>
+          <div class="endpoint-badge"><span class="method">POST</span> /api/groups</div>
+          <div class="endpoint-badge"><span class="method">PUT</span> /api/groups/:id</div>
+          <div class="endpoint-badge"><span class="method">DELETE</span> /api/groups/:id</div>
+        </div>
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-lang">JavaScript</span>
+            <button class="code-copy" onclick="copyCode(this)">نسخ</button>
+          </div>
+          <pre><span class="code-keyword">const</span> deleteGroup = asyncHandler(<span class="code-keyword">async</span> (req, res, next) => {
+  <span class="code-keyword">const</span> group = <span class="code-keyword">await</span> Group.findById(req.params.id);
+  <span class="code-keyword">if</span> (!group) <span class="code-keyword">return</span> next(ApiError.notFound());
+  <span class="code-comment">// Nullify groupId on all associated pilgrims before deleting</span>
+  <span class="code-keyword">await</span> Pilgrim.updateMany({ groupId: req.params.id }, { groupId: <span class="code-keyword">null</span> });
+  <span class="code-keyword">await</span> Group.findByIdAndDelete(req.params.id);
+  <span class="code-keyword">await</span> Activity.create({ employeeId: req.user.id, action: <span class="code-string">'delete_group'</span>, ... });
+  sendSuccess(res, { message: <span class="code-string">'Group deleted'</span> });
+});</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Controller 6: Trip -->
+  <div class="controller-card" id="c6">
+    <div class="card-header" onclick="toggleCard(this)">
+      <div class="card-header-left">
+        <div class="card-number">6</div>
+        <div>
+          <div class="card-title">Trip Controller</div>
+          <div class="card-file">controllers/tripController.js</div>
+        </div>
+      </div>
+      <div class="card-toggle">▼</div>
+    </div>
+    <div class="card-body">
+      <div class="card-content">
+        <div class="logic-summary">
+          <h4>🔍 المنطق</h4>
+          <ul>
+            <li>getAll: فلترة حسب status, flightRouteId + search بالـ tripCode/tripName</li>
+            <li>getById: populate لـ flightRouteId, meccaContractId, medinaContractId, supervisorIds و virtual pilgrimCount</li>
+            <li>delete: يمنع الحذف إذا كان هناك Pilgrims مرتبطين بالرحلة</li>
+            <li>جميع الـ endpoints تسجل في Activity</li>
+          </ul>
+        </div>
+        <div class="endpoints-grid">
+          <div class="endpoint-badge"><span class="method">GET</span> /api/trips</div>
+          <div class="endpoint-badge"><span class="method">GET</span> /api/trips/:id</div>
+          <div class="endpoint-badge"><span class="method">POST</span> /api/trips</div>
+          <div class="endpoint-badge"><span class="method">PUT</span> /api/trips/:id</div>
+          <div class="endpoint-badge"><span class="method">DELETE</span> /api/trips/:id</div>
+        </div>
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-lang">JavaScript</span>
+            <button class="code-copy" onclick="copyCode(this)">نسخ</button>
+          </div>
+          <pre><span class="code-keyword">const</span> getById = asyncHandler(<span class="code-keyword">async</span> (req, res, next) => {
+  <span class="code-keyword">const</span> trip = <span class="code-keyword">await</span> Trip.findById(req.params.id)
+    .populate(<span class="code-string">'flightRouteId meccaContractId medinaContractId'</span>)
+    .populate(<span class="code-string">'supervisorIds'</span>, <span class="code-string">'nameAr code'</span>)
+    .populate(<span class="code-string">'pilgrimCount'</span>);
+  <span class="code-keyword">if</span> (!trip) <span class="code-keyword">return</span> next(ApiError.notFound());
+  sendSuccess(res, trip);
+});
+
+<span class="code-keyword">const</span> deleteTrip = asyncHandler(<span class="code-keyword">async</span> (req, res, next) => {
+  <span class="code-keyword">const</span> trip = <span class="code-keyword">await</span> Trip.findById(req.params.id);
+  <span class="code-keyword">if</span> (!trip) <span class="code-keyword">return</span> next(ApiError.notFound());
+  <span class="code-keyword">const</span> pilgrimCount = <span class="code-keyword">await</span> Pilgrim.countDocuments({ tripId: req.params.id });
+  <span class="code-keyword">if</span> (pilgrimCount > <span class="code-number">0</span>) <span class="code-keyword">return</span> next(ApiError.conflict(<span class="code-string">'Cannot delete trip with pilgrims'</span>));
+  <span class="code-keyword">await</span> Trip.findByIdAndDelete(req.params.id);
+  sendSuccess(res, { message: <span class="code-string">'Trip deleted'</span> });
+});</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Controller 7: Contract -->
+  <div class="controller-card" id="c7">
+    <div class="card-header" onclick="toggleCard(this)">
+      <div class="card-header-left">
+        <div class="card-number">7</div>
+        <div>
+          <div class="card-title">Contract Controller</div>
+          <div class="card-file">controllers/contractController.js</div>
+        </div>
+      </div>
+      <div class="card-toggle">▼</div>
+    </div>
+    <div class="card-body">
+      <div class="card-content">
+        <div class="logic-summary">
+          <h4>🔍 المنطق</h4>
+          <ul>
+            <li>يدعم رفع الملفات بطريقتين: multipart (req.file) و base64 (data:image/png;base64,...)</li>
+            <li>saveBase64File: يحول base64 لملف فعلي على القرص باستخدام uuid</li>
+            <li>update: يحذف الملف القديم من القرص قبل حفظ الجديد</li>
+            <li>delete: يمنع حذف العقد إذا كانت Trip تستخدمه (meccaContractId أو medinaContractId)</li>
+            <li>ينظف الملفات من القرص عند الحذف</li>
+          </ul>
+        </div>
+        <div class="endpoints-grid">
+          <div class="endpoint-badge"><span class="method">GET</span> /api/contracts</div>
+          <div class="endpoint-badge"><span class="method">GET</span> /api/contracts/:id</div>
+          <div class="endpoint-badge"><span class="method">POST</span> /api/contracts</div>
+          <div class="endpoint-badge"><span class="method">PUT</span> /api/contracts/:id</div>
+          <div class="endpoint-badge"><span class="method">DELETE</span> /api/contracts/:id</div>
+        </div>
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-lang">JavaScript</span>
+            <button class="code-copy" onclick="copyCode(this)">نسخ</button>
+          </div>
+          <pre><span class="code-keyword">const</span> saveBase64File = <span class="code-keyword">async</span> (base64String, subDir) => {
+  <span class="code-keyword">const</span> matches = base64String.match(<span class="code-string">/^data:(.+);base64,(.+)$/</span>);
+  <span class="code-keyword">if</span> (!matches) <span class="code-keyword">return</span> <span class="code-keyword">null</span>;
+  <span class="code-keyword">const</span> extMap = { <span class="code-string">'image/jpeg'</span>: <span class="code-string">'.jpg'</span>, <span class="code-string">'image/png'</span>: <span class="code-string">'.png'</span>, <span class="code-string">'application/pdf'</span>: <span class="code-string">'.pdf'</span> };
+  <span class="code-keyword">const</span> filename = `${uuidv4()}${extMap[matches[<span class="code-number">1</span>]] || <span class="code-string">'.bin'</span>}`;
+  <span class="code-keyword">const</span> filePath = path.join(process.env.UPLOAD_DIR || <span class="code-string">'./uploads'</span>, subDir, filename);
+  <span class="code-keyword">await</span> fs.promises.mkdir(path.dirname(filePath), { recursive: <span class="code-keyword">true</span> });
+  <span class="code-keyword">await</span> fs.promises.writeFile(filePath, Buffer.from(matches[<span class="code-number">2</span>], <span class="code-string">'base64'</span>));
+  <span class="code-keyword">return</span> filename;
+};
+
+<span class="code-keyword">const</span> create = asyncHandler(<span class="code-keyword">async</span> (req, res) => {
+  <span class="code-keyword">const</span> body = { ...req.body };
+  <span class="code-keyword">if</span> (req.file) { body.contractFile = req.file.filename; body.contractFileName = req.file.originalname; }
+  <span class="code-keyword">else</span> <span class="code-keyword">if</span> (body.contractFile?.startsWith(<span class="code-string">'data:'</span>)) {
+    <span class="code-keyword">const</span> filename = <span class="code-keyword">await</span> saveBase64File(body.contractFile, <span class="code-string">'contracts'</span>);
+    <span class="code-keyword">if</span> (filename) { body.contractFile = filename; body.contractFileName = body.contractFileName || filename; }
+  }
+  <span class="code-keyword">const</span> contract = <span class="code-keyword">await</span> Contract.create(body);
+  sendSuccess(res, contract, <span class="code-keyword">null</span>, <span class="code-number">201</span>);
+});
+
+<span class="code-keyword">const</span> deleteContract = asyncHandler(<span class="code-keyword">async</span> (req, res, next) => {
+  <span class="code-keyword">const</span> contract = <span class="code-keyword">await</span> Contract.findById(req.params.id);
+  <span class="code-keyword">if</span> (!contract) <span class="code-keyword">return</span> next(ApiError.notFound());
+  <span class="code-keyword">const</span> tripCount = <span class="code-keyword">await</span> Trip.countDocuments({ $or: [{ meccaContractId: req.params.id }, { medinaContractId: req.params.id }] });
+  <span class="code-keyword">if</span> (tripCount > <span class="code-number">0</span>) <span class="code-keyword">return</span> next(ApiError.conflict());
+  <span class="code-keyword">if</span> (contract.contractFile) fs.unlinkSync(path.join(<span class="code-string">'./uploads'</span>, <span class="code-string">'contracts'</span>, contract.contractFile));
+  <span class="code-keyword">await</span> Contract.findByIdAndDelete(req.params.id);
+  sendSuccess(res, { message: <span class="code-string">'Contract deleted'</span> });
+});</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Controller 8: Document -->
+  <div class="controller-card" id="c8">
+    <div class="card-header" onclick="toggleCard(this)">
+      <div class="card-header-left">
+        <div class="card-number">8</div>
+        <div>
+          <div class="card-title">Document Controller</div>
+          <div class="card-file">controllers/documentController.js</div>
+        </div>
+      </div>
+      <div class="card-toggle">▼</div>
+    </div>
+    <div class="card-body">
+      <div class="card-content">
+        <div class="logic-summary">
+          <h4>🔍 المنطق</h4>
+          <ul>
+            <li>نقطتان للرفع: upload (multipart) و createFromBase64 (base64 في JSON)</li>
+            <li>getAll: فلترة حسب documentType و pilgrimId</li>
+            <li>update: لو أُرسل ملف جديد، يحذف القديم من القرص أولاً</li>
+            <li>delete: يحذف الملف الفعلي من القرص ثم الوثيقة من قاعدة البيانات</li>
+            <li>saveBase64File هنا يرمي ApiError لو البيانات غير صالحة (عكس contract)</li>
+          </ul>
+        </div>
+        <div class="endpoints-grid">
+          <div class="endpoint-badge"><span class="method">GET</span> /api/documents</div>
+          <div class="endpoint-badge"><span class="method">GET</span> /api/documents/:id</div>
+          <div class="endpoint-badge"><span class="method">POST</span> /api/documents</div>
+          <div class="endpoint-badge"><span class="method">POST</span> /api/documents/upload</div>
+          <div class="endpoint-badge"><span class="method">PUT</span> /api/documents/:id</div>
+          <div class="endpoint-badge"><span class="method">DELETE</span> /api/documents/:id</div>
+        </div>
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-lang">JavaScript</span>
+            <button class="code-copy" onclick="copyCode(this)">نسخ</button>
+          </div>
+          <pre><span class="code-keyword">const</span> upload = asyncHandler(<span class="code-keyword">async</span> (req, res) => {
+  <span class="code-keyword">if</span> (!req.file) <span class="code-keyword">throw</span> ApiError.badRequest(<span class="code-string">'INVALID_FILE'</span>, <span class="code-string">'No file uploaded'</span>);
+  <span class="code-keyword">const</span> doc = <span class="code-keyword">await</span> Document.create({
+    documentType: req.body.documentType || <span class="code-string">'General'</span>,
+    storedFilename: req.file.filename, originalFilename: req.file.originalname,
+    fileExtension: path.extname(req.file.originalname).toLowerCase(),
+    size: req.file.size, pilgrimId: req.body.pilgrimId || <span class="code-keyword">null</span>,
+  });
+  <span class="code-keyword">await</span> Activity.create({ employeeId: req.user.id, action: <span class="code-string">'upload_document'</span>, ... });
+  sendSuccess(res, doc, <span class="code-keyword">null</span>, <span class="code-number">201</span>);
+});
+
+<span class="code-keyword">const</span> deleteDocument = asyncHandler(<span class="code-keyword">async</span> (req, res, next) => {
+  <span class="code-keyword">const</span> doc = <span class="code-keyword">await</span> Document.findById(req.params.id);
+  <span class="code-keyword">if</span> (!doc) <span class="code-keyword">return</span> next(ApiError.notFound());
+  <span class="code-keyword">try</span> { fs.unlinkSync(path.join(<span class="code-string">'./uploads'</span>, <span class="code-string">'documents'</span>, doc.storedFilename)); } <span class="code-keyword">catch</span> {}
+  <span class="code-keyword">await</span> Document.findByIdAndDelete(req.params.id);
+  <span class="code-keyword">await</span> Activity.create({ employeeId: req.user.id, action: <span class="code-string">'delete_document'</span>, ... });
+  sendSuccess(res, { message: <span class="code-string">'Document deleted'</span> });
+});</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Controller 9: FlightRoute -->
+  <div class="controller-card" id="c9">
+    <div class="card-header" onclick="toggleCard(this)">
+      <div class="card-header-left">
+        <div class="card-number">9</div>
+        <div>
+          <div class="card-title">Flight Route Controller</div>
+          <div class="card-file">controllers/flightRouteController.js</div>
+        </div>
+      </div>
+      <div class="card-toggle">▼</div>
+    </div>
+    <div class="card-body">
+      <div class="card-content">
+        <div class="logic-summary">
+          <h4>🔍 المنطق</h4>
+          <ul>
+            <li>getAll: search في routeCode, airlineName, departureAirport, arrivalAirport</li>
+            <li>فلترة حسب status, airlineName, provider</li>
+            <li>delete: يتحقق من Trip.countDocuments قبل الحذف — يمنع حذف route مستخدمة</li>
+          </ul>
+        </div>
+        <div class="endpoints-grid">
+          <div class="endpoint-badge"><span class="method">GET</span> /api/flight-routes</div>
+          <div class="endpoint-badge"><span class="method">GET</span> /api/flight-routes/:id</div>
+          <div class="endpoint-badge"><span class="method">POST</span> /api/flight-routes</div>
+          <div class="endpoint-badge"><span class="method">PUT</span> /api/flight-routes/:id</div>
+          <div class="endpoint-badge"><span class="method">DELETE</span> /api/flight-routes/:id</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Controller 10: HajjApplicant -->
+  <div class="controller-card" id="c10">
+    <div class="card-header" onclick="toggleCard(this)">
+      <div class="card-header-left">
+        <div class="card-number">10</div>
+        <div>
+          <div class="card-title">Hajj Applicant Controller</div>
+          <div class="card-file">controllers/hajjApplicantController.js</div>
+        </div>
+      </div>
+      <div class="card-toggle">▼</div>
+    </div>
+    <div class="card-body">
+      <div class="card-content">
+        <div class="logic-summary">
+          <h4>🔍 المنطق</h4>
+          <ul>
+            <li>getAll: فلترة بـ 6 حالات: lotteryStatus, visaStatus, travelStatus, accommodationStatus, supplyStatus</li>
+            <li>search في name, nationalId, phone — كلها بالـ regex</li>
+            <li>delete: يمنع حذف متقدم إذا كان هناك متقدمين آخرين مرتبطين بـ linkedToId</li>
+            <li>create: بعد الإنشاء يعيد populate لـ delegateId</li>
+          </ul>
+        </div>
+        <div class="endpoints-grid">
+          <div class="endpoint-badge"><span class="method">GET</span> /api/hajj-applicants</div>
+          <div class="endpoint-badge"><span class="method">GET</span> /api/hajj-applicants/:id</div>
+          <div class="endpoint-badge"><span class="method">POST</span> /api/hajj-applicants</div>
+          <div class="endpoint-badge"><span class="method">PUT</span> /api/hajj-applicants/:id</div>
+          <div class="endpoint-badge"><span class="method">DELETE</span> /api/hajj-applicants/:id</div>
+        </div>
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-lang">JavaScript</span>
+            <button class="code-copy" onclick="copyCode(this)">نسخ</button>
+          </div>
+          <pre><span class="code-keyword">const</span> deleteApplicant = asyncHandler(<span class="code-keyword">async</span> (req, res, next) => {
+  <span class="code-keyword">const</span> applicant = <span class="code-keyword">await</span> HajjApplicant.findById(req.params.id);
+  <span class="code-keyword">if</span> (!applicant) <span class="code-keyword">return</span> next(ApiError.notFound());
+  <span class="code-comment">// Prevent delete if other applicants link to this one (family linking)</span>
+  <span class="code-keyword">const</span> linkedCount = <span class="code-keyword">await</span> HajjApplicant.countDocuments({ linkedToId: req.params.id });
+  <span class="code-keyword">if</span> (linkedCount > <span class="code-number">0</span>) <span class="code-keyword">return</span> next(ApiError.conflict(<span class="code-string">'Cannot delete applicant linked to others'</span>));
+  <span class="code-keyword">await</span> HajjApplicant.findByIdAndDelete(req.params.id);
+  <span class="code-keyword">await</span> Activity.create({ employeeId: req.user.id, action: <span class="code-string">'delete_hajj_applicant'</span>, ... });
+  sendSuccess(res, { message: <span class="code-string">'Applicant deleted'</span> });
+});</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Controller 11: Task -->
+  <div class="controller-card" id="c11">
+    <div class="card-header" onclick="toggleCard(this)">
+      <div class="card-header-left">
+        <div class="card-number">11</div>
+        <div>
+          <div class="card-title">Task Controller</div>
+          <div class="card-file">controllers/taskController.js</div>
+        </div>
+      </div>
+      <div class="card-toggle">▼</div>
+    </div>
+    <div class="card-body">
+      <div class="card-content">
+        <div class="logic-summary">
+          <h4>🔍 المنطق</h4>
+          <ul>
+            <li>getAll: فلترة حسب completed (boolean), priority, category, createdBy</li>
+            <li>search في title, description, category</li>
+            <li>create/update: populate createdBy لعرض اسم منشئ المهمة</li>
+            <li>delete: بسيط — لا يتحقق من مراجع خارجية</li>
+          </ul>
+        </div>
+        <div class="endpoints-grid">
+          <div class="endpoint-badge"><span class="method">GET</span> /api/tasks</div>
+          <div class="endpoint-badge"><span class="method">GET</span> /api/tasks/:id</div>
+          <div class="endpoint-badge"><span class="method">POST</span> /api/tasks</div>
+          <div class="endpoint-badge"><span class="method">PUT</span> /api/tasks/:id</div>
+          <div class="endpoint-badge"><span class="method">DELETE</span> /api/tasks/:id</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Controller 12: Template -->
+  <div class="controller-card" id="c12">
+    <div class="card-header" onclick="toggleCard(this)">
+      <div class="card-header-left">
+        <div class="card-number">12</div>
+        <div>
+          <div class="card-title">Template Controller</div>
+          <div class="card-file">controllers/templateController.js</div>
+        </div>
+      </div>
+      <div class="card-toggle">▼</div>
+    </div>
+    <div class="card-body">
+      <div class="card-content">
+        <div class="logic-summary">
+          <h4>🔍 المنطق</h4>
+          <ul>
+            <li>CRUD بسيط لقوالب التصدير (Excel/Word/PDF)</li>
+            <li>search في name فقط</li>
+            <li>config من نوع Mixed في Mongoose — يمكن تخزين أي هيكل JSON</li>
+            <li>لا يوجد تحقق من المراجع عند الحذف</li>
+          </ul>
+        </div>
+        <div class="endpoints-grid">
+          <div class="endpoint-badge"><span class="method">GET</span> /api/templates</div>
+          <div class="endpoint-badge"><span class="method">GET</span> /api/templates/:id</div>
+          <div class="endpoint-badge"><span class="method">POST</span> /api/templates</div>
+          <div class="endpoint-badge"><span class="method">PUT</span> /api/templates/:id</div>
+          <div class="endpoint-badge"><span class="method">DELETE</span> /api/templates/:id</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Controller 13: Setting -->
+  <div class="controller-card" id="c13">
+    <div class="card-header" onclick="toggleCard(this)">
+      <div class="card-header-left">
+        <div class="card-number">13</div>
+        <div>
+          <div class="card-title">Setting Controller</div>
+          <div class="card-file">controllers/settingController.js</div>
+        </div>
+      </div>
+      <div class="card-toggle">▼</div>
+    </div>
+    <div class="card-body">
+      <div class="card-content">
+        <div class="logic-summary">
+          <h4>🔍 المنطق</h4>
+          <ul>
+            <li>get: لو ما فيش Settings، ينشئ إعدادات افتراضية تلقائياً</li>
+            <li>update: يدمج البيانات الجديدة مع الموجودة باستخدام Object.assign</li>
+            <li>نمط Singleton: يوجد Setting واحد فقط في قاعدة البيانات</li>
+            <li>يحتوي على: companyNameAr/En, logo, brandingColor, exportFormat, notifications</li>
+          </ul>
+        </div>
+        <div class="endpoints-grid">
+          <div class="endpoint-badge"><span class="method">GET</span> /api/settings</div>
+          <div class="endpoint-badge"><span class="method">PUT</span> /api/settings</div>
+        </div>
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-lang">JavaScript</span>
+            <button class="code-copy" onclick="copyCode(this)">نسخ</button>
+          </div>
+          <pre><span class="code-keyword">const</span> get = asyncHandler(<span class="code-keyword">async</span> (req, res) => {
+  <span class="code-keyword">let</span> settings = <span class="code-keyword">await</span> Setting.findOne();
+  <span class="code-keyword">if</span> (!settings) settings = <span class="code-keyword">await</span> Setting.create({}); <span class="code-comment">// Auto-create defaults</span>
+  sendSuccess(res, settings);
+});
+
+<span class="code-keyword">const</span> update = asyncHandler(<span class="code-keyword">async</span> (req, res, next) => {
+  <span class="code-keyword">let</span> settings = <span class="code-keyword">await</span> Setting.findOne();
+  <span class="code-keyword">if</span> (!settings) settings = <span class="code-keyword">await</span> Setting.create(req.body);
+  <span class="code-keyword">else</span> { Object.assign(settings, req.body); <span class="code-keyword">await</span> settings.save(); }
+  sendSuccess(res, settings);
+});</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Controller 14: Activity -->
+  <div class="controller-card" id="c14">
+    <div class="card-header" onclick="toggleCard(this)">
+      <div class="card-header-left">
+        <div class="card-number">14</div>
+        <div>
+          <div class="card-title">Activity Controller</div>
+          <div class="card-file">controllers/activityController.js</div>
+        </div>
+      </div>
+      <div class="card-toggle">▼</div>
+    </div>
+    <div class="card-body">
+      <div class="card-content">
+        <div class="logic-summary">
+          <h4>🔍 المنطق</h4>
+          <ul>
+            <li>getAll: سجل التدقيق — filter حسب employeeId, action, type</li>
+            <li>createFingerprint: يسجل بصمة جهاز جديدة أو يحدث timestamp للبصمة الموجودة</li>
+            <li>يخزن معلومات: visitorId, screen, os, device, browserInfo</li>
+            <li>toggleDeviceStatus: Admin يمكنه تفعيل/تعطيل جهاز موظف</li>
+            <li>هذا الـ Controller هو الأساس لنظام الـ Device Whitelist</li>
+          </ul>
+        </div>
+        <div class="endpoints-grid">
+          <div class="endpoint-badge"><span class="method">GET</span> /api/activities</div>
+          <div class="endpoint-badge"><span class="method">POST</span> /api/activities/fingerprints</div>
+          <div class="endpoint-badge"><span class="method">PATCH</span> /api/activities/fingerprints/:id/status</div>
+        </div>
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-lang">JavaScript</span>
+            <button class="code-copy" onclick="copyCode(this)">نسخ</button>
+          </div>
+          <pre><span class="code-keyword">const</span> createFingerprint = asyncHandler(<span class="code-keyword">async</span> (req, res) => {
+  <span class="code-keyword">const</span> { visitorId, browserInfo, screen, os, device } = req.body;
+  <span class="code-keyword">if</span> (!visitorId) <span class="code-keyword">throw</span> ApiError.badRequest(<span class="code-string">'visitorId is required'</span>);
+  <span class="code-keyword">const</span> existing = <span class="code-keyword">await</span> Activity.findOne({ type: <span class="code-string">'fingerprint'</span>, visitorId });
+  <span class="code-keyword">if</span> (existing) {
+    existing.timestamp = Date.now(); existing.isActive = <span class="code-keyword">true</span>;
+    <span class="code-keyword">if</span> (browserInfo) existing.browserInfo = browserInfo;
+    <span class="code-keyword">if</span> (screen) existing.screen = screen; <span class="code-keyword">if</span> (os) existing.os = os; <span class="code-keyword">if</span> (device) existing.device = device;
+    <span class="code-keyword">await</span> existing.save();
+    <span class="code-keyword">return</span> sendSuccess(res, existing);
+  }
+  <span class="code-keyword">const</span> fp = <span class="code-keyword">await</span> Activity.create({ employeeId: req.user?.id || <span class="code-keyword">null</span>, action: <span class="code-string">'تسجيل جهاز'</span>,
+    type: <span class="code-string">'fingerprint'</span>, visitorId, browserInfo, screen, os, device, isActive: <span class="code-keyword">true</span> });
+  sendSuccess(res, fp, <span class="code-keyword">null</span>, <span class="code-number">201</span>);
+});</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Controller 15: Dashboard -->
+  <div class="controller-card" id="c15">
+    <div class="card-header" onclick="toggleCard(this)">
+      <div class="card-header-left">
+        <div class="card-number">15</div>
+        <div>
+          <div class="card-title">Dashboard Controller</div>
+          <div class="card-file">controllers/dashboardController.js</div>
+        </div>
+      </div>
+      <div class="card-toggle">▼</div>
+    </div>
+    <div class="card-body">
+      <div class="card-content">
+        <div class="logic-summary">
+          <h4>🔍 المنطق</h4>
+          <ul>
+            <li>يستخدم Promise.all لتشغيل 7 استعلامات CountDocuments بشكل متوازي</li>
+            <li>يحسب: Pilgrims, Trips, Delegates, HajjApplicants, Employees + pending/completed Tasks</li>
+            <li>لا يحتاج Activity logging — عملية قراءة فقط</li>
+            <li>أسرع Controller لأنه مجرد تجميع إحصائيات</li>
+          </ul>
+        </div>
+        <div class="endpoints-grid">
+          <div class="endpoint-badge"><span class="method">GET</span> /api/dashboard</div>
+        </div>
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-lang">JavaScript</span>
+            <button class="code-copy" onclick="copyCode(this)">نسخ</button>
+          </div>
+          <pre><span class="code-keyword">const</span> get = asyncHandler(<span class="code-keyword">async</span> (req, res) => {
+  <span class="code-keyword">const</span> [totalPilgrims, totalTrips, totalDelegates, totalApplicants, totalEmployees, pendingTasks, completedTasks] =
+    <span class="code-keyword">await</span> Promise.all([
+      Pilgrim.countDocuments(), Trip.countDocuments(), Delegate.countDocuments(),
+      HajjApplicant.countDocuments(), Employee.countDocuments(),
+      Task.countDocuments({ completed: <span class="code-keyword">false</span> }), Task.countDocuments({ completed: <span class="code-keyword">true</span> }),
+    ]);
+  sendSuccess(res, {
+    pilgrims: totalPilgrims, trips: totalTrips, delegates: totalDelegates,
+    hajjApplicants: totalApplicants, employees: totalEmployees,
+    tasks: { pending: pendingTasks, completed: completedTasks, total: pendingTasks + completedTasks },
+  });
+});</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Summary Table -->
+  <div style="background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.06);border-radius:20px;padding:30px;margin-top:50px;">
+    <h2 style="color:#fff;font-size:20px;margin-bottom:20px;">📊 ملخص جميع الـ Controllers</h2>
+    <div style="overflow-x:auto;">
+      <table style="width:100%;border-collapse:collapse;font-size:13px;">
+        <thead>
+          <tr style="border-bottom:1px solid rgba(255,255,255,0.1);">
+            <th style="padding:10px 12px;text-align:right;color:#f59e0b;">#</th>
+            <th style="padding:10px 12px;text-align:right;color:#f59e0b;">Controller</th>
+            <th style="padding:10px 12px;text-align:right;color:#f59e0b;">Endpoints</th>
+            <th style="padding:10px 12px;text-align:right;color:#f59e0b;">ميزة خاصة</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr style="border-bottom:1px solid rgba(255,255,255,0.04);"><td style="padding:8px 12px;">1</td><td style="padding:8px 12px;">Auth</td><td style="padding:8px 12px;">4</td><td style="padding:8px 12px;color:#f59e0b;">Device whitelist + bcrypt + JWT</td></tr>
+          <tr style="border-bottom:1px solid rgba(255,255,255,0.04);"><td style="padding:8px 12px;">2</td><td style="padding:8px 12px;">Pilgrim</td><td style="padding:8px 12px;">5</td><td style="padding:8px 12px;color:#f59e0b;">Pagination + Filter + Document guard</td></tr>
+          <tr style="border-bottom:1px solid rgba(255,255,255,0.04);"><td style="padding:8px 12px;">3</td><td style="padding:8px 12px;">Delegate</td><td style="padding:8px 12px;">5</td><td style="padding:8px 12px;color:#f59e0b;">Dual reference integrity check</td></tr>
+          <tr style="border-bottom:1px solid rgba(255,255,255,0.04);"><td style="padding:8px 12px;">4</td><td style="padding:8px 12px;">Employee</td><td style="padding:8px 12px;">5</td><td style="padding:8px 12px;color:#f59e0b;">bcrypt hash on create/update PIN</td></tr>
+          <tr style="border-bottom:1px solid rgba(255,255,255,0.04);"><td style="padding:8px 12px;">5</td><td style="padding:8px 12px;">Group</td><td style="padding:8px 12px;">5</td><td style="padding:8px 12px;color:#f59e0b;">updateMany nullify on delete</td></tr>
+          <tr style="border-bottom:1px solid rgba(255,255,255,0.04);"><td style="padding:8px 12px;">6</td><td style="padding:8px 12px;">Trip</td><td style="padding:8px 12px;">5</td><td style="padding:8px 12px;color:#f59e0b;">Multi-populate + virtual pilgrimCount</td></tr>
+          <tr style="border-bottom:1px solid rgba(255,255,255,0.04);"><td style="padding:8px 12px;">7</td><td style="padding:8px 12px;">Contract</td><td style="padding:8px 12px;">5</td><td style="padding:8px 12px;color:#f59e0b;">Base64 + Multipart + File cleanup</td></tr>
+          <tr style="border-bottom:1px solid rgba(255,255,255,0.04);"><td style="padding:8px 12px;">8</td><td style="padding:8px 12px;">Document</td><td style="padding:8px 12px;">6</td><td style="padding:8px 12px;color:#f59e0b;">Dual upload + File cleanup</td></tr>
+          <tr style="border-bottom:1px solid rgba(255,255,255,0.04);"><td style="padding:8px 12px;">9</td><td style="padding:8px 12px;">FlightRoute</td><td style="padding:8px 12px;">5</td><td style="padding:8px 12px;color:#f59e0b;">Trip reference guard</td></tr>
+          <tr style="border-bottom:1px solid rgba(255,255,255,0.04);"><td style="padding:8px 12px;">10</td><td style="padding:8px 12px;">HajjApplicant</td><td style="padding:8px 12px;">5</td><td style="padding:8px 12px;color:#f59e0b;">Self-reference + 6 status filters</td></tr>
+          <tr style="border-bottom:1px solid rgba(255,255,255,0.04);"><td style="padding:8px 12px;">11</td><td style="padding:8px 12px;">Task</td><td style="padding:8px 12px;">5</td><td style="padding:8px 12px;color:#f59e0b;">Populate createdBy</td></tr>
+          <tr style="border-bottom:1px solid rgba(255,255,255,0.04);"><td style="padding:8px 12px;">12</td><td style="padding:8px 12px;">Template</td><td style="padding:8px 12px;">5</td><td style="padding:8px 12px;color:#f59e0b;">Mixed schema config</td></tr>
+          <tr style="border-bottom:1px solid rgba(255,255,255,0.04);"><td style="padding:8px 12px;">13</td><td style="padding:8px 12px;">Setting</td><td style="padding:8px 12px;">2</td><td style="padding:8px 12px;color:#f59e0b;">Singleton auto-create</td></tr>
+          <tr style="border-bottom:1px solid rgba(255,255,255,0.04);"><td style="padding:8px 12px;">14</td><td style="padding:8px 12px;">Activity</td><td style="padding:8px 12px;">3</td><td style="padding:8px 12px;color:#f59e0b;">Device fingerprint + Audit log</td></tr>
+          <tr><td style="padding:8px 12px;">15</td><td style="padding:8px 12px;">Dashboard</td><td style="padding:8px 12px;">1</td><td style="padding:8px 12px;color:#f59e0b;">7 parallel counts</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="footer">
+    MAYORCA System — شرح الـ Controllers — إجمالي 15 Controller
+  </div>
+</div>
+
+<script>
+function toggleCard(header) {
+  const card = header.parentElement;
+  card.classList.toggle('active');
+}
+
+function expandAll() {
+  document.querySelectorAll('.controller-card').forEach(c => c.classList.add('active'));
+}
+
+function collapseAll() {
+  document.querySelectorAll('.controller-card').forEach(c => c.classList.remove('active'));
+}
+
+function copyCode(btn) {
+  const code = btn.closest('.code-block').querySelector('pre').textContent;
+  navigator.clipboard.writeText(code).then(() => {
+    const orig = btn.textContent;
+    btn.textContent = 'تم النسخ ✓';
+    setTimeout(() => btn.textContent = orig, 1500);
+  });
+}
+</script>
+
+</body>
+</html>

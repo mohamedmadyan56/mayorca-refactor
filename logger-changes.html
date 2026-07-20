@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>تعديل Logger - التغييرات</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:'Tajawal',sans-serif; background:#0f0f1a; color:#e0e0e0; line-height:1.8; }
+  .navbar { position:fixed; top:0; width:100%; background:rgba(15,15,26,0.95); backdrop-filter:blur(20px); border-bottom:1px solid rgba(255,255,255,0.05); z-index:100; padding:14px 30px; display:flex; align-items:center; justify-content:space-between; }
+  .navbar h2 { color:#fff; font-size:18px; }
+  .navbar span { color:#f59e0b; }
+  .container { max-width:1000px; margin:0 auto; padding:90px 20px 50px; }
+  .hero { text-align:center; padding:40px 0; border-bottom:1px solid rgba(255,255,255,0.06); margin-bottom:40px; }
+  .hero h1 { font-size:38px; font-weight:800; background:linear-gradient(135deg,#f59e0b,#ef4444); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+  .hero p { color:#888; font-size:16px; margin-top:6px; }
+  .section { background:rgba(255,255,255,0.02); border:1px solid rgba(255,255,255,0.06); border-radius:16px; padding:30px; margin-bottom:30px; }
+  .section h2 { font-size:18px; font-weight:700; color:#fff; margin-bottom:14px; display:flex; align-items:center; gap:8px; }
+  .section h3 { font-size:15px; color:#f59e0b; margin:18px 0 8px; }
+  .section p, .section li { color:#ccc; font-size:14px; }
+  .section ul { list-style:none; padding:0; }
+  .section ul li { padding:5px 0; position:relative; padding-right:18px; }
+  .section ul li::before { content:'•'; position:absolute; right:0; color:#f59e0b; }
+  .highlight { background:rgba(245,158,11,0.08); border:1px solid rgba(245,158,11,0.2); border-radius:10px; padding:14px 18px; margin:8px 0; }
+  .highlight h4 { color:#f59e0b; font-size:13px; margin-bottom:4px; }
+  .highlight p { color:#ccc; font-size:13px; }
+  .highlight .path { color:#60a5fa; font-family:'JetBrains Mono',monospace; font-size:12px; direction:ltr; display:inline-block; }
+  .code-block { background:#1a1a2e; border-radius:12px; overflow:hidden; border:1px solid rgba(255,255,255,0.06); margin:10px 0; }
+  .code-header { background:rgba(255,255,255,0.03); padding:8px 16px; display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid rgba(255,255,255,0.06); }
+  .code-lang { font-size:11px; color:#666; font-family:'JetBrains Mono',monospace; direction:ltr; }
+  .code-copy { background:none; border:1px solid rgba(255,255,255,0.1); color:#888; padding:3px 12px; border-radius:6px; cursor:pointer; font-size:11px; transition:all .3s; }
+  .code-copy:hover { background:rgba(245,158,11,0.1); border-color:#f59e0b; color:#f59e0b; }
+  pre { margin:0; padding:18px; overflow-x:auto; font-family:'JetBrains Mono',monospace; font-size:13px; line-height:1.7; }
+  .del { background:rgba(239,68,68,0.08); }
+  .add { background:rgba(34,197,94,0.08); }
+  .badge { display:inline-block; padding:2px 10px; border-radius:10px; font-size:11px; font-family:'JetBrains Mono',monospace; direction:ltr; }
+  .badge.del { background:rgba(239,68,68,0.2); color:#ef4444; border:1px solid rgba(239,68,68,0.3); }
+  .badge.add { background:rgba(34,197,94,0.2); color:#22c55e; border:1px solid rgba(34,197,94,0.3); }
+  table { width:100%; border-collapse:collapse; margin:10px 0; }
+  th,td { padding:8px 12px; text-align:right; border-bottom:1px solid rgba(255,255,255,0.06); font-size:13px; }
+  th { color:#f59e0b; }
+  td { color:#ccc; }
+  @media (max-width:600px) { .container { padding:80px 12px 30px; } .hero h1 { font-size:26px; } .section { padding:18px; } }
+</style>
+</head>
+<body>
+
+<div class="navbar">
+  <h2>📋 MAYORCA <span>Logger Changes</span></h2>
+</div>
+
+<div class="container">
+
+  <div class="hero">
+    <h1>التغييرات اللي تمت في Logger</h1>
+    <p>شرح كامل للتعديل + طريقة إعادة التطبيق يدوياً</p>
+  </div>
+
+  <!-- 1. What changed -->
+  <div class="section">
+    <h2>📌 الملف اللي تغير</h2>
+    <div class="highlight">
+      <h4>الملف الوحيد اللي تم استبداله:</h4>
+      <p class="path">mayocira-api/utils/logger.js</p>
+      <p style="margin-top:8px;color:#ef4444;">تم حذف المحتوى القديم بالكامل وكتابة محتوى جديد مكانه</p>
+    </div>
+    <div class="highlight">
+      <h4>لم يتغير أي شيء آخر</h4>
+      <p>ملفات الـ Controllers و index.js و errorHandler.js كلها شغالة بدون تعديل لأن واجهة الـ Logger (API) نفسها: <code>logger.info()</code>, <code>logger.warn()</code>, <code>logger.error()</code></p>
+    </div>
+
+    <h3>ملف الـ .env (اختياري — للتحكم بمستوى التسجيل)</h3>
+    <div class="code-block">
+      <div class="code-header"><span class="code-lang">.env</span><button class="code-copy" onclick="copy(this)">نسخ</button></div>
+      <pre><span class="comment"># أضف هذا السطر في ملف .env للتحكم (اختياري)</span>
+LOG_LEVEL=debug   <span class="comment"># values: error | warn | info | http | verbose | debug | silly</span></pre>
+    </div>
+    <p style="font-size:13px;color:#888;">لو ما أضفته، logger بيستخدم <code>info</code> كافتراضي</p>
+  </div>
+
+  <!-- 2. Old vs New -->
+  <div class="section">
+    <h2>🔄 المقارنة: القديم vs الجديد</h2>
+
+    <table>
+      <tr><th>الميزة</th><th>القديم</th><th>الجديد</th></tr>
+      <tr><td>ملفات الـ Logs</td><td>2 (error.log + combined.log)</td><td>3 (error.log + combined.log + <strong>debug.log</strong>)</td></tr>
+      <tr><td>debug.log</td><td>❌ ما كان موجود</td><td>✅ يظهر فقط في development</td></tr>
+      <tr><td>حفظ error.log</td><td>maxFiles: 5</td><td>maxFiles: <strong>7</strong></td></tr>
+      <tr><td>حفظ combined.log</td><td>maxFiles: 3</td><td>maxFiles: <strong>5</strong></td></tr>
+      <tr><td>Console level</td><td>info (ثابت)</td><td>يقرأ من LOG_LEVEL أو debug</td></tr>
+      <tr><td>طباعة Objects بالكونسول</td><td>عادي (كـ JSON string)</td><td>✅ prettified مع مسافات</td></tr>
+      <tr><td>الـ API</td><td>info / warn / error</td><td>info / warn / error <strong>(نفس الشي)</strong></td></tr>
+    </table>
+  </div>
+
+  <!-- 3. New code -->
+  <div class="section">
+    <h2>🆕 الكود الجديد (انسخه كامل)</h2>
+    <p>افتح الملف <code>mayocira-api/utils/logger.js</code> واحذف كل المحتوى، ثم الصق هذا:</p>
+    <div class="code-block">
+      <div class="code-header"><span class="code-lang">JavaScript — mayocira-api/utils/logger.js (new)</span><button class="code-copy" onclick="copy(this)">نسخ</button></div>
+      <pre><span class="keyword">const</span> winston = <span class="func">require</span>(<span class="string">'winston'</span>);
+<span class="keyword">const</span> path = <span class="func">require</span>(<span class="string">'path'</span>);
+<span class="keyword">const</span> fs = <span class="func">require</span>(<span class="string">'fs'</span>);
+
+<span class="keyword">const</span> logDir = path.<span class="func">join</span>(__dirname, <span class="string">'../logs'</span>);
+<span class="keyword">if</span> (!fs.<span class="func">existsSync</span>(logDir)) {
+  fs.<span class="func">mkdirSync</span>(logDir, { recursive: <span class="keyword">true</span> });
+}
+
+<span class="comment">// JSON format للملفات</span>
+<span class="keyword">const</span> fileFormat = winston.format.<span class="func">combine</span>(
+  winston.format.<span class="func">timestamp</span>({ format: <span class="string">'YYYY-MM-DD HH:mm:ss'</span> }),
+  winston.format.<span class="func">errors</span>({ stack: <span class="keyword">true</span> }),
+  winston.format.<span class="func">json</span>(),
+);
+
+<span class="comment">// تنسيق الكونسول (ملون + مقروء)</span>
+<span class="keyword">const</span> consoleFormat = winston.format.<span class="func">combine</span>(
+  winston.format.<span class="func">colorize</span>(),
+  winston.format.<span class="func">timestamp</span>({ format: <span class="string">'HH:mm:ss'</span> }),
+  winston.format.<span class="func">printf</span>(({ timestamp, level, message, ...meta }) => {
+    <span class="keyword">let</span> msg = <span class="keyword">typeof</span> message === <span class="string">'object'</span> ? JSON.<span class="func">stringify</span>(message, <span class="keyword">null</span>, <span class="number">2</span>) : message;
+    <span class="keyword">const</span> rest = Object.<span class="func">keys</span>(meta).length ? <span class="string">`\n${JSON.stringify(meta, null, 2)}`</span> : <span class="string">''</span>;
+    <span class="keyword">return</span> `${timestamp} ${level}: ${msg}${rest}`;
+  }),
+);
+
+<span class="keyword">const</span> logger = winston.<span class="func">createLogger</span>({
+  level: process.env.LOG_LEVEL || <span class="string">'info'</span>,
+  format: fileFormat,
+  defaultMeta: { service: <span class="string">'mayori-api'</span> },
+  transports: [
+    <span class="comment">// 📄 error.log — فقط الأخطاء</span>
+    <span class="keyword">new</span> winston.transports.File({
+      filename: path.<span class="func">join</span>(logDir, <span class="string">'error.log'</span>),
+      level: <span class="string">'error'</span>,
+      maxsize: <span class="number">5</span> * <span class="number">1024</span> * <span class="number">1024</span>,
+      maxFiles: <span class="number">7</span>,
+    }),
+    <span class="comment">// 📄 combined.log — كل المستويات</span>
+    <span class="keyword">new</span> winston.transports.File({
+      filename: path.<span class="func">join</span>(logDir, <span class="string">'combined.log'</span>),
+      level: <span class="string">'info'</span>,
+      maxsize: <span class="number">10</span> * <span class="number">1024</span> * <span class="number">1024</span>,
+      maxFiles: <span class="number">5</span>,
+    }),
+    <span class="comment">// 📄 debug.log — فقط في development</span>
+    ...(process.env.NODE_ENV === <span class="string">'development'</span>
+      ? [
+          <span class="keyword">new</span> winston.transports.File({
+            filename: path.<span class="func">join</span>(logDir, <span class="string">'debug.log'</span>),
+            level: <span class="string">'debug'</span>,
+            maxsize: <span class="number">10</span> * <span class="number">1024</span> * <span class="number">1024</span>,
+            maxFiles: <span class="number">3</span>,
+          }),
+        ]
+      : []),
+  ],
+});
+
+<span class="comment">// 🖥️ Console — فقط خارج production</span>
+<span class="keyword">if</span> (process.env.NODE_ENV !== <span class="string">'production'</span>) {
+  logger.<span class="func">add</span>(
+    <span class="keyword">new</span> winston.transports.Console({
+      format: consoleFormat,
+      level: process.env.LOG_LEVEL || <span class="string">'debug'</span>,
+    }),
+  );
+}
+
+module.exports = logger;</pre>
+    </div>
+  </div>
+
+  <!-- 4. Lines changed detail -->
+  <div class="section">
+    <h2>🔍 تفاصيل التغيير سطر بسطر</h2>
+    <div class="highlight" style="border-color:rgba(239,68,68,0.3);">
+      <h4 style="color:#ef4444;">تم حذف:</h4>
+      <ul>
+        <li><strong>الأسطر 10-14:</strong> صيغة logFormat (كانت بتستخدم combine قديم)</li>
+        <li><strong>الأسطر 16-23:</strong> صيغة consoleFormat (كانت printf عادي بدون prettify للأوبجكتات)</li>
+        <li><strong>السطر 33-34:</strong> error.log كان level: 'error' — نفس الشي</li>
+        <li><strong>السطر 37-40:</strong> combined.log كان maxFiles: 3 — صار 5</li>
+        <li><strong>ماكانش في debug.log</strong> — تم إضافته</li>
+      </ul>
+    </div>
+    <div class="highlight" style="border-color:rgba(34,197,94,0.3);">
+      <h4 style="color:#22c55e;">تم إضافة:</h4>
+      <ul>
+        <li><strong>السطر 15 (جديد):</strong> consoleFormat يدعم prettify: لو message كان object يطبعه بـ JSON.stringify مع مسافات</li>
+        <li><strong>الأسطر 48-57 (جديد):</strong> debug.log — يظهر فقط لو NODE_ENV=development</li>
+        <li><strong>السطر 36 (جديد):</strong> maxFiles: 7 لـ error.log (بدل 5)</li>
+        <li><strong>السطر 44 (جديد):</strong> maxFiles: 5 لـ combined.log (بدل 3)</li>
+        <li><strong>السطر 64 (جديد):</strong> Console level يقرأ من LOG_LEVEL أو debug</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- 5. Step by step manual -->
+  <div class="section">
+    <h2>🛠️ خطوات إعادة التطبيق يدوياً</h2>
+    <div style="counter-reset:step;">
+      <div style="padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.04);">
+        <strong style="color:#f59e0b;">الخطوة 1:</strong> افتح الملف
+        <code style="color:#60a5fa;font-family:'JetBrains Mono',monospace;">mayocira-api/utils/logger.js</code>
+      </div>
+      <div style="padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.04);">
+        <strong style="color:#f59e0b;">الخطوة 2:</strong> حدد كل المحتوى (Ctrl+A) واحذفه (Delete)
+      </div>
+      <div style="padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.04);">
+        <strong style="color:#f59e0b;">الخطوة 3:</strong> الصق الكود الجديد من القسم "الكود الجديد" أعلاه (Ctrl+V)
+      </div>
+      <div style="padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.04);">
+        <strong style="color:#f59e0b;">الخطوة 4:</strong> احفظ الملف (Ctrl+S)
+      </div>
+      <div style="padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.04);">
+        <strong style="color:#f59e0b;">الخطوة 5:</strong> اختبره — شغل السيرفر وشوف الـ console
+      </div>
+      <div style="padding:8px 0;">
+        <strong style="color:#f59e0b;">الخطوة 6:</strong> (اختياري) أضف <code>LOG_LEVEL=debug</code> في ملف <code>.env</code>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6. Test command -->
+  <div class="section">
+    <h2>🧪 أمر الاختبار</h2>
+    <p>شغل هذا الأمر في terminal عشان تتأكد أن الـ Logger شغال:</p>
+    <div class="code-block">
+      <div class="code-header"><span class="code-lang">terminal</span><button class="code-copy" onclick="copy(this)">نسخ</button></div>
+      <pre><span class="comment"># من داخل مجلد mayocira-api/</span>
+node -e "const logger = require('./utils/logger'); logger.info('✅ شغال'); logger.warn('⚠️ تحذير'); logger.error('❌ خطأ', { error: new Error('test') });"</pre>
+    </div>
+    <p style="margin-top:8px;color:#888;font-size:13px;">نتيجة متوقعة في console: رسائل ملونة + إنشاء ملفات error.log, combined.log, debug.log في <code>logs/</code></p>
+  </div>
+
+  <!-- 7. Files affected -->
+  <div class="section">
+    <h2>📁 جميع الملفات المتأثرة</h2>
+    <table>
+      <tr><th>الملف</th><th>نوع التغيير</th><th>ملاحظات</th></tr>
+      <tr>
+        <td><code>mayocira-api/utils/logger.js</code></td>
+        <td><span class="badge add">تعديل</span></td>
+        <td>الملف الوحيد اللي تغير — محتواه استبدل بالكامل</td>
+      </tr>
+      <tr>
+        <td><code>mayocira-api/controllers/authController.js</code></td>
+        <td><span class="badge" style="background:rgba(128,128,128,0.2);color:#888;border:1px solid rgba(128,128,128,0.3);">لم يتغير</span></td>
+        <td>يستخدم logger.warn() و logger.info() — شغال بدون تعديل</td>
+      </tr>
+      <tr>
+        <td><code>mayocira-api/middleware/errorHandler.js</code></td>
+        <td><span class="badge" style="background:rgba(128,128,128,0.2);color:#888;border:1px solid rgba(128,128,128,0.3);">لم يتغير</span></td>
+        <td>يستخدم logger.error({...}) — شغال بدون تعديل</td>
+      </tr>
+      <tr>
+        <td><code>mayocira-api/index.js</code></td>
+        <td><span class="badge" style="background:rgba(128,128,128,0.2);color:#888;border:1px solid rgba(128,128,128,0.3);">لم يتغير</span></td>
+        <td>يستخدم logger.info(message) مع morgan — شغال بدون تعديل</td>
+      </tr>
+      <tr>
+        <td><code>.env</code></td>
+        <td><span class="badge" style="background:rgba(128,128,128,0.2);color:#888;border:1px solid rgba(128,128,128,0.3);">اختياري</span></td>
+        <td>أضف LOG_LEVEL=debug لو تبغى تشوف debug logs</td>
+      </tr>
+    </table>
+  </div>
+
+  <div style="text-align:center;padding:20px;color:#555;font-size:13px;border-top:1px solid rgba(255,255,255,0.06);">
+    MAYORCA — توثيق تعديل Logger
+  </div>
+
+</div>
+
+<script>
+function copy(btn) {
+  const code = btn.closest('.code-block').querySelector('pre').textContent;
+  navigator.clipboard.writeText(code).then(() => {
+    btn.textContent = '✅';
+    setTimeout(() => btn.textContent = 'نسخ', 1500);
+  });
+}
+</script>
+
+</body>
+</html>
