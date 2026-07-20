@@ -4,9 +4,9 @@ dist/
 coverage/
 .DS_Store
 *.log
-.env*
 !.env.example
 _study/
 documentation.html
 document.html
 report.html
+config.bat
